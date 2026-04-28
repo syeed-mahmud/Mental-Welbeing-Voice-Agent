@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://code.iconify.design https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.livekit.cloud wss://*.livekit.cloud https://api.iconify.design; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <title>Kensho — Welcome back</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"
+        integrity="sha384-ZBvlAMcOinSpqbKp+h0PpJxrDWCO8veRjvEhIc+Wg2Um8ZUKrbyNtJChA7FhNtCF"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.6/dist/umd/supabase.min.js"
+        integrity="sha384-8ZzGJc0oCHRB9sVPCV2RUzOchnGT9VHJtos0maQ4gK2wMHgY3OGAsszzKRZdVqsa"
+        crossorigin="anonymous"></script>
+    <script src="/config.js"></script>
+    <script src="../js/supabase-client.js"></script>
+    <script src="../js/auth.js"></script>
+    <link rel="stylesheet" href="auth.css">
+    <style>
+        /* mirror art panel to the right for variety */
+        .k-auth-card.mirror { grid-template-columns: 1fr 1fr; }
+        .k-auth-card.mirror .k-auth-art { order: 2; }
+        .k-auth-card.mirror .k-auth-form { order: 1; }
+        @media (max-width: 880px) { .k-auth-card.mirror .k-auth-art { display: none; } }
+    </style>
+</head>
+<body>
+
+    <div class="kensho-ambient"></div>
+    <div class="kensho-grid"></div>
+
+    <header class="k-topbar">
+        <a href="../index.html" class="k-logo">
+            <span class="k-logo-mark"></span>
+            <span>Kensho</span>
+        </a>
+        <div class="k-topbar-meta">
+            <span class="dot"></span>
+            <span>Welcome back</span>
+            <a href="../index.html">← Back to home</a>
+        </div>
+    </header>
+
+    <main class="k-auth-shell">
+        <div class="k-auth-card mirror">
+
+            <!-- LEFT — form -->
+            <section class="k-auth-form">
+                <div class="k-auth-form-eyebrow k-reveal" style="--rd: 0ms">
+                    <span class="line"></span>
+                    <span>Continue · Session 12</span>
+                </div>
+
+                <h1 class="k-auth-form-title k-reveal" style="--rd: 80ms">
+                    Welcome <span class="ital">back</span>
+                </h1>
+
+                <p class="k-auth-form-sub k-reveal" style="--rd: 160ms">
+                    New here? <a href="Sign Up.html">Create an account</a> · Or
+                    <a href="../index.html#call">begin without one</a>.
+                </p>
+
+                <form id="loginForm" novalidate>
+                    <div class="k-field k-reveal" style="--rd: 240ms">
+                        <input type="email" class="k-input" placeholder="Email or phone" autocomplete="username" required>
+                    </div>
+
+                    <div class="k-field k-reveal" style="--rd: 320ms">
+                        <input id="pwd" type="password" class="k-input has-icon" placeholder="Password" autocomplete="current-password" required>
+                        <button type="button" class="k-input-eye" aria-label="Show password" id="pwdToggle">
+                            <iconify-icon icon="solar:eye-linear" style="font-size:18px"></iconify-icon>
+                        </button>
+                    </div>
+
+                    <div class="k-reveal" style="--rd: 380ms; display:flex; align-items:center; justify-content:space-between; margin: 14px 0 22px;">
+                        <label class="k-check" style="margin:0">
+                            <input type="checkbox" checked>
+                            <span class="k-check-box">
+                                <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+                                    <path d="M2 5.5L4.5 8L9 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </span>
+                            <span>Stay signed in on this device</span>
+                        </label>
+                        <a href="#" style="font-size:13px;color:#67e8f9;text-decoration:none;border-bottom:1px solid rgba(103,232,249,0.3);padding-bottom:1px">Forgot?</a>
+                    </div>
+
+                    <button type="submit" class="k-btn-primary k-reveal" style="--rd: 460ms">
+                        <span>Continue to your space</span>
+                        <iconify-icon icon="solar:arrow-right-linear" style="font-size:16px"></iconify-icon>
+                    </button>
+
+                    <div class="k-or k-reveal" style="--rd: 540ms">Or continue with</div>
+
+                    <div class="k-social k-reveal" style="--rd: 620ms">
+                        <button type="button" class="k-social-btn">
+                            <svg width="16" height="16" viewBox="0 0 18 18">
+                                <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.79 2.71v2.26h2.91c1.7-1.57 2.68-3.88 2.68-6.61z"/>
+                                <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.91-2.26c-.8.54-1.83.86-3.05.86-2.34 0-4.33-1.58-5.04-3.71H.96v2.34A9 9 0 0 0 9 18z"/>
+                                <path fill="#FBBC05" d="M3.96 10.71A5.41 5.41 0 0 1 3.68 9c0-.6.1-1.18.28-1.71V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3-2.34z"/>
+                                <path fill="#EA4335" d="M9 3.58c1.32 0 2.51.46 3.44 1.35l2.58-2.58A9 9 0 0 0 9 0 9 9 0 0 0 .96 4.95l3 2.34C4.67 5.16 6.66 3.58 9 3.58z"/>
+                            </svg>
+                            <span>Google</span>
+                        </button>
+                        <button type="button" class="k-social-btn">
+                            <iconify-icon icon="solar:phone-linear" style="font-size:16px;color:#67e8f9"></iconify-icon>
+                            <span>SMS code</span>
+                        </button>
+                    </div>
+                </form>
+
+                <p class="k-form-footer k-reveal" style="--rd: 700ms">
+                    End-to-end encrypted <span class="pip"></span> Recordings off by default
+                </p>
+            </section>
+
+            <!-- RIGHT — calm aurora illustration -->
+            <aside class="k-auth-art">
+                <svg class="k-auth-art-svg" viewBox="0 0 540 760" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="lsky" cx="0.5" cy="0.0" r="1.1">
+                            <stop offset="0%"  stop-color="#0d2528"/>
+                            <stop offset="50%" stop-color="#091418"/>
+                            <stop offset="100%" stop-color="#050507"/>
+                        </radialGradient>
+                        <linearGradient id="aurora1" x1="0" y1="0" x2="1" y2="0.3">
+                            <stop offset="0%"  stop-color="#67e8f9" stop-opacity="0"/>
+                            <stop offset="40%" stop-color="#67e8f9" stop-opacity="0.42"/>
+                            <stop offset="60%" stop-color="#2DA89D" stop-opacity="0.36"/>
+                            <stop offset="100%" stop-color="#B8CDB6" stop-opacity="0"/>
+                        </linearGradient>
+                        <linearGradient id="aurora2" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%"  stop-color="#B8CDB6" stop-opacity="0"/>
+                            <stop offset="50%" stop-color="#9DBA9C" stop-opacity="0.28"/>
+                            <stop offset="100%" stop-color="#67e8f9" stop-opacity="0"/>
+                        </linearGradient>
+                        <linearGradient id="lhill1" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#1a2c33"/>
+                            <stop offset="100%" stop-color="#0a1518"/>
+                        </linearGradient>
+                        <linearGradient id="lhill2" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#0e1c20"/>
+                            <stop offset="100%" stop-color="#050507"/>
+                        </linearGradient>
+                        <linearGradient id="lwater" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.16"/>
+                            <stop offset="100%" stop-color="#050507"/>
+                        </linearGradient>
+                    </defs>
+
+                    <rect width="540" height="760" fill="url(#lsky)"/>
+
+                    <!-- Aurora ribbons -->
+                    <g style="mix-blend-mode: screen">
+                        <path d="M-40 220 Q 130 120, 280 200 T 580 240 L 580 320 Q 420 280, 280 300 T -40 320 Z" fill="url(#aurora1)" opacity="0.85">
+                            <animateTransform attributeName="transform" type="translate" dur="14s" values="0 0; 0 -10; 0 0" repeatCount="indefinite"/>
+                        </path>
+                        <path d="M-40 280 Q 160 200, 320 270 T 580 300 L 580 360 Q 380 320, 240 350 T -40 380 Z" fill="url(#aurora2)" opacity="0.6">
+                            <animateTransform attributeName="transform" type="translate" dur="18s" values="0 0; 10 6; 0 0" repeatCount="indefinite"/>
+                        </path>
+                        <path d="M-40 360 Q 180 290, 360 340 T 580 370 L 580 420 Q 360 400, 220 420 T -40 440 Z" fill="url(#aurora1)" opacity="0.4">
+                            <animateTransform attributeName="transform" type="translate" dur="22s" values="0 0; -8 4; 0 0" repeatCount="indefinite"/>
+                        </path>
+                    </g>
+
+                    <!-- Stars -->
+                    <g fill="#fff">
+                        <circle cx="50"  cy="60"  r="0.7" opacity="0.65"/>
+                        <circle cx="150" cy="40"  r="1.0" opacity="0.85"/>
+                        <circle cx="240" cy="80"  r="0.6" opacity="0.5"/>
+                        <circle cx="330" cy="50"  r="0.8" opacity="0.7"/>
+                        <circle cx="430" cy="100" r="0.6" opacity="0.55"/>
+                        <circle cx="500" cy="60"  r="0.9" opacity="0.7"/>
+                        <circle cx="100" cy="140" r="0.5" opacity="0.4"/>
+                        <circle cx="200" cy="160" r="0.6" opacity="0.5"/>
+                        <circle cx="380" cy="170" r="0.5" opacity="0.45"/>
+                        <circle cx="80"  cy="100" r="0.5" opacity="0.4"/>
+                    </g>
+
+                    <!-- Distant mountains (silhouette) -->
+                    <path d="M0 540 L 60 480 L 130 510 L 200 460 L 270 500 L 340 470 L 420 505 L 500 475 L 540 495 L 540 760 L 0 760 Z" fill="url(#lhill1)" opacity="0.92"/>
+                    <path d="M0 600 L 80 555 L 160 590 L 240 555 L 320 595 L 400 565 L 470 600 L 540 580 L 540 760 L 0 760 Z" fill="url(#lhill2)"/>
+
+                    <!-- Lake reflection -->
+                    <rect x="0" y="640" width="540" height="120" fill="url(#lwater)"/>
+                    <g stroke="#67e8f9" stroke-opacity="0.22" fill="none">
+                        <path d="M40 670 Q 140 666, 240 670 T 420 670 T 520 670"/>
+                        <path d="M30 700 Q 130 696, 230 700 T 410 700 T 520 700" stroke-opacity="0.15"/>
+                        <path d="M60 728 Q 170 723, 280 728 T 460 728 T 530 728" stroke-opacity="0.1"/>
+                    </g>
+
+                    <!-- Lone tent -->
+                    <g transform="translate(370,560)">
+                        <path d="M0 30 L 18 0 L 36 30 Z" fill="#0a1518"/>
+                        <path d="M14 30 L 18 12 L 22 30 Z" fill="#67e8f9" fill-opacity="0.5"/>
+                        <ellipse cx="18" cy="32" rx="22" ry="2" fill="#000" opacity="0.5"/>
+                    </g>
+                </svg>
+
+                <div class="k-auth-art-content">
+                    <div>
+                        <span class="k-auth-art-eyebrow">
+                            <span class="line"></span>
+                            <span>You're signed off</span>
+                        </span>
+                    </div>
+
+                    <div>
+                        <span class="k-auth-art-quote-mark">“</span>
+                        <p class="k-auth-art-quote">
+                            Welcome back. Whatever the day held, you don't have to summarise it. Start where you are.
+                        </p>
+                        <div class="k-auth-art-attrib">
+                            <span class="line"></span>
+                            <span>Talk · the second agent</span>
+                        </div>
+                        <div class="k-art-dots" style="margin-top:24px">
+                            <span class="k-art-dot active"></span>
+                            <span class="k-art-dot"></span>
+                            <span class="k-art-dot"></span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <script>
+        const pwd = document.getElementById('pwd');
+        const tog = document.getElementById('pwdToggle');
+        tog.addEventListener('click', () => {
+            const isPwd = pwd.type === 'password';
+            pwd.type = isPwd ? 'text' : 'password';
+            tog.querySelector('iconify-icon').setAttribute('icon', isPwd ? 'solar:eye-closed-linear' : 'solar:eye-linear');
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.querySelector('input[type="email"]').value.trim();
+            const password = document.getElementById('pwd').value;
+            const btn = e.target.querySelector('button[type="submit"]');
+            const origText = btn.innerHTML;
+
+            const setError = (msg) => {
+                let bar = document.getElementById('loginError');
+                if (!bar) {
+                    bar = document.createElement('div');
+                    bar.id = 'loginError';
+                    bar.style.cssText = 'margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(224,122,95,0.12);border:1px solid rgba(224,122,95,0.35);color:#E07A5F;font-size:13px;line-height:1.5';
+                    e.target.insertBefore(bar, btn);
+                }
+                bar.textContent = msg;
+            };
+
+            btn.innerHTML = '<span>Verifying...</span>';
+            btn.style.opacity = '0.7';
+            btn.disabled = true;
+
+            const result = await window.kensho.auth.signIn({ email, password });
+            if (result.ok) {
+                window.location.href = 'Profile.html';
+                return;
+            }
+            setError(result.error || 'Login failed. Please check your credentials.');
+            btn.innerHTML = origText;
+            btn.disabled = false;
+            btn.style.opacity = '1';
+        });
+
+        requestAnimationFrame(() => {
+            document.querySelectorAll('.k-reveal').forEach(el => el.classList.add('is-in'));
+        });
+
+        const dots = document.querySelectorAll('.k-art-dot');
+        let active = 0;
+        setInterval(() => {
+            dots.forEach(d => d.classList.remove('active'));
+            active = (active + 1) % dots.length;
+            dots[active].classList.add('active');
+        }, 4500);
+    </script>
+</body>
+</html>

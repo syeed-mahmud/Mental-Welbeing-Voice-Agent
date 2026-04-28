@@ -1,0 +1,198 @@
+import logging
+
+from livekit.agents import (
+    AgentServer,
+    AgentSession,
+    JobContext,
+    JobProcess,
+    TurnHandlingOptions,
+    cli,
+    room_io,
+)
+from livekit.plugins import ai_coustics, cartesia, deepgram, silero
+from livekit.plugins.turn_detector.multilingual import MultilingualModel
+
+import storage
+from agents import TherapistAgent
+from agents.hydration import build_initial_chat_ctx, hydrate_userdata, identify_caller
+from agents.persistence import persist_session_end
+from config import (
+    SessionUserData,
+    STT_PROVIDER_MODEL,
+    TTS_PROVIDER_MODEL,
+    TTS_VOICE_THERAPIST,
+    build_llm,
+    is_realtime_llm,
+    load_environment,
+)
+
+load_environment()
+
+logger = logging.getLogger("voice-support")
+
+server = AgentServer()
+
+
+def prewarm(proc: JobProcess) -> None:
+    proc.userdata["vad"] = silero.VAD.load()
+
+
+server.setup_fnc = prewarm
+
+
+async def _on_session_end(ctx: JobContext) -> None:
+    """Flush the call's in-memory state to Supabase and emit a session log.
+
+    Runs after the voice pipeline closes; `session.history` is finalized at
+    this point. Bounded by `session_end_timeout` (default 5 min) on the
+    rtc_session decorator. All persistence is best-effort — never raises."""
+    report = None
+    try:
+        report = ctx.make_session_report()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("make_session_report failed: %s", exc)
+
+    # The framework attaches the active AgentSession to the JobContext when
+    # session.start() runs. We use it to recover userdata at session end.
+    session = getattr(ctx, "_primary_agent_session", None)
+    userdata = getattr(session, "userdata", None) if session is not None else None
+
+    duration_seconds: int | None = None
+    chat_ctx = None
+    if report is not None:
+        d = getattr(report, "duration", None)
+        duration_seconds = int(d) if isinstance(d, (int, float)) else None
+        chat_ctx = getattr(report, "chat_history", None)
+
+    logger.info(
+        "session ended",
+        extra={
+            "room": ctx.room.name,
+            "duration_s": duration_seconds,
+            "user_id": getattr(userdata, "user_id", None),
+            "agents_traversed": getattr(userdata, "agents_traversed", None),
+            "safety_plan_recorded": bool(getattr(userdata, "safety_plan", None)),
+        },
+    )
+
+    if userdata is None:
+        return
+
+    await persist_session_end(
+        userdata=userdata,
+        chat_ctx=chat_ctx,
+        duration_seconds=duration_seconds,
+        end_reason="completed",
+    )
+
+
+@server.rtc_session(
+    agent_name="voice-support",
+    on_session_end=_on_session_end,
+)
+async def voice_support(ctx: JobContext) -> None:
+    ctx.log_context_fields = {
+        "room": ctx.room.name,
+        "agent": "voice-support",
+    }
+
+    # ------------------------------------------------------------------
+    # Connect to the room first (explicit, so we can identify the caller
+    # before the first agent's on_enter fires).
+    # ------------------------------------------------------------------
+    await ctx.connect()
+
+    # Wait for the caller to join. wait_for_participant returns the linked
+    # participant whether they joined before or after we did.
+    try:
+        participant = await ctx.wait_for_participant()
+    except Exception as exc:  # noqa: BLE001
+        # Defensive: never block agent boot on participant timing.
+        logger.warning("wait_for_participant failed: %s", exc)
+        participant = None
+
+    # ------------------------------------------------------------------
+    # Identify caller and hydrate from Supabase (no-op when storage off).
+    # ------------------------------------------------------------------
+    user_id = identify_caller(participant)
+    userdata = await hydrate_userdata(user_id=user_id)
+
+    if user_id and userdata.user_id:
+        logger.info(
+            "hydrated returning caller",
+            extra={
+                "user_id": user_id,
+                "has_formulation": userdata.case_formulation is not None,
+                "name_known": userdata.caller_name is not None,
+                "language": userdata.detected_language,
+            },
+        )
+    else:
+        logger.info(
+            "anonymous session (no user_id or no profile)",
+            extra={"identity": getattr(participant, "identity", None)},
+        )
+
+    # Create a sessions row so subsequent message inserts have a session_id
+    # to reference. No-op when storage disabled.
+    if userdata.user_id:
+        session_row = await storage.create_session(
+            user_id=userdata.user_id,
+            livekit_room_name=ctx.room.name,
+            livekit_job_id=getattr(getattr(ctx, "job", None), "id", None),
+            detected_language=userdata.detected_language,
+        )
+        if session_row is not None:
+            userdata.session_id = session_row.id
+
+    # ------------------------------------------------------------------
+    # Build the AgentSession with the hydrated userdata.
+    # ------------------------------------------------------------------
+    llm = build_llm()
+    realtime = is_realtime_llm()
+
+    session_kwargs: dict = {
+        "vad": ctx.proc.userdata["vad"],
+        "llm": llm,
+        "turn_handling": TurnHandlingOptions(
+            turn_detection=MultilingualModel(),
+        ),
+        "userdata": userdata,
+    }
+    if not realtime:
+        # Direct provider plugins — bypasses LiveKit Inference quota.
+        session_kwargs["stt"] = deepgram.STT(
+            model=STT_PROVIDER_MODEL,
+            language="multi",
+        )
+        session_kwargs["tts"] = cartesia.TTS(
+            model=TTS_PROVIDER_MODEL,
+            voice=TTS_VOICE_THERAPIST,
+            language="en",
+        )
+
+    session = AgentSession[SessionUserData](**session_kwargs)
+
+    # ------------------------------------------------------------------
+    # Build the Therapist agent. For a returning caller, we seed its
+    # chat_ctx with a system message containing the case formulation +
+    # recent-session summary so its on_enter can personalize the greeting.
+    # ------------------------------------------------------------------
+    initial_chat_ctx = build_initial_chat_ctx(userdata)
+    therapist = TherapistAgent(chat_ctx=initial_chat_ctx)
+
+    await session.start(
+        room=ctx.room,
+        agent=therapist,
+        room_options=room_io.RoomOptions(
+            audio_input=room_io.AudioInputOptions(
+                noise_cancellation=ai_coustics.audio_enhancement(
+                    model=ai_coustics.EnhancerModel.QUAIL_VF_L,
+                ),
+            ),
+        ),
+    )
+
+
+if __name__ == "__main__":
+    cli.run_app(server)

@@ -1,0 +1,21 @@
+# Generated at build/serve time from environment variables.
+config.js
+
+# Vercel
+.vercel/
+
+# Local env overrides
+.env
+.env.local
+.env.*.local
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Node (in case anyone adds a build step)
+node_modules/

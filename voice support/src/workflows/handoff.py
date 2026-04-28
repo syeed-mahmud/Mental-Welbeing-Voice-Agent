@@ -1,0 +1,66 @@
+"""Agent-to-agent handoff helpers.
+
+`summarize_session` produces a compact summary of the prior conversation so
+the next agent isn't drowning in transcript. `prepare_handoff` is the
+boilerplate every transfer_to_* tool runs: summarize + new chat context.
+"""
+
+from __future__ import annotations
+
+from livekit.agents import Agent, ChatContext, llm
+
+
+async def summarize_session(summarizer: llm.LLM | None, chat_ctx: ChatContext) -> str | None:
+    """Summarize prior user/assistant turns so a handoff agent starts with
+    compact context."""
+    if summarizer is None:
+        return None
+
+    summary_ctx = ChatContext()
+    summary_ctx.add_message(
+        role="system",
+        content=(
+            "Summarize the conversation between user and assistant. Keep it "
+            "brief — main topics, emotional tone, current concern, and any "
+            "key decisions or commitments. Do not invent details."
+        ),
+    )
+
+    n_summarized = 0
+    for item in chat_ctx.items:
+        if item.type != "message":
+            continue
+        if item.role not in ("user", "assistant"):
+            continue
+        if item.extra.get("is_summary") is True:
+            continue
+        text = (item.text_content or "").strip()
+        if text:
+            summary_ctx.add_message(role="user", content=f"{item.role}: {text}")
+            n_summarized += 1
+
+    if n_summarized == 0:
+        return None
+
+    response = await summarizer.chat(chat_ctx=summary_ctx).collect()
+    return response.text.strip() if response.text else None
+
+
+async def prepare_handoff(
+    current_agent: Agent,
+    target_role_label: str,
+) -> ChatContext:
+    """Build the chat_ctx the next agent should start with.
+
+    Includes the summarized prior conversation as a system message tagged with
+    where the handoff came from. Used by every transfer_to_* tool across the
+    mesh so each handoff edge is consistent.
+    """
+    summary = await summarize_session(current_agent.session.llm, current_agent.chat_ctx)
+    handoff_ctx = ChatContext()
+    if summary:
+        handoff_ctx.add_message(
+            role="system",
+            content=f"Handoff to {target_role_label}. Prior conversation summary: {summary}",
+        )
+    return handoff_ctx

@@ -1,0 +1,211 @@
+"""Session-start hydration: identify the caller and populate SessionUserData
+from Supabase before the first agent's on_enter runs.
+
+This module is *only* used by the entrypoint in src/agent.py. Agents
+themselves should never call into Supabase during a turn — they read from
+session.userdata which was prepared here.
+
+Identification strategy
+-----------------------
+The frontend (or telephony token-mint service) is expected to mint a LiveKit
+token where:
+  - participant.identity = the caller's Supabase auth.users.id (UUID), OR
+  - participant.metadata = a JSON string containing {"user_id": "<uuid>"}
+
+For the LiveKit Agent Console (browser-based dev testing), the identity is
+something like "<local-participant>" and there's no real user. In that case
+identification returns None and the agent runs in anonymous mode — fully
+functional, just no persistence.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from typing import TYPE_CHECKING
+
+from livekit.agents import ChatContext
+
+if TYPE_CHECKING:
+    from livekit.rtc import RemoteParticipant
+
+import storage
+from config import ScreenerSnapshot, SessionUserData
+
+logger = logging.getLogger("voice-support.hydration")
+
+_UUID_RE = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+    re.IGNORECASE,
+)
+
+
+def identify_caller(participant: "RemoteParticipant | None") -> str | None:
+    """Extract the Supabase user_id from a LiveKit participant.
+
+    Returns None if the caller can't be identified (anonymous test,
+    no real user behind the call). The agent must handle that case.
+    """
+    if participant is None:
+        return None
+
+    # Path 1: identity is a UUID — frontend minted token with auth.users.id
+    if participant.identity and _UUID_RE.match(participant.identity.strip()):
+        return participant.identity.strip()
+
+    # Path 2: identity is human-readable, but metadata carries user_id
+    if participant.metadata:
+        try:
+            meta = json.loads(participant.metadata)
+            user_id = (meta.get("user_id") if isinstance(meta, dict) else None)
+            if user_id and _UUID_RE.match(str(user_id).strip()):
+                return str(user_id).strip()
+        except (json.JSONDecodeError, ValueError, TypeError):
+            pass
+
+    return None
+
+
+def _format_sessions_summary(sessions: list) -> str | None:
+    """Compact one-paragraph description of the caller's recent sessions.
+    Empty list → None. Used as a system-message hint for the Therapist."""
+    if not sessions:
+        return None
+
+    parts: list[str] = []
+    for s in sessions:
+        agents = ", ".join(s.agents_traversed) if s.agents_traversed else "therapist"
+        concern = s.top_concern or "no specific concern noted"
+        parts.append(f"  • {s.started_at}: {agents}; {concern}")
+
+    return (
+        f"Recent sessions ({len(sessions)} most recent):\n"
+        + "\n".join(parts)
+    )
+
+
+async def hydrate_userdata(
+    *,
+    user_id: str | None,
+    initial: SessionUserData | None = None,
+) -> SessionUserData:
+    """Build a SessionUserData populated from Supabase if the user is known.
+
+    Always returns a valid SessionUserData; if user_id is None or storage is
+    disabled, returns one with the defaults (anonymous mode). Never raises.
+    """
+    userdata = initial or SessionUserData()
+
+    if user_id is None or not storage.is_enabled():
+        return userdata
+
+    userdata.user_id = user_id
+
+    profile = await storage.get_profile(user_id)
+    if profile is None:
+        # The user_id we got doesn't match any profile. Treat as anonymous —
+        # the auth signup flow should have created one via handle_new_user.
+        logger.info("user_id=%s has no profile row; running anonymously", user_id)
+        userdata.user_id = None
+        return userdata
+
+    # Pull into userdata.
+    userdata.caller_name = profile.full_name
+    userdata.caller_email = profile.email
+    userdata.age = profile.age
+    userdata.gender = profile.gender
+    userdata.detected_language = profile.preferred_language or "en"
+
+    # Active case formulation — injected as system message later.
+    formulation = await storage.get_active_formulation(user_id)
+    if formulation is not None and formulation.text:
+        userdata.case_formulation = formulation.text
+
+    # Recent session summaries.
+    recent = await storage.recent_session_summaries(user_id, limit=3)
+    summary = _format_sessions_summary(recent)
+    if summary:
+        userdata.recent_sessions_summary = summary
+
+    # Most recent COMPLETED screener of each type. The DB-side query in
+    # latest_screener already filters to completed=True, so partial rows
+    # never surface here. Severity in the DB uses the underscore form
+    # ('moderately_severe') to satisfy the CHECK constraint; we convert
+    # back to the spoken form ('moderately severe') for the agent layer.
+    userdata.last_phq9 = await _latest_snapshot(user_id, "phq9")
+    userdata.last_gad7 = await _latest_snapshot(user_id, "gad7")
+
+    return userdata
+
+
+async def _latest_snapshot(user_id: str, screener_type: str) -> ScreenerSnapshot | None:
+    row = await storage.latest_screener(user_id, screener_type)
+    if row is None or row.total_score is None or not row.severity:
+        return None
+    return ScreenerSnapshot(
+        total=row.total_score,
+        severity=row.severity.replace("_", " "),
+        administered_at=row.administered_at or "",
+    )
+
+
+def build_initial_chat_ctx(userdata: SessionUserData) -> ChatContext:
+    """Build the chat_ctx the entry agent should start with.
+
+    For new callers, this is empty. For returning callers, it carries a
+    system message with the case formulation + recent-session summary
+    so the Therapist's first reply can be personalized without making the
+    caller repeat themselves.
+    """
+    chat_ctx = ChatContext()
+
+    parts: list[str] = []
+    if userdata.caller_name:
+        parts.append(f"Caller's name: {userdata.caller_name}.")
+
+    if userdata.case_formulation:
+        parts.append(
+            "Case formulation (from prior sessions — do NOT recite back; use "
+            f"to inform your presence):\n{userdata.case_formulation}"
+        )
+
+    if userdata.recent_sessions_summary:
+        parts.append(userdata.recent_sessions_summary)
+
+    score_lines: list[str] = []
+    if userdata.last_phq9 is not None:
+        score_lines.append(
+            f"  • PHQ-9 (depression): total {userdata.last_phq9.total}, "
+            f"{userdata.last_phq9.severity} range, on "
+            f"{userdata.last_phq9.administered_at}"
+        )
+    if userdata.last_gad7 is not None:
+        score_lines.append(
+            f"  • GAD-7 (anxiety): total {userdata.last_gad7.total}, "
+            f"{userdata.last_gad7.severity} range, on "
+            f"{userdata.last_gad7.administered_at}"
+        )
+    if score_lines:
+        parts.append(
+            "Most recent completed screeners on file (use to compare "
+            "meaningfully if a new screener is run today; do not recite "
+            "unprompted):\n" + "\n".join(score_lines)
+        )
+
+    if parts:
+        chat_ctx.add_message(
+            role="system",
+            content="Returning caller context:\n\n" + "\n\n".join(parts),
+        )
+
+    return chat_ctx
+
+
+def note_agent_entry(userdata: SessionUserData, agent_name: str) -> None:
+    """Append agent_name to userdata.agents_traversed if not already last.
+
+    Called from each agent's on_enter so we end up with an ordered list of
+    which specialists ran during the call. Used by Phase 2c to persist."""
+    if not userdata.agents_traversed or userdata.agents_traversed[-1] != agent_name:
+        userdata.agents_traversed.append(agent_name)

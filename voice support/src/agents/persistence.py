@@ -1,0 +1,209 @@
+"""End-of-session persistence: flush in-memory userdata + chat history to Supabase.
+
+Called from src/agent.py::_on_session_end after the voice pipeline has closed
+and `session.history` is finalized. Anonymous calls (no session_id) are a
+no-op. All storage failures are logged but never raised — the session is
+already over and there's nothing the agent can do.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from livekit.agents import ChatContext
+
+    from config import SessionUserData
+
+import embedding
+import storage
+
+from . import formulation
+
+logger = logging.getLogger("voice-support.persistence")
+
+
+def flatten_chat_history(
+    chat_ctx: "ChatContext",
+    *,
+    session_id: str,
+    user_id: str,
+) -> list[dict[str, Any]]:
+    """Convert a ChatContext into rows ready for the messages table.
+
+    Keeps only user and assistant ChatMessage items with non-empty text.
+    Drops:
+      - system / developer messages (the seeded case-formulation context)
+      - function calls and their outputs
+      - agent_handoff / agent_config_update events
+      - empty messages
+
+    The agent_name column is left null — message-level agent attribution is
+    a Phase 3 concern (the session row already carries `agents_traversed`
+    for the journey-level view)."""
+    rows: list[dict[str, Any]] = []
+    for item in chat_ctx.items:
+        if getattr(item, "type", None) != "message":
+            continue
+        role = getattr(item, "role", None)
+        if role not in ("user", "assistant"):
+            continue
+        text = item.text_content
+        if not text or not text.strip():
+            continue
+        rows.append(
+            {
+                "session_id": session_id,
+                "user_id": user_id,
+                "role": role,
+                "content": text,
+            }
+        )
+    return rows
+
+
+def _safety_plan_has_content(plan: Any) -> bool:
+    return bool(
+        getattr(plan, "warning_signs", None)
+        or getattr(plan, "coping_strategies", None)
+        or getattr(plan, "people_to_contact", None)
+        or getattr(plan, "means_to_remove", None)
+    )
+
+
+async def persist_session_end(
+    *,
+    userdata: "SessionUserData",
+    chat_ctx: "ChatContext | None",
+    duration_seconds: int | None,
+    end_reason: str | None = None,
+) -> None:
+    """Flush everything we accumulated during a call into Supabase.
+
+    Anonymous calls (no userdata.session_id) are a no-op. Each storage call
+    handles its own errors and returns None on failure; the outer try is a
+    final safety net so the on_session_end callback can never raise."""
+    if not userdata.session_id or not userdata.user_id:
+        logger.info(
+            "skip persistence — no session_id or user_id (anonymous or storage disabled)"
+        )
+        return
+
+    rows: list[dict[str, Any]] = []
+    try:
+        # ---- messages -----------------------------------------------------
+        if chat_ctx is not None:
+            rows = flatten_chat_history(
+                chat_ctx,
+                session_id=userdata.session_id,
+                user_id=userdata.user_id,
+            )
+            if rows:
+                inserted = await storage.insert_messages(rows)
+                logger.info(
+                    "persisted messages",
+                    extra={
+                        "session_id": userdata.session_id,
+                        "inserted": len(inserted),
+                        "attempted": len(rows),
+                    },
+                )
+
+                # Embed and backfill the vector column. If embedding is
+                # disabled or fails, the rows stay unembedded — a future
+                # backfill job can pick them up.
+                if inserted and embedding.is_enabled():
+                    vectors = await embedding.embed_texts(
+                        [m.content for m in inserted]
+                    )
+                    if vectors is not None:
+                        updated = await storage.update_message_embeddings(
+                            list(zip([m.id for m in inserted], vectors))
+                        )
+                        logger.info(
+                            "embedded messages",
+                            extra={
+                                "session_id": userdata.session_id,
+                                "updated": updated,
+                                "attempted": len(inserted),
+                            },
+                        )
+
+        # ---- screeners ---------------------------------------------------
+        phq9 = userdata.phq9_result
+        if phq9 is not None and getattr(phq9, "responses", None):
+            await storage.insert_screener(
+                user_id=userdata.user_id,
+                session_id=userdata.session_id,
+                screener_type="phq9",
+                responses={str(k): v for k, v in phq9.responses.items()},
+                total_score=phq9.total if phq9.completed else None,
+                severity=phq9.severity if phq9.completed else None,
+                suicidal_ideation=getattr(phq9, "suicidal_ideation", None),
+                completed=phq9.completed,
+            )
+
+        gad7 = userdata.gad7_result
+        if gad7 is not None and getattr(gad7, "responses", None):
+            await storage.insert_screener(
+                user_id=userdata.user_id,
+                session_id=userdata.session_id,
+                screener_type="gad7",
+                responses={str(k): v for k, v in gad7.responses.items()},
+                total_score=gad7.total if gad7.completed else None,
+                severity=gad7.severity if gad7.completed else None,
+                completed=gad7.completed,
+            )
+
+        # ---- safety plan -------------------------------------------------
+        plan = userdata.safety_plan
+        if plan is not None and _safety_plan_has_content(plan):
+            await storage.insert_safety_plan(
+                user_id=userdata.user_id,
+                session_id=userdata.session_id,
+                warning_signs=list(plan.warning_signs),
+                coping_strategies=list(plan.coping_strategies),
+                people_to_contact=list(plan.people_to_contact),
+                means_to_remove=list(plan.means_to_remove),
+            )
+
+        # ---- case formulation -------------------------------------------
+        # Only attempt when there were real exchanges this session and the
+        # extraction provider is configured.
+        if rows and formulation.is_enabled():
+            new_text = await formulation.generate_case_formulation(
+                prior_formulation=userdata.case_formulation,
+                messages=rows,
+                phq9=userdata.phq9_result,
+                gad7=userdata.gad7_result,
+                agents_traversed=userdata.agents_traversed,
+            )
+            if new_text:
+                await storage.insert_formulation(
+                    user_id=userdata.user_id,
+                    session_id=userdata.session_id,
+                    text=new_text,
+                )
+                logger.info(
+                    "case formulation updated",
+                    extra={
+                        "session_id": userdata.session_id,
+                        "user_id": userdata.user_id,
+                        "chars": len(new_text),
+                    },
+                )
+
+        # ---- finalize the session row ------------------------------------
+        await storage.finalize_session(
+            userdata.session_id,
+            duration_seconds=duration_seconds,
+            agents_traversed=userdata.agents_traversed or None,
+            detected_language=userdata.detected_language,
+            end_reason=end_reason,
+            mood_score=userdata.mood_score,
+            top_concern=userdata.top_concern,
+            preferred_provider=userdata.preferred_provider,
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.error("persist_session_end failed: %s", exc, exc_info=True)
