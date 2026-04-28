@@ -110,6 +110,78 @@ pytest
 
 Uses `AgentSession.run()` + `judge()` / `contains_agent_handoff()` assertions. Needs valid LiveKit creds in `.env`.
 
+## Production deployment
+
+Two services deployed independently:
+
+### 1. Agent worker → LiveKit Cloud Agents
+
+The agent runs as a hosted worker on LiveKit Cloud. `Dockerfile` and
+`.dockerignore` in this directory drive the build.
+
+```sh
+# One-time CLI setup (skip if you've already authenticated)
+lk cloud auth
+
+# Initial deploy — registers the agent, builds the image, deploys it.
+# Reads .env / .env.local for secrets (LiveKit credentials are auto-injected).
+lk agent create
+
+# Subsequent deploys after code changes:
+lk agent deploy
+
+# Update secrets (use --secrets-file=.env.local or --secrets KEY=VALUE)
+lk agent update-secrets
+
+# Inspect status / logs
+lk agent status
+lk agent logs
+```
+
+LiveKit Cloud automatically injects `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and
+`LIVEKIT_API_SECRET` at runtime. **Do not** include them in the secrets
+file you push (the CLI strips them automatically anyway).
+
+What the agent secrets file should contain (see `.env.example`):
+
+| Var | Why |
+| --- | --- |
+| `SUPABASE_URL` | Storage layer reads/writes |
+| `SUPABASE_SERVICE_ROLE_KEY` | RLS-bypassing access for the worker |
+| `LLM_PROVIDER`, `LLM_MODEL`, `OPENROUTER_API_KEY` (or equivalent) | Conversation LLM |
+| `DEEPGRAM_API_KEY` | STT |
+| `CARTESIA_API_KEY` | TTS |
+| `OPENAI_API_KEY` | Embeddings + case-formulation generator |
+| `BRAVE_API_KEY` (optional) | `web_search` tool |
+| `APPOINTMENT_WEBHOOK_URL` (optional) | `request_appointment` tool |
+| `CRISIS_HUMAN_NUMBER`, `LIVEKIT_SIP_OUTBOUND_TRUNK` (optional) | Warm-transfer to a human counselor |
+
+### 2. Frontend + token API → Vercel
+
+The static frontend and the LiveKit-token-mint serverless function deploy
+together. See `../frontend/README.md` for the Vercel-side steps.
+
+### Verifying the deploy
+
+After both deploys are live:
+
+```sh
+# Vercel-served config (public values only)
+curl https://your-domain.vercel.app/config.js
+
+# Token-mint endpoint (should reject unauth requests with 401)
+curl -X POST https://your-domain.vercel.app/api/livekit-token
+
+# Agent status from the LiveKit CLI
+lk agent status
+```
+
+Then sign up + start a session in the browser. Check:
+- `auth.users` and `public.profiles` get a row (Supabase).
+- `lk agent logs` shows the agent connecting to the room.
+- `public.sessions` gets a row at session end (with `duration_seconds`,
+  `agents_traversed`, etc.).
+
 ## How it works
 
 1. **IntakeAgent** greets softly, asks how they're feeling, and calls `transfer_to_therapist` as soon as they open up or mention anything resembling a crisis signal.

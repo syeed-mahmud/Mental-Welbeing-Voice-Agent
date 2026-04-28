@@ -1,0 +1,17 @@
+{
+  "name": "kensho-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build-config.mjs"
+  },
+  "dependencies": {
+    "@livekit/protocol": "^1.43.4",
+    "jsonwebtoken": "^9.0.2",
+    "livekit-server-sdk": "^2.9.7"
+  }
+}

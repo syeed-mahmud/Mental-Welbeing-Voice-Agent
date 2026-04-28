@@ -1,0 +1,40 @@
+# Tests aren't shipped to the agent runtime.
+tests/
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Env files — secrets are pushed via `lk agent update-secrets`, not baked in.
+.env
+.env.*
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Docs
+README.md
+
+# VCS metadata
+.git/
+.gitignore
+
+# The Vercel/static frontend lives in a sibling dir; not relevant here, but
+# this also covers anyone who points the build context at the repo root.
+../frontend/
+frontend/
+
+# Anthropic / Claude tooling
+.agents/
+.claude/
