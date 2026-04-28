@@ -515,9 +515,57 @@
         @media (max-width: 900px) {
             .voice-transcript { left: 20px; right: 20px; width: auto; bottom: 220px; top: 130px; }
         }
+
+        /* ---- Phone layout: transcript becomes a bottom sheet ---- */
         @media (max-width: 640px) {
-            .voice-hud { padding: 32px 20px; }
-            .voice-transcript { display: none; }
+            .voice-hud {
+                padding: 24px 16px;
+                padding-top: max(24px, env(safe-area-inset-top));
+                padding-bottom: max(24px, env(safe-area-inset-bottom));
+                padding-left: max(16px, env(safe-area-inset-left));
+                padding-right: max(16px, env(safe-area-inset-right));
+            }
+
+            .voice-transcript {
+                display: flex;
+                top: auto;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                width: 100%;
+                max-height: 55vh;
+                border-radius: 18px 18px 0 0;
+                border-left: none;
+                border-right: none;
+                border-bottom: none;
+                transform: translateY(100%);
+                opacity: 1;
+                z-index: 14;
+                box-shadow: 0 -12px 40px rgba(0,0,0,0.55);
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            .voice-popup-root[data-session="on"][data-transcript="open"] .voice-transcript {
+                transform: translateY(0);
+            }
+            .voice-popup-root[data-session="off"] .voice-transcript,
+            .voice-popup-root[data-transcript="closed"] .voice-transcript {
+                transform: translateY(100%);
+                opacity: 1;
+                pointer-events: none;
+            }
+            .voice-transcript::before {
+                content: "";
+                position: absolute;
+                top: 6px; left: 50%; transform: translateX(-50%);
+                width: 36px; height: 4px;
+                background: rgba(255,255,255,0.25);
+                border-radius: 999px;
+            }
+            .voice-transcript-head { padding-top: 18px; }
+
+            .voice-control-btn { width: 56px; height: 56px; }
+            .voice-control-btn.is-call,
+            .voice-control-btn.is-end { width: 64px; height: 64px; }
         }
 
         /* Smooth section divider gradient */

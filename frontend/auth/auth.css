@@ -904,3 +904,176 @@ body {
     box-shadow: 0 0 10px #B8CDB6;
     animation: k-orb-glow 2s ease-in-out infinite;
 }
+
+/* =====================================================================
+ * Responsive layer
+ *
+ * Three breakpoints:
+ *   - Tablet  (≤ 1024px): tighten gutters, scale art panel
+ *   - Mid     (≤ 880px):  collapse 2-col → 1-col (handled above)
+ *   - Phone   (≤ 640px):  stack form-row fields, larger touch targets,
+ *                         topbar wraps, profile sidebar becomes a tab bar
+ *
+ * iOS safe-area is honored on the topbar and bottom of the auth shell.
+ * ===================================================================== */
+
+@media (max-width: 1024px) {
+    .k-topbar {
+        padding: 14px 32px;
+    }
+    .k-auth-shell {
+        padding: 96px 24px 48px;
+    }
+    .k-auth-art-content { padding: 28px; }
+    .k-auth-art-quote {
+        font-size: 22px;
+    }
+    .k-profile-shell {
+        padding: 96px 24px 64px;
+    }
+    .k-profile-grid {
+        gap: 24px;
+    }
+}
+
+@media (max-width: 880px) {
+    .k-auth-shell {
+        padding: 88px 20px 40px;
+        align-items: flex-start;
+    }
+    .k-auth-form {
+        padding: 36px 28px;
+    }
+    .k-auth-form-title {
+        font-size: clamp(28px, 7vw, 40px);
+    }
+    /* Profile: stop being sticky once the sidebar is above content */
+    .k-side {
+        position: static;
+    }
+    .k-profile-shell {
+        padding: 88px 20px 56px;
+    }
+}
+
+@media (max-width: 640px) {
+    /* ---- Topbar — wraps to two lines on narrow phones ---- */
+    .k-topbar {
+        padding: 12px 16px;
+        padding-top: max(12px, env(safe-area-inset-top));
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .k-topbar-meta {
+        font-size: 11px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    /* ---- Auth shell ---- */
+    .k-auth-shell {
+        padding: 80px 16px 32px;
+        padding-bottom: max(32px, env(safe-area-inset-bottom));
+    }
+    .k-auth-card {
+        border-radius: 18px;
+    }
+    .k-auth-form {
+        padding: 28px 20px;
+    }
+    .k-auth-form-eyebrow { font-size: 10px; }
+    .k-auth-form-title {
+        font-size: clamp(26px, 8vw, 34px);
+        line-height: 1.1;
+    }
+    .k-auth-form-sub {
+        font-size: 14px;
+    }
+
+    /* ---- Form rows — stack name/age/gender into single column ---- */
+    .k-field-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .k-input {
+        padding: 14px 16px;          /* easier touch targets */
+        font-size: 16px;             /* prevents iOS auto-zoom on focus */
+        min-height: 48px;
+    }
+    .k-btn-primary {
+        padding: 16px;
+        min-height: 52px;
+        font-size: 15px;
+    }
+
+    /* ---- Profile — sidebar becomes a horizontal tab bar ---- */
+    .k-profile-shell {
+        padding: 80px 16px 48px;
+        padding-bottom: max(48px, env(safe-area-inset-bottom));
+    }
+    .k-profile-grid {
+        gap: 18px;
+    }
+    .k-side-card {
+        padding: 24px 20px;
+    }
+    .k-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 6px;
+        gap: 6px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .k-nav::-webkit-scrollbar { display: none; }
+    .k-nav-item {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        min-width: 84px;
+        min-height: 56px;            /* touch target ≥ 44, room to breathe */
+        padding: 10px 14px;
+        text-align: center;
+        gap: 4px;
+    }
+    .k-nav-item iconify-icon {
+        font-size: 18px;
+    }
+    .k-nav-item span:not(.line) {
+        font-size: 11px;
+    }
+
+    /* ---- Profile session list — denser on phones ---- */
+    .k-session {
+        grid-template-columns: 56px 1fr;
+        gap: 12px;
+        padding: 14px;
+    }
+    .k-session-tags {
+        grid-column: 1 / -1;
+        margin-top: 4px;
+    }
+    .k-session-body .meta {
+        font-size: 12px;
+        flex-wrap: wrap;
+    }
+
+    /* ---- Profile mood grid — 4 columns instead of 7 on tiny screens ---- */
+    .k-mood-grid {
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+    }
+    .k-section { padding: 20px 18px; }
+
+    /* ---- Pace slider — bigger thumb for fingers ---- */
+    .k-pace { height: 28px; }
+    .k-pace-thumb { width: 24px; height: 24px; }
+}
+
+/* ---- Very narrow phones (≤ 360px) ---- */
+@media (max-width: 360px) {
+    .k-auth-form { padding: 24px 16px; }
+    .k-auth-form-title { font-size: 24px; }
+    .k-topbar-meta { font-size: 10px; }
+}
