@@ -1,0 +1,85 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { initSupabase } from '@/lib/supabase';
+import { loadConfig } from '@/lib/config';
+import Navbar from '@/components/layout/Navbar';
+import WebGLBackground from '@/components/layout/WebGLBackground';
+import Footer from '@/components/layout/Footer';
+import HeroSection from '@/components/landing/HeroSection';
+import HowItWorks from '@/components/landing/HowItWorks';
+import AgentsSection from '@/components/landing/AgentsSection';
+import PhoneMockSection from '@/components/landing/PhoneMockSection';
+import PrivacySection from '@/components/landing/PrivacySection';
+import CrisisSection from '@/components/landing/CrisisSection';
+import MakerSection from '@/components/landing/MakerSection';
+import FAQSection from '@/components/landing/FAQSection';
+import CTASection from '@/components/landing/CTASection';
+import VoiceModal from '@/components/voice/VoiceModal';
+
+export default function LandingPage() {
+  const navigate = useNavigate();
+  const [voiceOpen, setVoiceOpen] = useState(false);
+
+  useEffect(() => {
+    loadConfig().then(() => initSupabase());
+  }, []);
+
+  const handleOpenAuth = (view: 'login' | 'signup') => {
+    navigate(`/${view}`);
+  };
+
+  return (
+    <>
+      {/* Hero with WebGL bg */}
+      {/* Event Horizon Background Overlays */}
+      <div className="fixed inset-0 -z-30 bg-black">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#050507_100%)] opacity-90 z-10" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#050507]/20 via-transparent to-[#050507] opacity-90 z-10" />
+      </div>
+
+      {/* WebGL Black Hole */}
+      <WebGLBackground />
+
+      {/* Diagonal Texture Directive */}
+      <div className="fixed inset-0 pointer-events-none -z-10 opacity-[0.02]" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #ffffff 0, #ffffff 1px, transparent 1px, transparent 12px)' }} />
+
+      {/* Framed Grid Layout Directive */}
+      <div className="fixed inset-3 md:inset-6 border border-white/5 pointer-events-none z-50">
+        <div className="absolute -top-[1px] -left-[1px] w-4 h-4 border-t border-l border-white/30" />
+        <div className="absolute -top-[1px] -right-[1px] w-4 h-4 border-t border-r border-white/30" />
+        <div className="absolute -bottom-[1px] -left-[1px] w-4 h-4 border-b border-l border-white/30" />
+        <div className="absolute -bottom-[1px] -right-[1px] w-4 h-4 border-b border-r border-white/30" />
+        
+        <div className="absolute top-1/2 left-0 w-2 h-[1px] bg-white/10" />
+        <div className="absolute top-1/2 right-0 w-2 h-[1px] bg-white/10" />
+        <div className="absolute bottom-0 left-1/2 w-[1px] h-2 bg-white/10" />
+      </div>
+
+      {/* Main Content Application */}
+      <main className="relative min-h-screen flex flex-col justify-between px-6 py-10 md:px-16 md:py-16 z-10 max-w-[1920px] mx-auto w-full">
+        <Navbar onOpenAuth={handleOpenAuth} />
+        <HeroSection onOpenAuth={handleOpenAuth} />
+      </main>
+
+      {/* Light sections */}
+      <div className="calm-bg">
+        <HowItWorks />
+        <AgentsSection />
+        <PhoneMockSection />
+        <PrivacySection />
+        <CrisisSection />
+      </div>
+
+      <MakerSection />
+
+      <div className="bg-paper-50">
+        <FAQSection />
+        <CTASection />
+        <Footer />
+      </div>
+
+      {/* Voice modal */}
+      <VoiceModal isOpen={voiceOpen} onClose={() => setVoiceOpen(false)} />
+    </>
+  );
+}
