@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=hmrbysryqupjldudyqth"
+    },
+    "cartesia-mcp": {
+      "command": "/home/syeed/miniconda3/bin/cartesia-mcp",
+      "env": {
+        "CARTESIA_API_KEY": "sk_car_yMagko8Qp69NSAS7CiVvaA"
+      }
+    }
+  }
+}

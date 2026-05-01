@@ -11,7 +11,14 @@ export async function initSupabase(): Promise<SupabaseClient | null> {
     return null;
   }
   _client = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      // Required: after Google OAuth, Supabase redirects back with `?code=…`.
+      // The SDK exchanges that code for a session only when this is true.
+      detectSessionInUrl: true,
+      flowType: 'pkce',
+    },
   });
   return _client;
 }

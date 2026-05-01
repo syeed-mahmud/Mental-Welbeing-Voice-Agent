@@ -16,6 +16,7 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "gsap": "^3.12.5",
+    "jose": "^6.2.3",
     "jsonwebtoken": "^9.0.2",
     "livekit-client": "^2.7.5",
     "livekit-server-sdk": "^2.13.1",

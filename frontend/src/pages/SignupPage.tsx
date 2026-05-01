@@ -15,6 +15,7 @@ export default function SignupPage() {
   const [showPwd, setShowPwd] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => { loadConfig().then(() => initSupabase()); }, []);
@@ -22,11 +23,19 @@ export default function SignupPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    setInfo('');
     setLoading(true);
     const result = await signUp({ email, password, firstName, lastName, age, gender });
     setLoading(false);
     if (!result.ok) { setError(result.error || 'Sign up failed'); return; }
-    navigate('/login');
+
+    // If Supabase auto-creates a session (email confirmation off), go straight in.
+    if (result.session) {
+      navigate('/session', { replace: true });
+      return;
+    }
+    // Otherwise email confirmation is pending — surface a clear instruction.
+    setInfo(`We sent a confirmation link to ${email}. Open it, then sign in.`);
   };
 
   const handleGoogleSignIn = async () => {
@@ -120,6 +129,12 @@ export default function SignupPage() {
 
             {error && (
               <div className="mb-4 px-4 py-3 rounded-lg bg-coral-500/10 border border-coral-500/30 text-coral-500 text-sm">{error}</div>
+            )}
+            {info && (
+              <div className="mb-4 px-4 py-3 rounded-lg bg-sage-400/10 border border-sage-400/30 text-sage-300 text-sm">
+                {info}{' '}
+                <Link to="/login" className="underline underline-offset-2 hover:text-white transition-colors">Go to sign in →</Link>
+              </div>
             )}
 
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">

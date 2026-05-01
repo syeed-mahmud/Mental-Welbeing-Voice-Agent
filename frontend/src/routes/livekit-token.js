@@ -2,23 +2,72 @@
  * src/routes/livekit-token.js
  *
  * Express route handler that mints a LiveKit access token for an authenticated
- * caller. Ported from api/livekit-token.mjs (Vercel serverless function) — same
- * contract, same response shape, so the frontend fetch() code is unchanged.
+ * caller. Same response shape as the original Vercel/FastAPI implementations.
  *
- * Required env vars (set in .env):
+ * JWT verification handles both:
+ *   - HS256 (legacy SUPABASE_JWT_SECRET path), and
+ *   - ES256/RS256 etc. via the project's JWKS endpoint
+ *     (Supabase's modern asymmetric signing keys).
+ *
+ * Required env vars:
+ *   SUPABASE_URL             https://your-project.supabase.co  (used for JWKS)
+ *   SUPABASE_JWT_SECRET      legacy HS256 fallback (optional once migrated)
  *   LIVEKIT_URL              wss://your-project.livekit.cloud
- *   LIVEKIT_API_KEY          API key from LiveKit Cloud
- *   LIVEKIT_API_SECRET       API secret (NEVER expose to the browser)
- *   SUPABASE_JWT_SECRET      HS256 signing secret (Supabase → Settings → API)
+ *   LIVEKIT_API_KEY          API key
+ *   LIVEKIT_API_SECRET       API secret (NEVER exposed to the browser)
  *   AGENT_NAME               (optional) defaults to "voice-support"
  */
 
-import jwt from 'jsonwebtoken';
 import { randomBytes } from 'node:crypto';
+import { createRemoteJWKSet, decodeProtectedHeader, jwtVerify } from 'jose';
 import { RoomAgentDispatch, RoomConfiguration } from '@livekit/protocol';
 import { AccessToken } from 'livekit-server-sdk';
 
 const AGENT_NAME = process.env.AGENT_NAME || 'voice-support';
+
+// Cached JWKS fetcher — built lazily once SUPABASE_URL is known.
+// `createRemoteJWKSet` handles caching, refresh-on-kid-miss, and retries.
+let _jwks = null;
+function getJwks() {
+  if (_jwks) return _jwks;
+  const supabaseUrl = process.env.SUPABASE_URL;
+  if (!supabaseUrl) return null;
+  _jwks = createRemoteJWKSet(
+    new URL(`${supabaseUrl.replace(/\/$/, '')}/auth/v1/.well-known/jwks.json`)
+  );
+  return _jwks;
+}
+
+async function verifySupabaseJwt(token) {
+  // Inspect the header to decide which key path to use.
+  let header;
+  try {
+    header = decodeProtectedHeader(token);
+  } catch {
+    throw new Error('malformed token');
+  }
+
+  // Legacy symmetric path. Used when the project still issues HS256 tokens.
+  if (header.alg === 'HS256') {
+    const secret = process.env.SUPABASE_JWT_SECRET;
+    if (!secret) throw new Error('SUPABASE_JWT_SECRET not configured');
+    const { payload } = await jwtVerify(
+      token,
+      new TextEncoder().encode(secret),
+      { algorithms: ['HS256'], audience: 'authenticated' }
+    );
+    return payload;
+  }
+
+  // Modern asymmetric path. Project has been migrated to JWT signing keys
+  // (ES256 / RS256 / EdDSA). Verify against the public JWKS.
+  const jwks = getJwks();
+  if (!jwks) throw new Error('SUPABASE_URL not configured');
+  const { payload } = await jwtVerify(token, jwks, {
+    audience: 'authenticated',
+  });
+  return payload;
+}
 
 /**
  * POST /api/livekit-token
@@ -31,25 +80,15 @@ export default async function livekitTokenHandler(req, res) {
     return res.status(405).json({ detail: 'method not allowed' });
   }
 
-  // ---- Validate the bearer JWT minted by Supabase Auth ----
   const authHeader = req.headers.authorization || '';
   if (!authHeader.toLowerCase().startsWith('bearer ')) {
     return res.status(401).json({ detail: 'missing bearer token' });
   }
   const supabaseJwt = authHeader.slice(7).trim();
 
-  const jwtSecret = process.env.SUPABASE_JWT_SECRET;
-  if (!jwtSecret) {
-    console.error('[livekit-token] SUPABASE_JWT_SECRET is not set');
-    return res.status(500).json({ detail: 'auth not configured' });
-  }
-
   let claims;
   try {
-    claims = jwt.verify(supabaseJwt, jwtSecret, {
-      algorithms: ['HS256'],
-      audience: 'authenticated',
-    });
+    claims = await verifySupabaseJwt(supabaseJwt);
   } catch (err) {
     console.warn('[livekit-token] invalid token:', err.message);
     return res.status(401).json({ detail: 'invalid token' });
@@ -60,7 +99,6 @@ export default async function livekitTokenHandler(req, res) {
     return res.status(401).json({ detail: 'invalid token' });
   }
 
-  // ---- Mint the LiveKit access token ----
   const apiKey = process.env.LIVEKIT_API_KEY;
   const apiSecret = process.env.LIVEKIT_API_SECRET;
   const wsUrl = process.env.LIVEKIT_URL;

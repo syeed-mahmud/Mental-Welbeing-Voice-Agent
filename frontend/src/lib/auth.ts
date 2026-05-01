@@ -23,7 +23,9 @@ export async function signUp(opts: {
   if (opts.gender) meta.gender = String(opts.gender).trim();
   const { data, error } = await sb.auth.signUp({ email: opts.email, password: opts.password, options: { data: meta } });
   if (error) return { ok: false, error: error.message };
-  return { ok: true, user: data.user };
+  // data.session is null when email confirmation is required — caller
+  // should branch on that and prompt the user to check their inbox.
+  return { ok: true, user: data.user, session: data.session };
 }
 
 export async function signIn(opts: { email: string; password: string }) {
