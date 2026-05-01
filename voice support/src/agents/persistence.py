@@ -194,6 +194,26 @@ async def persist_session_end(
                     },
                 )
 
+        # ---- top_concern (session title) ----------------------------------
+        # Generate a short human-readable label for the profile page when the
+        # agent didn't set one explicitly during the call.
+        top_concern = userdata.top_concern
+        if not top_concern:
+            top_concern = await formulation.generate_top_concern(
+                messages=rows,
+                agents_traversed=userdata.agents_traversed,
+                phq9=userdata.phq9_result,
+                gad7=userdata.gad7_result,
+            )
+            if top_concern:
+                logger.info(
+                    "top_concern generated",
+                    extra={
+                        "session_id": userdata.session_id,
+                        "top_concern": top_concern,
+                    },
+                )
+
         # ---- finalize the session row ------------------------------------
         await storage.finalize_session(
             userdata.session_id,
@@ -202,7 +222,7 @@ async def persist_session_end(
             detected_language=userdata.detected_language,
             end_reason=end_reason,
             mood_score=userdata.mood_score,
-            top_concern=userdata.top_concern,
+            top_concern=top_concern,
             preferred_provider=userdata.preferred_provider,
         )
     except Exception as exc:  # noqa: BLE001

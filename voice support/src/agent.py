@@ -1,4 +1,6 @@
 import logging
+import time
+from datetime import timedelta
 
 from livekit.agents import (
     AgentServer,
@@ -61,8 +63,17 @@ async def _on_session_end(ctx: JobContext) -> None:
     chat_ctx = None
     if report is not None:
         d = getattr(report, "duration", None)
-        duration_seconds = int(d) if isinstance(d, (int, float)) else None
+        if isinstance(d, timedelta):
+            duration_seconds = int(d.total_seconds())
+        elif isinstance(d, (int, float)):
+            duration_seconds = int(d)
         chat_ctx = getattr(report, "chat_history", None)
+
+    # Fallback: compute from the wall-clock timestamp recorded at session start.
+    if duration_seconds is None:
+        started_at = getattr(userdata, "session_started_at", None)
+        if started_at is not None:
+            duration_seconds = max(0, int(time.time() - started_at))
 
     logger.info(
         "session ended",
@@ -180,6 +191,8 @@ async def voice_support(ctx: JobContext) -> None:
     # ------------------------------------------------------------------
     initial_chat_ctx = build_initial_chat_ctx(userdata)
     therapist = TherapistAgent(chat_ctx=initial_chat_ctx)
+
+    userdata.session_started_at = time.time()
 
     await session.start(
         room=ctx.room,

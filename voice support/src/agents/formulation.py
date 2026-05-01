@@ -162,6 +162,96 @@ def _build_formulation_prompt(
     )
 
 
+_TOP_CONCERN_SYSTEM = (
+    "You read a brief therapy session transcript and return exactly one line — "
+    "a 4 to 8 word title describing what the session was mainly about. "
+    "Examples: 'Work stress and self-worth', 'Anxiety about upcoming surgery', "
+    "'Grief and isolation after loss', 'Sleep difficulties and low energy'. "
+    "Rules: no punctuation except hyphens; no quotes; no preamble; title case; "
+    "return only the title text, nothing else."
+)
+
+
+def _heuristic_top_concern(
+    agents_traversed: list[str] | None,
+    phq9: "PHQ9Result | None",
+    gad7: "GAD7Result | None",
+) -> str | None:
+    """Short label from what happened, no LLM required."""
+    if not agents_traversed:
+        return None
+    agent_set = set(agents_traversed)
+    if "crisis" in agent_set:
+        return "Crisis support"
+    if "psychologist" in agent_set:
+        parts: list[str] = []
+        if phq9 is not None and getattr(phq9, "completed", False):
+            parts.append(f"PHQ-9: {phq9.severity}")
+        if gad7 is not None and getattr(gad7, "completed", False):
+            parts.append(f"GAD-7: {gad7.severity}")
+        return ("Screening — " + ", ".join(parts)) if parts else "Mental health screening"
+    if "mindfulness" in agent_set:
+        return "Mindfulness and grounding"
+    return None
+
+
+async def generate_top_concern(
+    *,
+    messages: list[dict[str, Any]],
+    agents_traversed: list[str] | None = None,
+    phq9: "PHQ9Result | None" = None,
+    gad7: "GAD7Result | None" = None,
+) -> str | None:
+    """Return a 4-8 word session title for the profile page, or None.
+
+    Uses the formulation LLM when configured; falls back to a heuristic
+    derived from agents_traversed and screener results. Never raises."""
+    if not is_enabled() or not messages:
+        return _heuristic_top_concern(agents_traversed, phq9, gad7)
+
+    try:
+        from openai import AsyncOpenAI  # noqa: PLC0415
+    except ImportError:
+        return _heuristic_top_concern(agents_traversed, phq9, gad7)
+
+    trimmed = messages[:20]
+    lines: list[str] = []
+    for m in trimmed:
+        role = m.get("role", "unknown")
+        content = _truncate((m.get("content") or "").strip(), 200)
+        if not content:
+            continue
+        speaker = "Caller" if role == "user" else "Counselor"
+        lines.append(f"{speaker}: {content}")
+    transcript = "\n".join(lines)
+
+    if not transcript:
+        return _heuristic_top_concern(agents_traversed, phq9, gad7)
+
+    kwargs: dict[str, Any] = {"api_key": _api_key()}
+    if base_url := os.getenv("FORMULATION_BASE_URL"):
+        kwargs["base_url"] = base_url
+
+    try:
+        client = AsyncOpenAI(**kwargs)
+        resp = await client.chat.completions.create(
+            model=_model(),
+            messages=[
+                {"role": "system", "content": _TOP_CONCERN_SYSTEM},
+                {"role": "user", "content": f"Transcript:\n{transcript}"},
+            ],
+            temperature=0.2,
+            max_tokens=20,
+        )
+        text = (resp.choices[0].message.content or "").strip()
+        if text:
+            return text[:60]
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("generate_top_concern API call failed: %s", exc)
+
+    return _heuristic_top_concern(agents_traversed, phq9, gad7)
+
+
 async def generate_case_formulation(
     *,
     prior_formulation: str | None,

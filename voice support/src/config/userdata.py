@@ -99,5 +99,9 @@ class SessionUserData:
     # Values: Cartesia voice UUID strings. Missing key / None → use default.
     voice_overrides: dict[str, str] = field(default_factory=dict)
 
+    # Wall-clock Unix timestamp recorded when the session starts. Used as
+    # a fallback for duration_seconds when the SDK report doesn't include one.
+    session_started_at: float | None = None
+
     # Per-call UX flags.
     intake_complete: bool = False
