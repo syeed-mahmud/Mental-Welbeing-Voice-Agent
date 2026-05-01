@@ -1,13 +1,33 @@
-# Generated at build/serve time from environment variables.
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+.vite/
+
+# Generated at request/build time from environment variables
 config.js
 
-# Vercel
-.vercel/
-
-# Local env overrides
+# Local env files (never commit real secrets)
 .env
 .env.local
 .env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Caches and coverage
+.cache/
+.parcel-cache/
+.eslintcache
+coverage/
+*.lcov
 
 # Editor / OS
 .vscode/
@@ -17,5 +37,5 @@ config.js
 .DS_Store
 Thumbs.db
 
-# Node (in case anyone adds a build step)
-node_modules/
+# Vercel
+.vercel/
