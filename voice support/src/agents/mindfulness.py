@@ -84,6 +84,9 @@ class MindfulnessCoach(Agent):
 
     async def on_enter(self) -> None:
         note_agent_entry(self.session.userdata, "mindfulness")
+        override = (self.session.userdata.voice_overrides or {}).get("mindfulness")
+        if override:
+            self.session.tts.update_options(voice=override)
         apply_session_language(self.session)
         await self.session.generate_reply(
             instructions=(

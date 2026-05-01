@@ -85,6 +85,9 @@ class TherapistAgent(Agent):
     async def on_enter(self) -> None:
         userdata = self.session.userdata
         note_agent_entry(userdata, "therapist")
+        override = (userdata.voice_overrides or {}).get("therapist")
+        if override:
+            self.session.tts.update_options(voice=override)
 
         # Treat any returning-caller signal — formulation OR prior screener
         # scores — as "this person is already known to us." Score-only

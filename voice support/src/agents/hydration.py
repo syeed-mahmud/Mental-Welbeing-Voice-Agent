@@ -136,6 +136,14 @@ async def hydrate_userdata(
     userdata.last_phq9 = await _latest_snapshot(user_id, "phq9")
     userdata.last_gad7 = await _latest_snapshot(user_id, "gad7")
 
+    # Per-agent TTS voice overrides (null/missing keys are ignored at use site).
+    raw_prefs = profile.voice_preferences or {}
+    userdata.voice_overrides = {
+        k: v
+        for k, v in raw_prefs.items()
+        if isinstance(v, str) and v.strip()
+    }
+
     return userdata
 
 

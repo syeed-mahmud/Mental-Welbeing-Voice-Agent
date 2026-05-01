@@ -21,6 +21,7 @@ import {
   exportScreenerPdf,
   exportScreenerJson,
   RESPONSE_LABELS,
+  AGENT_VOICES,
   type ProfileRow,
   type SessionRow,
   type SafetyPlanRow,
@@ -33,6 +34,13 @@ interface SettingsDraft {
   lastName: string;
   phone: string;
   consent_recording: boolean;
+}
+
+interface VoiceDraft {
+  therapist: string;
+  crisis: string;
+  mindfulness: string;
+  psychologist: string;
 }
 
 function splitName(fullName: string | null | undefined): { firstName: string; lastName: string } {
@@ -114,6 +122,10 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
+  const [voiceDraft, setVoiceDraft] = useState<VoiceDraft>({ therapist: '', crisis: '', mindfulness: '', psychologist: '' });
+  const [voiceSaving, setVoiceSaving] = useState(false);
+  const [voiceSaveMsg, setVoiceSaveMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+
   // ── Initial load: auth + profile + sessions + safety plan + screeners ──────
   useEffect(() => {
     let mounted = true;
@@ -147,6 +159,13 @@ export default function ProfilePage() {
         lastName,
         phone: prof?.phone ?? '',
         consent_recording: prof?.consent_recording ?? false,
+      });
+      const vp = prof?.voice_preferences ?? {};
+      setVoiceDraft({
+        therapist: vp['therapist'] ?? '',
+        crisis: vp['crisis'] ?? '',
+        mindfulness: vp['mindfulness'] ?? '',
+        psychologist: vp['psychologist'] ?? '',
       });
       setLoading(false);
     })();
@@ -196,6 +215,26 @@ export default function ProfilePage() {
     if (fresh) setProfile(fresh);
     setTimeout(() => setSaveMsg(null), 2500);
   }, [authUser, draft]);
+
+  const handleSaveVoices = useCallback(async () => {
+    if (!authUser) return;
+    setVoiceSaving(true);
+    setVoiceSaveMsg(null);
+    const prefs: Record<string, string | null> = {
+      therapist: voiceDraft.therapist || null,
+      crisis: voiceDraft.crisis || null,
+      mindfulness: voiceDraft.mindfulness || null,
+      psychologist: voiceDraft.psychologist || null,
+    };
+    const result = await updateProfile(authUser.id, { voice_preferences: prefs });
+    setVoiceSaving(false);
+    if (!result.ok) {
+      setVoiceSaveMsg({ kind: 'err', text: result.error || 'Save failed' });
+      return;
+    }
+    setVoiceSaveMsg({ kind: 'ok', text: 'Saved' });
+    setTimeout(() => setVoiceSaveMsg(null), 2500);
+  }, [authUser, voiceDraft]);
 
   // ── Computed display data ──────────────────────────────────────────────────
   const stats = useMemo(() => {
@@ -302,6 +341,10 @@ export default function ProfilePage() {
               <button className={`k-nav-item ${activePane === 'reports' ? 'is-active' : ''}`} onClick={() => setActivePane('reports')}>
                 <iconify-icon icon="solar:document-medicine-linear" />
                 <span>Medical reports</span>
+              </button>
+              <button className={`k-nav-item ${activePane === 'voices' ? 'is-active' : ''}`} onClick={() => setActivePane('voices')}>
+                <iconify-icon icon="solar:microphone-linear" />
+                <span>Agent voices</span>
               </button>
               <button className={`k-nav-item ${activePane === 'crisis' ? 'is-active' : ''}`} onClick={() => setActivePane('crisis')}>
                 <iconify-icon icon="solar:heart-pulse-linear" />
@@ -638,6 +681,68 @@ export default function ProfilePage() {
                   Severity bands: PHQ-9 (0–4 minimal · 5–9 mild · 10–14 moderate · 15–19 moderately severe · 20–27 severe).
                   GAD-7 (0–4 minimal · 5–9 mild · 10–14 moderate · 15–21 severe).
                 </p>
+              </section>
+            </div>
+
+            {/* ============ AGENT VOICES ============ */}
+            <div className={`k-pane ${activePane === 'voices' ? 'is-active' : ''}`}>
+              <section className="k-section">
+                <div className="k-section-head">
+                  <div>
+                    <div className="k-section-eyebrow"><span className="line" /><span>Personalise</span></div>
+                    <div className="k-section-title">Agent voices</div>
+                  </div>
+                </div>
+                <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '14px', lineHeight: 1.7, maxWidth: '600px', marginBottom: '24px' }}>
+                  Choose the voice character for each specialist. Changes take effect at the start of your next session.
+                </p>
+
+                {(['therapist', 'crisis', 'mindfulness', 'psychologist'] as const).map((role) => {
+                  const labels: Record<string, string> = {
+                    therapist: 'Therapist',
+                    crisis: 'Crisis specialist',
+                    mindfulness: 'Mindfulness coach',
+                    psychologist: 'Psychologist',
+                  };
+                  const voices = AGENT_VOICES[role];
+                  const current = voiceDraft[role];
+                  return (
+                    <div key={role} className="k-field" style={{ marginBottom: '18px' }}>
+                      <label style={{ fontSize: '11px', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '8px' }}>
+                        {labels[role]}
+                      </label>
+                      <select
+                        className="k-input"
+                        value={current}
+                        onChange={(e) => setVoiceDraft({ ...voiceDraft, [role]: e.target.value })}
+                        style={{ appearance: 'auto' }}
+                      >
+                        <option value="">Default</option>
+                        {voices.map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.name} · {v.gender}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  );
+                })}
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '8px' }}>
+                  <button
+                    className="k-btn-primary cursor-pointer"
+                    onClick={() => void handleSaveVoices()}
+                    disabled={voiceSaving}
+                    style={{ background: '#fff', color: '#050507', border: 'none', padding: '12px 20px', borderRadius: '10px', fontSize: '13px', fontWeight: 500, cursor: voiceSaving ? 'not-allowed' : 'pointer', opacity: voiceSaving ? 0.6 : 1 }}
+                  >
+                    {voiceSaving ? 'Saving…' : 'Save voices'}
+                  </button>
+                  {voiceSaveMsg && (
+                    <span style={{ fontSize: '13px', color: voiceSaveMsg.kind === 'ok' ? '#9DBA9C' : '#E07A5F' }}>
+                      {voiceSaveMsg.text}
+                    </span>
+                  )}
+                </div>
               </section>
             </div>
 

@@ -90,6 +90,9 @@ class PsychologistAgent(Agent):
 
     async def on_enter(self) -> None:
         note_agent_entry(self.session.userdata, "psychologist")
+        override = (self.session.userdata.voice_overrides or {}).get("psychologist")
+        if override:
+            self.session.tts.update_options(voice=override)
         apply_session_language(self.session)
 
         ud = self.session.userdata

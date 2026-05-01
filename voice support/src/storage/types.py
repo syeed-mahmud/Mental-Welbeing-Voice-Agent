@@ -25,6 +25,7 @@ class Profile:
     consent_recording: bool = False
     consent_screener_history: bool = False
     consent_family_extraction: bool = False
+    voice_preferences: dict[str, Any] = field(default_factory=dict)
     created_at: str | None = None
     updated_at: str | None = None
 
@@ -42,6 +43,7 @@ class Profile:
             consent_recording=bool(row.get("consent_recording")),
             consent_screener_history=bool(row.get("consent_screener_history")),
             consent_family_extraction=bool(row.get("consent_family_extraction")),
+            voice_preferences=row.get("voice_preferences") or {},
             created_at=row.get("created_at"),
             updated_at=row.get("updated_at"),
         )

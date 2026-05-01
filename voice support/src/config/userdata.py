@@ -94,5 +94,10 @@ class SessionUserData:
     # Each agent appends its name in on_enter (idempotent).
     agents_traversed: list[str] = field(default_factory=list)
 
+    # Per-user TTS voice overrides, hydrated from profiles.voice_preferences.
+    # Keys: "therapist" | "crisis" | "mindfulness" | "psychologist".
+    # Values: Cartesia voice UUID strings. Missing key / None → use default.
+    voice_overrides: dict[str, str] = field(default_factory=dict)
+
     # Per-call UX flags.
     intake_complete: bool = False
