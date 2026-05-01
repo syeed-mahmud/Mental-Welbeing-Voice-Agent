@@ -4,8 +4,7 @@
  * Serves the Kensho frontend as a Node.js/Express application, replacing
  * the Vercel static hosting setup. Responsibilities:
  *
- *  1. GET  /config.js          — serves runtime config from env vars (replaces
- *                                 the Vercel build-time scripts/build-config.mjs)
+ *  1. GET  /api/config         — serves runtime config (JSON) from env vars
  *  2. POST /api/livekit-token  — mints a LiveKit token (replaces
  *                                 the Vercel serverless function api/livekit-token.mjs)
  *  3. express.static('.')      — serves all static HTML/CSS/JS/assets from the
@@ -67,32 +66,24 @@ app.use((req, res, next) => {
 // ─── 2. JSON body parser (for API routes) ────────────────────────────────────
 app.use(express.json());
 
-// ─── 3. GET /config.js — runtime config served dynamically from env vars ─────
-// Replaces the build-time scripts/build-config.mjs used on Vercel.
-// The HTML pages load this via <script src="/config.js"> and read window.KENSHO_CONFIG.
-app.get('/config.js', (req, res) => {
-  // Validate that required vars are present; warn but don't crash.
+// ─── 3. GET /api/config — runtime config served as JSON from env vars ───────
+// The React app fetches this on load to know how to reach Supabase + LiveKit.
+// Returns JSON (not a script) so it works under a strict CSP without eval.
+app.get('/api/config', (req, res) => {
   const required = ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'LIVEKIT_URL'];
   const missing = required.filter((k) => !process.env[k]);
   if (missing.length) {
     console.warn(`[server] Missing env vars: ${missing.join(', ')} — auth/voice will not work`);
   }
 
-  const config = {
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  res.json({
     supabaseUrl: process.env.SUPABASE_URL || '',
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '',
     livekitUrl: process.env.LIVEKIT_URL || '',
     apiBaseUrl: process.env.API_BASE_URL ?? '',
     agentName: process.env.AGENT_NAME ?? 'voice-support',
-  };
-
-  const body =
-    '// Generated at request time from environment variables. Do not edit.\n' +
-    `window.KENSHO_CONFIG = ${JSON.stringify(config, null, 2)};\n`;
-
-  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store, max-age=0');
-  res.send(body);
+  });
 });
 
 // ─── 4. POST /api/livekit-token — mint a LiveKit token ───────────────────────
@@ -144,7 +135,7 @@ app.listen(PORT, () => {
   console.log(`   Pages:  http://localhost:${PORT}/`);
   console.log(`   Login:  http://localhost:${PORT}/login`);
   console.log(`   Signup: http://localhost:${PORT}/signup`);
-  console.log(`   Config: http://localhost:${PORT}/config.js`);
+  console.log(`   Config: http://localhost:${PORT}/api/config`);
   console.log(`   Token:  POST http://localhost:${PORT}/api/livekit-token\n`);
 
   // Warn about missing critical env vars

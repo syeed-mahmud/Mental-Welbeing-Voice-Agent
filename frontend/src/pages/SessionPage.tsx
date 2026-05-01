@@ -1,24 +1,19 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as THREE from 'three';
+import { Room, RoomEvent, Track, type RemoteParticipant, type RemoteTrack } from 'livekit-client';
+import { getSession } from '@/lib/auth';
+import { getConfig } from '@/lib/config';
 import '@/styles/auth.css';
-
-const AGENT_REPLIES = [
-    "I'm here. Take your time — there's no rush.",
-    "That sounds heavy. Can you tell me a little more about when this started?",
-    "Thank you for sharing that. What feels most present for you right now?",
-    "I hear you. Sometimes naming the feeling out loud is enough — we can sit with it for a moment.",
-    "Whatever you're carrying, you don't have to carry it alone tonight.",
-    "Let's take a slow breath together. In… and out. I'm still here.",
-    "If words don't come easily, that's okay too. We can just be quiet for a beat.",
-];
 
 interface Message {
     id: number;
     role: 'user' | 'agent';
     text: string;
-    typing?: boolean;
 }
+
+type SessionState = 'off' | 'connecting' | 'on';
+type AgentState = 'idle' | 'listening' | 'speaking';
 
 export default function SessionPage() {
     const navigate = useNavigate();
@@ -30,32 +25,32 @@ export default function SessionPage() {
     const popupRef         = useRef<HTMLDivElement>(null);
 
     // ── State ───────────────────────────────────────────────────
-    const [sessionState,    setSessionState]    = useState<'off' | 'on'>('off');
-    const [agentState,      setAgentState]      = useState<'idle' | 'listening' | 'speaking'>('idle');
+    const [sessionState,    setSessionState]    = useState<SessionState>('off');
+    const [agentState,      setAgentState]      = useState<AgentState>('idle');
     const [transcriptState, setTranscriptState] = useState<'closed' | 'open'>('closed');
     const [isMuted,         setIsMuted]         = useState(false);
     const [seconds,         setSeconds]         = useState(0);
     const [inputText,       setInputText]       = useState('');
     const [isComposerOpen,  setIsComposerOpen]  = useState(false);
     const [messages,        setMessages]        = useState<Message[]>([]);
+    const [statusOverride,  setStatusOverride]  = useState<string | null>(null);
 
     // ── Mutable refs (avoid stale closures in Three loop) ───────
     const sessionStateRef    = useRef(sessionState);
-    const agentStateRef      = useRef(agentState);
     const isMutedRef         = useRef(isMuted);
-    const isListeningRef     = useRef(false);          // mic active
-    const agentTypingRef     = useRef(false);
-    const agentReplyIdxRef   = useRef(0);
     const speakingBurstRef   = useRef(0);
-    const speakTimeoutRef    = useRef<ReturnType<typeof setTimeout> | null>(null);
     const timerIntervalRef   = useRef<ReturnType<typeof setInterval> | null>(null);
     const currentReactivity  = useRef(0);
 
-    // Audio refs
+    // Audio analyser refs (fed from LK local track)
     const audioCtxRef  = useRef<AudioContext | null>(null);
     const analyserRef  = useRef<AnalyserNode | null>(null);
     const dataArrayRef = useRef<Uint8Array | null>(null);
-    const micStreamRef = useRef<MediaStream | null>(null);
+    const sourceNodeRef = useRef<MediaStreamAudioSourceNode | null>(null);
+
+    // LiveKit refs
+    const roomRef          = useRef<Room | null>(null);
+    const audioElementsRef = useRef<HTMLAudioElement[]>([]);
 
     // Three refs
     const uniformsRef = useRef<{ time: { value: number }; audioReactivity: { value: number } } | null>(null);
@@ -63,7 +58,6 @@ export default function SessionPage() {
 
     // ── Sync refs with state ─────────────────────────────────────
     useEffect(() => { sessionStateRef.current  = sessionState; }, [sessionState]);
-    useEffect(() => { agentStateRef.current    = agentState;   }, [agentState]);
     useEffect(() => { isMutedRef.current       = isMuted;      }, [isMuted]);
 
     // ── Auto-scroll transcript ───────────────────────────────────
@@ -73,13 +67,13 @@ export default function SessionPage() {
         }
     }, [messages]);
 
-    // ── Timer ────────────────────────────────────────────────────
+    // ── Timer (runs only when fully connected) ───────────────────
     useEffect(() => {
         if (sessionState === 'on') {
             timerIntervalRef.current = setInterval(() => setSeconds(s => s + 1), 1000);
         } else {
             if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
-            setSeconds(0);
+            if (sessionState === 'off') setSeconds(0);
         }
         return () => { if (timerIntervalRef.current) clearInterval(timerIntervalRef.current); };
     }, [sessionState]);
@@ -87,105 +81,135 @@ export default function SessionPage() {
     const formatTime = (s: number) =>
         `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
-    // ── Agent reply streaming ────────────────────────────────────
-    const streamAgentMessage = useCallback((text: string, onDone?: () => void) => {
-        if (agentTypingRef.current) return;
-        agentTypingRef.current = true;
-        speakingBurstRef.current = 1;
-
-        setAgentState('speaking');
-
-        const msgId = Date.now();
-        setMessages(prev => [...prev, { id: msgId, role: 'agent', text: '', typing: true }]);
-
-        let i = 0;
-        const tick = () => {
-            if (i <= text.length) {
-                const slice = text.slice(0, i);
-                setMessages(prev =>
-                    prev.map(m => m.id === msgId ? { ...m, text: slice } : m)
-                );
-                i++;
-                setTimeout(tick, 22 + Math.random() * 24);
-            } else {
-                setMessages(prev =>
-                    prev.map(m => m.id === msgId ? { ...m, typing: false } : m)
-                );
-                agentTypingRef.current  = false;
-                speakingBurstRef.current = 0;
-
-                setTimeout(() => {
-                    if (sessionStateRef.current !== 'on') return;
-                    if (isListeningRef.current) {
-                        setAgentState('listening');
-                    } else {
-                        setAgentState('idle');
-                    }
-                    onDone?.();
-                }, 350);
-            }
-        };
-        tick();
+    const addMessage = useCallback((role: 'user' | 'agent', text: string) => {
+        if (!text) return;
+        setMessages(prev => [...prev, { id: Date.now() + Math.random(), role, text }]);
     }, []);
 
-    const nextAgentReply = () => {
-        const r = AGENT_REPLIES[agentReplyIdxRef.current % AGENT_REPLIES.length];
-        agentReplyIdxRef.current++;
-        return r;
-    };
-
-    const scheduleSpeakCycle = useCallback(() => {
-        if (sessionStateRef.current !== 'on') return;
-        speakTimeoutRef.current = setTimeout(() => {
-            if (sessionStateRef.current !== 'on' || agentTypingRef.current) return;
-            streamAgentMessage(nextAgentReply(), () => {
-                if (sessionStateRef.current === 'on') {
-                    speakTimeoutRef.current = setTimeout(scheduleSpeakCycle, 4500 + Math.random() * 2500);
-                }
-            });
-        }, 1200);
-    }, [streamAgentMessage]);
-
-    // ── Audio init / stop ────────────────────────────────────────
-    const initAudio = async () => {
-        if (isListeningRef.current) return;
+    // ── Wire AnalyserNode to a MediaStreamTrack ──────────────────
+    const attachAnalyser = useCallback((track: MediaStreamTrack) => {
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            micStreamRef.current  = stream;
-            const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-            audioCtxRef.current   = ctx;
-            const an = ctx.createAnalyser();
-            analyserRef.current   = an;
-            ctx.createMediaStreamSource(stream).connect(an);
-            an.fftSize = 256;
-            dataArrayRef.current  = new Uint8Array(an.frequencyBinCount);
-            isListeningRef.current = true;
-        } catch {
-            console.log('Mic denied — continuing without audio reactivity.');
-            isListeningRef.current = false;
+            const ctx = audioCtxRef.current ?? new (window.AudioContext || (window as any).webkitAudioContext)();
+            audioCtxRef.current = ctx;
+            const stream = new MediaStream([track]);
+            const source = ctx.createMediaStreamSource(stream);
+            const analyser = ctx.createAnalyser();
+            analyser.fftSize = 256;
+            source.connect(analyser);
+            // NOTE: do not connect analyser to ctx.destination — we don't want playback
+            sourceNodeRef.current = source;
+            analyserRef.current = analyser;
+            dataArrayRef.current = new Uint8Array(analyser.frequencyBinCount);
+        } catch (err) {
+            console.warn('[kensho] analyser wiring failed:', err);
         }
-    };
+    }, []);
 
-    const stopAudio = () => {
-        isListeningRef.current = false;
-        if (audioCtxRef.current) { try { audioCtxRef.current.close(); } catch {} audioCtxRef.current = null; }
-        if (micStreamRef.current) { micStreamRef.current.getTracks().forEach(t => t.stop()); micStreamRef.current = null; }
-        analyserRef.current  = null;
-        dataArrayRef.current = null;
-    };
+    const teardownAnalyser = useCallback(() => {
+        try { sourceNodeRef.current?.disconnect(); } catch { /* noop */ }
+        sourceNodeRef.current = null;
+        analyserRef.current   = null;
+        dataArrayRef.current  = null;
+        if (audioCtxRef.current) {
+            try { audioCtxRef.current.close(); } catch { /* noop */ }
+            audioCtxRef.current = null;
+        }
+    }, []);
 
-    // ── Start / End session ──────────────────────────────────────
-    const startCall = async () => {
-        setSessionState('on');
-        setAgentState('listening');
+    // ── Connect to LiveKit ───────────────────────────────────────
+    const startCall = useCallback(async () => {
+        if (sessionStateRef.current !== 'off') return;
+
+        setSessionState('connecting');
+        setAgentState('idle');
+        setStatusOverride('Connecting…');
         setTranscriptState('closed');
         setIsComposerOpen(false);
         setMessages([]);
-        agentReplyIdxRef.current = 0;
-        await initAudio();
-        scheduleSpeakCycle();
-    };
+        setSeconds(0);
 
+        const session = await getSession();
+        if (!session) {
+            setStatusOverride('Please sign in');
+            navigate('/login');
+            return;
+        }
+
+        const cfg = getConfig();
+        const apiBase = cfg?.apiBaseUrl || '';
+
+        try {
+            const tokenResp = await fetch(apiBase + '/api/livekit-token', {
+                method: 'POST',
+                headers: { Authorization: 'Bearer ' + session.access_token },
+            });
+            if (!tokenResp.ok) {
+                throw new Error('token endpoint returned ' + tokenResp.status);
+            }
+            const { wsUrl, token } = await tokenResp.json();
+
+            const room = new Room({ adaptiveStream: true, dynacast: true });
+            roomRef.current = room;
+
+            room.on(RoomEvent.Disconnected, () => {
+                if (sessionStateRef.current !== 'off') endCall();
+            });
+
+            room.on(RoomEvent.TrackSubscribed, (track: RemoteTrack) => {
+                if (track.kind === Track.Kind.Audio) {
+                    const el = track.attach() as HTMLAudioElement;
+                    el.style.display = 'none';
+                    document.body.appendChild(el);
+                    audioElementsRef.current.push(el);
+                }
+            });
+
+            room.on(RoomEvent.TrackUnsubscribed, (track: RemoteTrack) => {
+                track.detach().forEach((el) => el.remove());
+            });
+
+            room.on(RoomEvent.TranscriptionReceived, (segments, participant) => {
+                const isUser = (participant as RemoteParticipant | undefined)?.isLocal === false
+                    ? false
+                    : (participant as any)?.isLocal ?? false;
+                for (const seg of segments) {
+                    if (!seg.final) continue;
+                    const text = (seg.text || '').trim();
+                    if (text) addMessage(isUser ? 'user' : 'agent', text);
+                }
+            });
+
+            room.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
+                const agentSpeaking = speakers.some((p: any) => !p.isLocal);
+                if (agentSpeaking) {
+                    setAgentState('speaking');
+                    speakingBurstRef.current = 1;
+                } else {
+                    setAgentState('listening');
+                    speakingBurstRef.current = 0;
+                }
+            });
+
+            await room.connect(wsUrl, token);
+            await room.localParticipant.setMicrophoneEnabled(true);
+
+            // Hook the analyser to the published mic track for visual reactivity.
+            const mic = room.localParticipant.getTrackPublication(Track.Source.Microphone);
+            const micTrack = mic?.track?.mediaStreamTrack;
+            if (micTrack) attachAnalyser(micTrack);
+
+            setSessionState('on');
+            setAgentState('listening');
+            setStatusOverride(null);
+        } catch (err) {
+            console.error('[kensho] LiveKit connect failed:', err);
+            setStatusOverride('Connection failed');
+            addMessage('agent', "I couldn't join the room. Please try again.");
+            setSessionState('off');
+        }
+    }, [addMessage, attachAnalyser, navigate]);
+
+    // ── End call ────────────────────────────────────────────────
     const endCall = useCallback(() => {
         setSessionState('off');
         setAgentState('idle');
@@ -193,35 +217,74 @@ export default function SessionPage() {
         setIsMuted(false);
         setInputText('');
         setIsComposerOpen(false);
-        setMessages([]);
-        if (speakTimeoutRef.current) clearTimeout(speakTimeoutRef.current);
-        agentTypingRef.current   = false;
+        setStatusOverride(null);
         speakingBurstRef.current = 0;
-        agentReplyIdxRef.current = 0;
-        stopAudio();
-        navigate(-1);
-    }, [navigate]);
 
-    // ── Send message ─────────────────────────────────────────────
+        // Disconnect LK
+        try { roomRef.current?.disconnect(); } catch { /* noop */ }
+        roomRef.current = null;
+
+        // Detach audio elements
+        for (const el of audioElementsRef.current) {
+            try { el.remove(); } catch { /* noop */ }
+        }
+        audioElementsRef.current = [];
+
+        teardownAnalyser();
+
+        // Don't drop messages immediately — let user see them. They reset on next start.
+        navigate('/profile');
+    }, [navigate, teardownAnalyser]);
+
+    // ── Mute toggle (controls LK local track) ────────────────────
+    const toggleMute = useCallback(async () => {
+        const room = roomRef.current;
+        if (!room) {
+            setIsMuted(m => !m);
+            return;
+        }
+        const next = !isMutedRef.current;
+        try {
+            await room.localParticipant.setMicrophoneEnabled(!next);
+            setIsMuted(next);
+        } catch (err) {
+            console.warn('[kensho] toggleMute failed:', err);
+        }
+    }, []);
+
+    // ── Send typed message via LK data channel ────────────────────
     const sendUserText = useCallback(() => {
         const text = inputText.trim();
-        if (!text || agentTypingRef.current) return;
-        setMessages(prev => [...prev, { id: Date.now(), role: 'user', text }]);
+        if (!text) return;
+        addMessage('user', text);
         setInputText('');
-        setTimeout(() => streamAgentMessage(nextAgentReply()), 450);
-    }, [inputText, streamAgentMessage]);
+
+        const room = roomRef.current;
+        if (room?.localParticipant) {
+            try {
+                const payload = new TextEncoder().encode(JSON.stringify({ type: 'user_text', text }));
+                room.localParticipant.publishData(payload, { reliable: true, topic: 'lk.chat' });
+            } catch (err) {
+                console.warn('[kensho] publishData failed:', err);
+            }
+        }
+    }, [inputText, addMessage]);
 
     // ── Keyboard shortcuts ───────────────────────────────────────
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape' && sessionStateRef.current !== 'off') endCall();
-            if (e.key.toLowerCase() === 'm' && sessionStateRef.current !== 'off' && document.activeElement !== composerInputRef.current) {
-                setIsMuted(m => !m);
+            if (
+                e.key.toLowerCase() === 'm'
+                && sessionStateRef.current === 'on'
+                && document.activeElement !== composerInputRef.current
+            ) {
+                void toggleMute();
             }
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [endCall]);
+    }, [endCall, toggleMute]);
 
     useEffect(() => {
         if (isComposerOpen && composerInputRef.current) {
@@ -239,7 +302,18 @@ export default function SessionPage() {
         return () => window.removeEventListener('mousemove', onMove);
     }, []);
 
-    // ── Three.js scene (exact port of HTML) ───────────────────────
+    // ── Cleanup on unmount ───────────────────────────────────────
+    useEffect(() => {
+        return () => {
+            try { roomRef.current?.disconnect(); } catch { /* noop */ }
+            for (const el of audioElementsRef.current) {
+                try { el.remove(); } catch { /* noop */ }
+            }
+            teardownAnalyser();
+        };
+    }, [teardownAnalyser]);
+
+    // ── Three.js scene ───────────────────────────────────────────
     useEffect(() => {
         const canvas = canvasRef.current;
         if (!canvas) return;
@@ -253,7 +327,6 @@ export default function SessionPage() {
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-        // ── Geometry ─────────────────────────────────────────────
         const count     = 22000;
         const positions = new Float32Array(count * 3);
         const colors    = new Float32Array(count * 3);
@@ -280,14 +353,12 @@ export default function SessionPage() {
         geo.setAttribute('position',    new THREE.BufferAttribute(positions, 3));
         geo.setAttribute('customColor', new THREE.BufferAttribute(colors, 3));
 
-        // ── Uniforms ─────────────────────────────────────────────
         const uniforms = {
             time:            { value: 0.0 },
             audioReactivity: { value: 0.0 },
         };
         uniformsRef.current = uniforms;
 
-        // ── Shaders (exact copy from HTML) ────────────────────────
         const vertexShader = /* glsl */`
             uniform float time;
             uniform float audioReactivity;
@@ -333,7 +404,6 @@ export default function SessionPage() {
         mesh.rotation.x = Math.PI * 0.15;
         scene.add(mesh);
 
-        // ── Resize ────────────────────────────────────────────────
         const onResize = () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
@@ -341,7 +411,6 @@ export default function SessionPage() {
         };
         window.addEventListener('resize', onResize);
 
-        // ── Animation loop ────────────────────────────────────────
         const clock = new THREE.Clock();
         let raf = 0;
 
@@ -349,17 +418,16 @@ export default function SessionPage() {
             raf = requestAnimationFrame(animate);
             uniforms.time.value = clock.getElapsedTime();
 
-            // Audio reactivity
+            // Audio reactivity from the LK mic analyser, when not muted.
             let targetReactivity = 0;
-            if (isListeningRef.current && analyserRef.current && !isMutedRef.current) {
-                const frequencyData = dataArrayRef.current as Uint8Array<ArrayBuffer> | null;
-                if (frequencyData) {
-                    analyserRef.current.getByteFrequencyData(frequencyData);
-                    let sum = 0;
-                    for (let i = 0; i < frequencyData.length; i++) sum += frequencyData[i];
-                    targetReactivity = (sum / frequencyData.length) / 100;
-                }
+            if (analyserRef.current && dataArrayRef.current && !isMutedRef.current) {
+                analyserRef.current.getByteFrequencyData(dataArrayRef.current as any);
+                let sum = 0;
+                const arr = dataArrayRef.current;
+                for (let i = 0; i < arr.length; i++) sum += arr[i];
+                targetReactivity = (sum / arr.length) / 100;
             }
+            // Pulse while the agent is speaking (no remote analyser, so synthesise).
             if (speakingBurstRef.current > 0) {
                 const t     = clock.getElapsedTime();
                 const pulse = 0.18 + Math.abs(Math.sin(t * 1.8)) * 0.18;
@@ -368,7 +436,6 @@ export default function SessionPage() {
             currentReactivity.current += (targetReactivity - currentReactivity.current) * 0.07;
             uniforms.audioReactivity.value = currentReactivity.current;
 
-            // Slow galaxy rotation + mouse parallax
             mesh.rotation.y -= 0.0015;
             camera.position.x += (mouseRef.current.x * 3  - camera.position.x) * 0.05;
             camera.position.y += (-mouseRef.current.y * 3 + 4 - camera.position.y) * 0.05;
@@ -387,13 +454,15 @@ export default function SessionPage() {
         };
     }, []);
 
-    // ── Status text (exact from HTML) ────────────────────────────
-    const statusText =
-        agentState === 'listening'
-            ? (isMuted ? 'Muted · listening paused' : 'Listening · say anything')
-            : agentState === 'speaking'
-                ? 'Speaking'
-                : 'System Standby';
+    // ── Status text ──────────────────────────────────────────────
+    const statusText = statusOverride
+        ?? (sessionState === 'connecting'
+            ? 'Connecting…'
+            : agentState === 'listening'
+                ? (isMuted ? 'Muted · listening paused' : 'Listening · say anything')
+                : agentState === 'speaking'
+                    ? 'Speaking'
+                    : 'System Standby');
 
     // ── Render ────────────────────────────────────────────────────
     return (
@@ -403,11 +472,10 @@ export default function SessionPage() {
             className="voice-popup-root is-open"
             role="main"
             aria-labelledby="voiceAgentTitle"
-            data-session={sessionState}
+            data-session={sessionState === 'on' ? 'on' : 'off'}
             data-transcript={transcriptState}
             data-state={agentState}
         >
-            {/* Reactive particle background */}
             <canvas ref={canvasRef} id="voiceWebglCanvas" />
             <div className="voice-bg-overlay" />
             <div className="voice-grid-frame">
@@ -415,10 +483,7 @@ export default function SessionPage() {
                 <span className="c-bl" /><span className="c-br" />
             </div>
 
-            {/* HUD */}
             <div className="voice-hud">
-
-                {/* Top row */}
                 <div className="voice-hud-top">
                     <div className="voice-hud-brand">
                         <iconify-icon icon="solar:soundwave-circle-linear" style={{ fontSize: '22px', color: 'rgba(255,255,255,0.85)' }} />
@@ -427,27 +492,27 @@ export default function SessionPage() {
                     <p className="voice-timer">{formatTime(seconds)}</p>
                 </div>
 
-                {/* Center — idle idle idle idle */}
                 <div className="voice-hud-center">
                     <p className="voice-agent-status" aria-live="polite">{statusText}</p>
                     <h2 className="voice-agent-title" id="voiceAgentTitle">Speak when you're ready.</h2>
                     <p className="voice-agent-subtitle">
                         A calm voice for the hard moments. Sessions are private — recordings are off by default.
                     </p>
-                    <button
-                        type="button"
-                        className="voice-start-session"
-                        aria-label="Start session"
-                        onClick={startCall}
-                    >
-                        <span className="voice-start-session-icon">
-                            <iconify-icon icon="solar:phone-linear" style={{ fontSize: '16px' }} />
-                        </span>
-                        <span>Start session</span>
-                    </button>
+                    {sessionState === 'off' && (
+                        <button
+                            type="button"
+                            className="voice-start-session"
+                            aria-label="Start session"
+                            onClick={() => void startCall()}
+                        >
+                            <span className="voice-start-session-icon">
+                                <iconify-icon icon="solar:phone-linear" style={{ fontSize: '16px' }} />
+                            </span>
+                            <span>Start session</span>
+                        </button>
+                    )}
                 </div>
 
-                {/* Bottom — composer */}
                 <div className="voice-hud-bottom">
                     <div className="voice-controls-row">
                         <div
@@ -473,7 +538,7 @@ export default function SessionPage() {
                                     className="voice-composer-btn is-send"
                                     aria-label="Send"
                                     title="Send"
-                                    disabled={!inputText.trim() || agentTypingRef.current}
+                                    disabled={!inputText.trim()}
                                     onClick={sendUserText}
                                 >
                                     <iconify-icon icon="solar:arrow-up-linear" style={{ fontSize: '18px' }} />
@@ -496,7 +561,8 @@ export default function SessionPage() {
                                 className={`voice-control-btn${isMuted ? ' is-muted' : ''}`}
                                 aria-label="Toggle mute"
                                 title="Mute (M)"
-                                onClick={() => setIsMuted(m => !m)}
+                                disabled={sessionState !== 'on'}
+                                onClick={() => void toggleMute()}
                             >
                                 <iconify-icon
                                     icon={isMuted ? 'solar:microphone-slash-linear' : 'solar:microphone-3-linear'}
@@ -528,7 +594,6 @@ export default function SessionPage() {
                 </div>
             </div>
 
-            {/* Transcript panel */}
             <aside className="voice-transcript" aria-label="Conversation transcript">
                 <div className="voice-transcript-head">
                     <h4>Transcript</h4>
@@ -540,14 +605,11 @@ export default function SessionPage() {
                             Conversation will appear here once the session starts.<br />
                             You can type or speak — Kensho responds either way.
                         </div>
-                    ) : messages.map((msg, idx) => (
+                    ) : messages.map((msg) => (
                         <div key={msg.id} className={`voice-msg ${msg.role === 'user' ? 'is-user' : 'is-agent'}`}>
                             <div className="voice-msg-meta">{msg.role === 'user' ? 'You' : 'Kensho'}</div>
                             <div className="voice-msg-bubble">
                                 {msg.text}
-                                {msg.typing && idx === messages.length - 1 && (
-                                    <span className="typing-cursor" />
-                                )}
                             </div>
                         </div>
                     ))}
