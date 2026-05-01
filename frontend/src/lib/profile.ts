@@ -324,38 +324,42 @@ export interface CuratedVoice {
   gender: 'F' | 'M';
 }
 
+// Voices sourced from Cartesia's official voice-agent recommendations.
+// Stable voices (Katie, Jacqueline, Brooke · F; Ronald, Carson · M) are
+// flagged ★ — best for production voice agents. Emotive voices (Tessa,
+// Ariana · F; Kyle, Cory · M) are best for expressive / companion contexts.
 export const AGENT_VOICES: Record<string, CuratedVoice[]> = {
   therapist: [
-    { id: '57dcab65-68ac-45a6-8480-6c4c52ec1cd1', name: 'Kira', gender: 'F' },
-    { id: 'd7bf7d75-64b7-4c1e-86c0-79d647366587', name: 'Michelle', gender: 'F' },
-    { id: '57b6bf63-c7a1-4ffc-8e10-23bf45152dd6', name: 'Rebecca', gender: 'F' },
-    { id: '4af7c703-f2a9-45dd-a7fd-724cf7efc371', name: 'Lila', gender: 'F' },
-    { id: '7d444628-dd13-442b-b687-71a6baf0c07e', name: 'Joseph', gender: 'M' },
-    { id: '0ad65e7f-006c-47cf-bd31-52279d487913', name: 'Rupert', gender: 'M' },
+    { id: '9626c31c-bec5-4cca-baa8-f8ba9e84c8bc', name: 'Jacqueline ★', gender: 'F' },
+    { id: 'f786b574-daa5-4673-aa0c-cbe3e8534c02', name: 'Katie ★',       gender: 'F' },
+    { id: 'e07c00bc-4134-4eae-9ea4-1a55fb45746b', name: 'Brooke ★',      gender: 'F' },
+    { id: '6ccbfb76-1fc6-48f7-b71d-91ac6298247b', name: 'Tessa',         gender: 'F' },
+    { id: 'ec1e269e-9ca0-402f-8a18-58e0e022355a', name: 'Ariana',        gender: 'F' },
+    { id: '5ee9feff-1265-424a-9d7f-8e4d431a12c7', name: 'Ronald ★',      gender: 'M' },
+    { id: '86e30c1d-714b-4074-a1f2-1cb6b552fb49', name: 'Carson ★',      gender: 'M' },
   ],
   crisis: [
-    { id: '9626c31c-bec5-4cca-baa8-f8ba9e84c8bc', name: 'Jacqueline', gender: 'F' },
-    { id: 'dc30854e-e398-4579-9dc8-16f6cb2c19b9', name: 'Victoria', gender: 'F' },
-    { id: 'cb6a8744-41b0-4cdc-b643-fabeb545c6a9', name: 'Laurel', gender: 'F' },
-    { id: 'a167e0f3-df7e-4d52-a9c3-f949145efdab', name: 'Blake', gender: 'M' },
-    { id: '49808e4c-998a-40a8-b2ea-8ac8e8ce779e', name: 'Marvin', gender: 'M' },
-    { id: '0ad65e7f-006c-47cf-bd31-52279d487913', name: 'Rupert', gender: 'M' },
+    { id: '9626c31c-bec5-4cca-baa8-f8ba9e84c8bc', name: 'Jacqueline ★', gender: 'F' },
+    { id: 'f786b574-daa5-4673-aa0c-cbe3e8534c02', name: 'Katie ★',       gender: 'F' },
+    { id: 'e07c00bc-4134-4eae-9ea4-1a55fb45746b', name: 'Brooke ★',      gender: 'F' },
+    { id: '5ee9feff-1265-424a-9d7f-8e4d431a12c7', name: 'Ronald ★',      gender: 'M' },
+    { id: '86e30c1d-714b-4074-a1f2-1cb6b552fb49', name: 'Carson ★',      gender: 'M' },
   ],
   mindfulness: [
-    { id: '694f9389-aac1-45b6-b726-9d9369183238', name: 'Sarah', gender: 'F' },
-    { id: '03496517-369a-4db1-8236-3d3ae459ddf7', name: 'Calypso', gender: 'F' },
-    { id: '80c81aee-b6ad-4d12-9af8-a9c79c2e141d', name: 'Aina', gender: 'F' },
-    { id: 'eef47c0d-cb49-4160-a4a0-6b97ed4c81e6', name: 'Isla', gender: 'F' },
-    { id: 'f114a467-c40a-4db8-964d-aaba89cd08fa', name: 'Miles', gender: 'M' },
-    { id: '3ccc4544-84f7-45e3-ae57-5c52b5a1fac6', name: 'Aiden', gender: 'M' },
+    { id: '6ccbfb76-1fc6-48f7-b71d-91ac6298247b', name: 'Tessa',         gender: 'F' },
+    { id: 'ec1e269e-9ca0-402f-8a18-58e0e022355a', name: 'Ariana',        gender: 'F' },
+    { id: 'f786b574-daa5-4673-aa0c-cbe3e8534c02', name: 'Katie ★',       gender: 'F' },
+    { id: '9626c31c-bec5-4cca-baa8-f8ba9e84c8bc', name: 'Jacqueline ★', gender: 'F' },
+    { id: 'c961b81c-a935-4c17-bfb3-ba2239de8c2f', name: 'Kyle',          gender: 'M' },
+    { id: '41468051-3a85-4b68-92ad-64add250d369', name: 'Cory',          gender: 'M' },
+    { id: '5ee9feff-1265-424a-9d7f-8e4d431a12c7', name: 'Ronald ★',      gender: 'M' },
   ],
   psychologist: [
-    { id: '9626c31c-bec5-4cca-baa8-f8ba9e84c8bc', name: 'Jacqueline', gender: 'F' },
-    { id: '5c42302c-194b-4d0c-ba1a-8cb485c84ab9', name: 'Mary', gender: 'F' },
-    { id: '55deba52-bc73-4481-ab69-9c8831c8a7c3', name: 'Camille', gender: 'F' },
-    { id: '248be419-c632-4f23-adf1-5324ed7dbf1d', name: 'Elizabeth', gender: 'F' },
-    { id: '4bc3cb8c-adb9-4bb8-b5d5-cbbef950b991', name: 'George', gender: 'M' },
-    { id: '47c38ca4-5f35-497b-b1a3-415245fb35e1', name: 'Daniel', gender: 'M' },
+    { id: 'e07c00bc-4134-4eae-9ea4-1a55fb45746b', name: 'Brooke ★',      gender: 'F' },
+    { id: '9626c31c-bec5-4cca-baa8-f8ba9e84c8bc', name: 'Jacqueline ★', gender: 'F' },
+    { id: 'f786b574-daa5-4673-aa0c-cbe3e8534c02', name: 'Katie ★',       gender: 'F' },
+    { id: '5ee9feff-1265-424a-9d7f-8e4d431a12c7', name: 'Ronald ★',      gender: 'M' },
+    { id: '86e30c1d-714b-4074-a1f2-1cb6b552fb49', name: 'Carson ★',      gender: 'M' },
   ],
 };
 

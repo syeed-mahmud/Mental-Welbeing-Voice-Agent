@@ -40,20 +40,30 @@ LLMLike = Union[str, BaseLLM, BaseRealtimeModel]
 # (ar), and 60+ other languages.
 STT_PROVIDER_MODEL = "nova-3"
 
-# TTS — Cartesia Sonic-3. Multilingual (40+ languages including Bangla). The
-# voice identity persists across languages; the spoken language is set at
-# runtime via tools.switch_language() → tts.update_options(language=...).
-# To swap voices, browse https://play.cartesia.ai/voices and copy the UUID.
-TTS_PROVIDER_MODEL = "sonic-3"
+# TTS — Cartesia Sonic-3 (pinned snapshot for stability; supports 40+ languages
+# including Bangla, Hindi, Arabic, etc.). Voice identity persists across
+# language switches; the spoken language is set at runtime via
+# tools.switch_language() → tts.update_options(language=...).
+# Snapshot: sonic-3-2026-01-12 (stable, production-ready, multilingual)
+TTS_PROVIDER_MODEL = "sonic-3-2026-01-12"
 
-# Session-level voice — TherapistAgent (entry) inherits this.
-TTS_VOICE_THERAPIST    = "f31cc6a7-c1e8-4764-980c-60a361443dd1"  # Robyn — neutral, mature, AU female (warm)
-
-# Per-specialist voices — overridden on each Agent class via cartesia.TTS.
+# Default voices — all from Cartesia's "stable voices best for voice agents"
+# list (Katie, Jacqueline, Brooke · Female; Ronald, Carson · Male).
 # Different character per agent so handoffs feel like distinct people.
-TTS_VOICE_CRISIS       = "a167e0f3-df7e-4d52-a9c3-f949145efdab"  # Blake — American adult male
-TTS_VOICE_MINDFULNESS  = "5c5ad5e7-1020-476b-8b91-fdcbe9cc313c"  # Daniela — calm, trusting, MX female
-TTS_VOICE_PSYCHOLOGIST = "9626c31c-bec5-4cca-baa8-f8ba9e84c8bc"  # Jacqueline — confident, young, US female
+# These are overridden per-user at runtime via voice_preferences in profiles.
+
+# Therapist — Jacqueline: empathic, reassuring, young US female
+TTS_VOICE_THERAPIST    = "9626c31c-bec5-4cca-baa8-f8ba9e84c8bc"
+
+# Crisis — Ronald: steady, deep, calm male — distinct from Therapist
+TTS_VOICE_CRISIS       = "5ee9feff-1265-424a-9d7f-8e4d431a12c7"
+
+# Mindfulness — Tessa: warm, gentle female (Cartesia's recommended emotive
+# voice; ideal for meditation / breathing exercises)
+TTS_VOICE_MINDFULNESS  = "6ccbfb76-1fc6-48f7-b71d-91ac6298247b"
+
+# Psychologist — Brooke: confident, enunciating female — clinically neutral
+TTS_VOICE_PSYCHOLOGIST = "e07c00bc-4134-4eae-9ea4-1a55fb45746b"
 
 # --- Backwards-compat aliases (still used by tests + older code paths) ---
 STT_MODEL = f"deepgram/{STT_PROVIDER_MODEL}:multi"
