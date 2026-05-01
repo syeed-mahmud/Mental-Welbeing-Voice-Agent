@@ -10,6 +10,7 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from livekit.agents import RunContext, function_tool
+from livekit.agents.types import NotGiven
 
 import embedding
 import storage
@@ -35,6 +36,42 @@ async def current_time(context: RunContext, timezone: str | None = None) -> str:
     return now.strftime("%A, %B %-d, %Y at %-I:%M %p %Z").strip()
 
 
+def _effective_tts(session):
+    """Return the TTS instance that the current agent will actually use for speech.
+
+    When an agent sets its own tts= in __init__ (Crisis, Mindfulness, Psychologist),
+    the AgentActivity uses *that* TTS, not the session-level one. Updating
+    session.tts in those cases is a no-op for speech output.
+    This helper resolves the correct instance: agent-level → session-level.
+    """
+    try:
+        agent_tts = session.current_agent.tts
+        if not isinstance(agent_tts, NotGiven) and agent_tts is not None:
+            return agent_tts
+    except Exception:
+        pass
+    return session.tts
+
+
+def apply_voice_override(session, role: str) -> None:
+    """Apply per-user Cartesia voice override for the given agent role.
+
+    Reads voice_overrides from session.userdata (hydrated from profiles.voice_preferences)
+    and calls update_options(voice=...) on the *effective* TTS for this agent.
+    Must be called early in on_enter, before apply_session_language.
+    """
+    userdata = getattr(session, "userdata", None)
+    override = (getattr(userdata, "voice_overrides", None) or {}).get(role)
+    if not override:
+        return
+    try:
+        tts = _effective_tts(session)
+        if tts is not None and hasattr(tts, "update_options"):
+            tts.update_options(voice=override)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("apply_voice_override TTS failed (role=%s): %s", role, exc)
+
+
 def apply_session_language(session) -> None:
     """Re-apply userdata.detected_language to the active TTS/STT.
 
@@ -48,8 +85,9 @@ def apply_session_language(session) -> None:
     if not code or code == "en":
         return
     try:
-        if session.tts is not None and hasattr(session.tts, "update_options"):
-            session.tts.update_options(language=code)
+        tts = _effective_tts(session)
+        if tts is not None and hasattr(tts, "update_options"):
+            tts.update_options(language=code)
     except Exception as exc:  # noqa: BLE001
         logger.warning("apply_session_language TTS failed: %s", exc)
     try:
@@ -77,8 +115,9 @@ async def switch_language(context: RunContext, language_code: str) -> str:
         userdata.detected_language = code
 
     try:
-        if session.tts is not None and hasattr(session.tts, "update_options"):
-            session.tts.update_options(language=code)
+        tts = _effective_tts(session)
+        if tts is not None and hasattr(tts, "update_options"):
+            tts.update_options(language=code)
     except Exception as exc:  # noqa: BLE001
         logger.warning("TTS update_options(language=%r) failed: %s", code, exc)
 

@@ -10,6 +10,7 @@ from .hydration import note_agent_entry
 from .tasks import GAD7Task, PHQ9Task
 from .tools import (
     apply_session_language,
+    apply_voice_override,
     current_time,
     request_appointment,
     switch_language,
@@ -90,9 +91,7 @@ class PsychologistAgent(Agent):
 
     async def on_enter(self) -> None:
         note_agent_entry(self.session.userdata, "psychologist")
-        override = (self.session.userdata.voice_overrides or {}).get("psychologist")
-        if override:
-            self.session.tts.update_options(voice=override)
+        apply_voice_override(self.session, "psychologist")
         apply_session_language(self.session)
 
         ud = self.session.userdata

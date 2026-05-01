@@ -11,6 +11,7 @@ from .hydration import note_agent_entry
 from .tasks import SafetyPlanTask
 from .tools import (
     apply_session_language,
+    apply_voice_override,
     current_time,
     request_appointment,
     switch_language,
@@ -100,9 +101,7 @@ class CrisisAgent(Agent):
 
     async def on_enter(self) -> None:
         note_agent_entry(self.session.userdata, "crisis")
-        override = (self.session.userdata.voice_overrides or {}).get("crisis")
-        if override:
-            self.session.tts.update_options(voice=override)
+        apply_voice_override(self.session, "crisis")
         apply_session_language(self.session)
         await self.session.generate_reply(
             instructions=(

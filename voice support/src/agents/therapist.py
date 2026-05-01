@@ -4,6 +4,7 @@ from workflows.handoff import prepare_handoff
 
 from .hydration import note_agent_entry
 from .tools import (
+    apply_voice_override,
     current_time,
     recall_episodic_memory,
     request_appointment,
@@ -85,9 +86,7 @@ class TherapistAgent(Agent):
     async def on_enter(self) -> None:
         userdata = self.session.userdata
         note_agent_entry(userdata, "therapist")
-        override = (userdata.voice_overrides or {}).get("therapist")
-        if override:
-            self.session.tts.update_options(voice=override)
+        apply_voice_override(self.session, "therapist")
 
         # Treat any returning-caller signal — formulation OR prior screener
         # scores — as "this person is already known to us." Score-only
