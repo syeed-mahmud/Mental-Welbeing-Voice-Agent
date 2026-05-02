@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getSession } from '@/lib/auth';
+import KenshoLogo from '@/components/KenshoLogo';
 
 interface NavbarProps {
   variant?: 'dark' | 'light';
@@ -17,10 +18,7 @@ export default function Navbar({ variant = 'dark', onOpenAuth }: NavbarProps) {
   return (
     <nav className="flex items-center justify-between w-full z-20">
       {/* Logo */}
-      <a href="#hero" className="flex items-center gap-2.5 text-white cursor-pointer group">
-        <iconify-icon icon="solar:soundwave-circle-linear" className="text-xl md:text-2xl text-white/80 group-hover:text-white transition-colors" />
-        <span className="font-medium tracking-wide text-sm md:text-base">Kensho</span>
-      </a>
+      <KenshoLogo href="/" size="md" />
 
       {/* Centre nav links */}
       <div className="hidden md:flex items-center gap-10 text-sm text-white/60 font-medium bg-white/[0.02] border border-white/5 backdrop-blur-md px-8 py-2.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]">

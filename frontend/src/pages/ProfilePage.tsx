@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { initSupabase } from '@/lib/supabase';
 import { loadConfig } from '@/lib/config';
 import { getSession, signOut } from '@/lib/auth';
+import KenshoLogo from '@/components/KenshoLogo';
 import {
   fetchProfile,
   fetchSessions,
@@ -280,10 +281,7 @@ export default function ProfilePage() {
       <div className="kensho-grid" />
 
       <header className="k-topbar">
-        <Link to="/" className="k-logo">
-          <span className="k-logo-mark" />
-          <span>Kensho</span>
-        </Link>
+        <KenshoLogo size="md" />
         <div className="k-topbar-meta">
           <span className="k-status-pill"><span className="pulse" /> Available</span>
           <button onClick={handleSignOut} className="hover:text-[#67e8f9] transition-colors cursor-pointer bg-transparent border-0 text-inherit font-inherit uppercase tracking-[0.22em]">Sign out</button>

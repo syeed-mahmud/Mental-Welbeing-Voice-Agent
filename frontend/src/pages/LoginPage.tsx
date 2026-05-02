@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { initSupabase } from '@/lib/supabase';
 import { loadConfig } from '@/lib/config';
 import { signIn, signInWithGoogle } from '@/lib/auth';
+import KenshoLogo from '@/components/KenshoLogo';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -61,10 +62,7 @@ export default function LoginPage() {
 
       {/* Top bar */}
       <header className="relative z-20 px-6 py-6 md:px-16 md:py-8 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5 text-white group">
-          <iconify-icon icon="solar:soundwave-circle-linear" className="text-xl text-white/80 group-hover:text-white transition-colors" />
-          <span className="font-medium tracking-wide text-sm">Kensho</span>
-        </Link>
+        <KenshoLogo size="md" />
         <div className="flex items-center gap-3 text-xs text-white/40">
           <span className="w-1.5 h-1.5 rounded-full bg-sage-400 inline-block" />
           <span>Welcome back</span>

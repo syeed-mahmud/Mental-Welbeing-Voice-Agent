@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import KenshoLogo from '@/components/KenshoLogo';
 import * as THREE from 'three';
 import { Room, RoomEvent, Track, type RemoteParticipant, type RemoteTrack } from 'livekit-client';
 import { getSession } from '@/lib/auth';
@@ -477,6 +478,17 @@ export default function SessionPage() {
             data-state={agentState}
         >
             <canvas ref={canvasRef} id="voiceWebglCanvas" />
+            {sessionState === 'off' && (
+                <button
+                    type="button"
+                    className="voice-close voice-exit-btn"
+                    aria-label="Back to home"
+                    title="Back to home"
+                    onClick={() => navigate('/')}
+                >
+                    <iconify-icon icon="solar:close-square-linear" style={{ fontSize: '18px' }} />
+                </button>
+            )}
             <div className="voice-bg-overlay" />
             <div className="voice-grid-frame">
                 <span className="c-tl" /><span className="c-tr" />
@@ -486,18 +498,7 @@ export default function SessionPage() {
             <div className="voice-hud">
                 <div className="voice-hud-top">
                     <div className="voice-hud-brand">
-                        <button
-                            type="button"
-                            className="voice-control-btn"
-                            aria-label="Back to home"
-                            title="Back to home"
-                            onClick={() => { if (sessionState !== 'off') endCall(); navigate('/'); }}
-                            style={{ marginRight: '8px' }}
-                        >
-                            <iconify-icon icon="solar:arrow-left-linear" style={{ fontSize: '18px' }} />
-                        </button>
-                        <iconify-icon icon="solar:soundwave-circle-linear" style={{ fontSize: '22px', color: 'rgba(255,255,255,0.85)' }} />
-                        <span>Kensho</span>
+                        <KenshoLogo size="md" href="/" />
                     </div>
                     <p className="voice-timer">{formatTime(seconds)}</p>
                 </div>

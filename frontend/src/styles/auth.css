@@ -1257,6 +1257,17 @@ body {
     display: inline-flex; align-items: center; justify-content: center;
 }
 
+.voice-exit-btn {
+    position: fixed;
+    top: 45px;
+    right: 45px;
+    z-index: 120;
+    width: 42px; height: 42px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.13);
+    backdrop-filter: blur(12px);
+}
+
 /* Transcript toggle (top-right when session is on) */
 .voice-transcript-toggle {
     display: inline-flex; align-items: center; gap: 8px;
@@ -1524,11 +1535,89 @@ body {
     .voice-controls-row { width: 100%; gap: 10px; }
     .voice-composer,
     .voice-composer.is-open { max-width: min(420px, calc(100vw - 280px)); }
-    .voice-transcript { width: calc(100% - 32px); top: 112px; bottom: 170px; }
+    .voice-transcript { width: calc(100% - 64px); top: 112px; bottom: 170px; }
 }
+
+/* ── Mobile (≤ 640px) ───────────────────────────────────────────────────── */
 @media (max-width: 640px) {
-    .voice-hud { padding: 32px 20px; }
-    .voice-transcript { display: none; }
-    .voice-controls-row { justify-content: center; }
-    .voice-composer { display: none; }
+    /* HUD padding + grid frame */
+    .voice-hud { padding: 44px 20px 32px; }
+    .voice-grid-frame { inset: 14px; }
+
+    /* Exit button — tighter to corner */
+    .voice-exit-btn { top: 24px; right: 20px; width: 38px; height: 38px; }
+
+    /* Typography */
+    .voice-agent-title { font-size: clamp(26px, 9vw, 38px); margin-bottom: 10px; }
+    .voice-agent-subtitle { font-size: 14px; max-width: 88%; }
+    .voice-start-session { padding: 16px 28px 16px 22px; font-size: 14px; margin-top: 22px; }
+    .voice-start-session-icon { width: 28px; height: 28px; }
+
+    /* Bottom HUD — stack composer above controls, add safe-area padding */
+    .voice-hud-bottom {
+        gap: 10px;
+        padding-bottom: env(safe-area-inset-bottom, 8px);
+    }
+    .voice-controls-row {
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        gap: 10px;
+    }
+
+    /* Controls bar — tighter buttons */
+    .voice-controls { gap: 10px; padding: 10px 14px; }
+    .voice-control-btn { width: 46px; height: 46px; }
+
+    /* Composer — full width, vertical expand animation */
+    .voice-composer {
+        width: calc(100vw - 40px);
+        max-width: 0;
+        transform-origin: bottom center;
+        transform: scaleY(0.9) translateY(6px);
+    }
+    .voice-composer.is-open {
+        max-width: calc(100vw - 40px);
+        padding: 8px 8px 8px 18px;
+        border-color: rgba(255,255,255,0.08);
+        opacity: 1;
+        transform: scaleY(1) translateY(0);
+        pointer-events: auto;
+    }
+
+    /* Transcript — bottom sheet instead of right panel */
+    .voice-transcript {
+        top: auto;
+        right: 0; left: 0; bottom: 0;
+        width: 100%;
+        height: 56vh;
+        border-radius: 20px 20px 0 0;
+        border-bottom: none;
+        transform: translateY(24px);
+    }
+    .voice-popup-root[data-session="on"][data-transcript="open"] .voice-transcript {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .voice-popup-root[data-session="off"] .voice-transcript,
+    .voice-popup-root[data-transcript="closed"] .voice-transcript {
+        opacity: 0;
+        transform: translateY(100%);
+        pointer-events: none;
+    }
+
+    /* Transcript drag handle hint */
+    .voice-transcript-head::before {
+        content: '';
+        position: absolute;
+        top: 8px; left: 50%;
+        transform: translateX(-50%);
+        width: 36px; height: 4px;
+        border-radius: 2px;
+        background: rgba(255,255,255,0.15);
+    }
+    .voice-transcript-head { position: relative; padding-top: 20px; }
+
+    /* Footnote smaller on mobile */
+    .voice-footnote { font-size: 11px; text-align: center; }
 }
