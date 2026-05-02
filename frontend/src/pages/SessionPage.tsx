@@ -233,7 +233,7 @@ export default function SessionPage() {
         teardownAnalyser();
 
         // Don't drop messages immediately — let user see them. They reset on next start.
-        navigate('/profile');
+        navigate('/session');
     }, [navigate, teardownAnalyser]);
 
     // ── Mute toggle (controls LK local track) ────────────────────

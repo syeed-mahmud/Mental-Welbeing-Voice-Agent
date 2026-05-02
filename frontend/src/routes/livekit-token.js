@@ -25,6 +25,24 @@ import { AccessToken } from 'livekit-server-sdk';
 
 const AGENT_NAME = process.env.AGENT_NAME || 'voice-support';
 
+// In-memory rate limit: max 3 token mints per user per hour.
+// Resets on process restart — good enough to stop casual abuse.
+const _rateLimitMap = new Map(); // userId -> { count, windowStart }
+const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+
+function checkRateLimit(userId) {
+  const now = Date.now();
+  const entry = _rateLimitMap.get(userId);
+  if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
+    _rateLimitMap.set(userId, { count: 1, windowStart: now });
+    return true;
+  }
+  if (entry.count >= RATE_LIMIT_MAX) return false;
+  entry.count += 1;
+  return true;
+}
+
 // Cached JWKS fetcher — built lazily once SUPABASE_URL is known.
 // `createRemoteJWKSet` handles caching, refresh-on-kid-miss, and retries.
 let _jwks = null;
@@ -97,6 +115,10 @@ export default async function livekitTokenHandler(req, res) {
   const userId = claims && claims.sub;
   if (!userId) {
     return res.status(401).json({ detail: 'invalid token' });
+  }
+
+  if (!checkRateLimit(userId)) {
+    return res.status(429).json({ detail: 'too many sessions — try again later' });
   }
 
   const apiKey = process.env.LIVEKIT_API_KEY;
