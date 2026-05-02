@@ -486,6 +486,16 @@ export default function SessionPage() {
             <div className="voice-hud">
                 <div className="voice-hud-top">
                     <div className="voice-hud-brand">
+                        <button
+                            type="button"
+                            className="voice-control-btn"
+                            aria-label="Back to home"
+                            title="Back to home"
+                            onClick={() => { if (sessionState !== 'off') endCall(); navigate('/'); }}
+                            style={{ marginRight: '8px' }}
+                        >
+                            <iconify-icon icon="solar:arrow-left-linear" style={{ fontSize: '18px' }} />
+                        </button>
                         <iconify-icon icon="solar:soundwave-circle-linear" style={{ fontSize: '22px', color: 'rgba(255,255,255,0.85)' }} />
                         <span>Kensho</span>
                     </div>
