@@ -99,7 +99,7 @@ class PHQ9Task(AgentTask[PHQ9Result]):
     @function_tool()
     async def record_response(
         self, context: RunContext, question_number: int, score: int
-    ) -> None:
+    ) -> str:
         """Record the caller's score for one PHQ-9 question.
 
         Args:
@@ -109,13 +109,14 @@ class PHQ9Task(AgentTask[PHQ9Result]):
         """
         if not (1 <= question_number <= 9 and 0 <= score <= 3):
             # LLM sees this returned as-is and will retry.
-            return
+            return "Invalid question number or score."
         self._responses[question_number] = score
 
         if len(self._responses) == 9:
             self.complete(
                 PHQ9Result(responses=dict(self._responses), completed=True)
             )
+            return "Task complete."
         else:
             next_q = max(self._responses.keys()) + 1
             if next_q > 9 or next_q in self._responses:
@@ -123,9 +124,7 @@ class PHQ9Task(AgentTask[PHQ9Result]):
                 next_q = min(
                     n for n in range(1, 10) if n not in self._responses
                 )
-            self.session.generate_reply(
-                instructions=f"Thank them briefly, then ask question {next_q}."
-            )
+            return f"Thank them briefly, then ask question {next_q}."
 
     @function_tool()
     async def complete_early(self, context: RunContext) -> None:

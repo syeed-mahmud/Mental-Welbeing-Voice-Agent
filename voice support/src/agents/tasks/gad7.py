@@ -81,7 +81,7 @@ class GAD7Task(AgentTask[GAD7Result]):
     @function_tool()
     async def record_response(
         self, context: RunContext, question_number: int, score: int
-    ) -> None:
+    ) -> str:
         """Record the caller's score for one GAD-7 question.
 
         Args:
@@ -90,20 +90,19 @@ class GAD7Task(AgentTask[GAD7Result]):
                 3 (nearly every day).
         """
         if not (1 <= question_number <= 7 and 0 <= score <= 3):
-            return
+            return "Invalid score or question number."
         self._responses[question_number] = score
 
         if len(self._responses) == 7:
             self.complete(
                 GAD7Result(responses=dict(self._responses), completed=True)
             )
+            return "Task complete."
         else:
             next_q = min(
                 n for n in range(1, 8) if n not in self._responses
             )
-            self.session.generate_reply(
-                instructions=f"Thank them briefly, then ask question {next_q}."
-            )
+            return f"Thank them briefly, then ask question {next_q}."
 
     @function_tool()
     async def complete_early(self, context: RunContext) -> None:

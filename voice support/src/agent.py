@@ -169,6 +169,7 @@ async def voice_support(ctx: JobContext) -> None:
             turn_detection=MultilingualModel(),
         ),
         "userdata": userdata,
+        "max_tool_steps": 20,
     }
     if not realtime:
         # Direct provider plugins — bypasses LiveKit Inference quota.

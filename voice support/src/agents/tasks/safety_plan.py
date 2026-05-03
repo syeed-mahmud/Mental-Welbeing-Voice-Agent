@@ -69,42 +69,42 @@ class SafetyPlanTask(AgentTask[SafetyPlanResult]):
         )
 
     @function_tool()
-    async def record_warning_signs(self, context: RunContext, signs: list[str]) -> None:
+    async def record_warning_signs(self, context: RunContext, signs: list[str]) -> str:
         """Record the caller's warning signs (thoughts, feelings, or situations
         that tell them a hard moment is coming). Pass an empty list if they
         declined to answer."""
         self._collected["warning_signs"] = signs
-        self._maybe_complete()
+        return self._maybe_complete()
 
     @function_tool()
     async def record_coping_strategies(
         self, context: RunContext, strategies: list[str]
-    ) -> None:
+    ) -> str:
         """Record things the caller can do on their own that have helped
         before. Pass an empty list if they declined to answer."""
         self._collected["coping_strategies"] = strategies
-        self._maybe_complete()
+        return self._maybe_complete()
 
     @function_tool()
     async def record_people_to_contact(
         self, context: RunContext, people: list[str]
-    ) -> None:
+    ) -> str:
         """Record names or numbers of people the caller can reach out to
         when they start to feel bad. Pass an empty list if they declined."""
         self._collected["people_to_contact"] = people
-        self._maybe_complete()
+        return self._maybe_complete()
 
     @function_tool()
     async def record_means_to_remove(
         self, context: RunContext, items: list[str]
-    ) -> None:
+    ) -> str:
         """Record anything the caller could use to hurt themselves that they
         are willing to remove, lock up, or hand to a trusted person. Pass an
         empty list if they declined."""
         self._collected["means_to_remove"] = items
-        self._maybe_complete()
+        return self._maybe_complete()
 
-    def _maybe_complete(self) -> None:
+    def _maybe_complete(self) -> str:
         required = {
             "warning_signs",
             "coping_strategies",
@@ -119,8 +119,7 @@ class SafetyPlanTask(AgentTask[SafetyPlanResult]):
                 means_to_remove=self._collected["means_to_remove"],
             )
             self.complete(result)
+            return "All items collected. Plan complete."
         else:
             # Encourage the LLM to keep collecting the remaining fields.
-            self.session.generate_reply(
-                instructions="Continue collecting the remaining safety plan items."
-            )
+            return "Continue collecting the remaining safety plan items."
