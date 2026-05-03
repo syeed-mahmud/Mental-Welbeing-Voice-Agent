@@ -98,7 +98,7 @@ class CrisisAgent(Agent):
                 model=TTS_PROVIDER_MODEL,
                 voice=TTS_VOICE_CRISIS,
                 language="en",
-                speed=0.6,
+                speed=0.75,
                 emotion=["positivity:low", "sadness:low"],
             ),
             tools=[current_time, switch_language, web_search, request_appointment],

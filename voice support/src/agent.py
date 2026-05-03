@@ -186,6 +186,22 @@ async def voice_support(ctx: JobContext) -> None:
 
     session = AgentSession[SessionUserData](**session_kwargs)
 
+    import json
+    @ctx.room.on("data_received")
+    def on_data_received(data_packet):
+        if data_packet.topic == "lk.chat":
+            try:
+                payload = json.loads(data_packet.data.decode("utf-8"))
+                text = payload.get("text")
+                if payload.get("type") == "user_text" and text:
+                    session.generate_reply(user_input=text)
+            except Exception:
+                try:
+                    text = data_packet.data.decode("utf-8").strip()
+                    if text:
+                        session.generate_reply(user_input=text)
+                except Exception:
+                    pass
     # ------------------------------------------------------------------
     # Build the Therapist agent. For a returning caller, we seed its
     # chat_ctx with a system message containing the case formulation +
