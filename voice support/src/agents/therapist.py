@@ -123,7 +123,7 @@ class TherapistAgent(Agent):
                 "explain who you are beyond a sentence."
             )
 
-        await self.session.generate_reply(instructions=instructions)
+        self.session.generate_reply(instructions=instructions)
 
     @function_tool()
     async def transfer_to_crisis_agent(self, context: RunContext):

@@ -93,7 +93,7 @@ class MindfulnessCoach(Agent):
         note_agent_entry(self.session.userdata, "mindfulness")
         apply_voice_override(self.session, "mindfulness")
         apply_session_language(self.session)
-        await self.session.generate_reply(
+        self.session.generate_reply(
             instructions=(
                 "Briefly greet the caller as the mindfulness coach in one sentence, "
                 "then offer one specific exercise by name and ask whether they want "

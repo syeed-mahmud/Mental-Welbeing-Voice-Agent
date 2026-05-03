@@ -131,7 +131,7 @@ class PsychologistAgent(Agent):
                 "go back to the therapist."
             )
 
-        await self.session.generate_reply(instructions=instructions)
+        self.session.generate_reply(instructions=instructions)
 
     @function_tool()
     async def start_screening(

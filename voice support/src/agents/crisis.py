@@ -98,8 +98,8 @@ class CrisisAgent(Agent):
                 model=TTS_PROVIDER_MODEL,
                 voice=TTS_VOICE_CRISIS,
                 language="en",
-                speed=0.5,
-                emotion=["positivity:lowest", "sadness:low"],
+                speed=0.6,
+                emotion=["positivity:low", "sadness:low"],
             ),
             tools=[current_time, switch_language, web_search, request_appointment],
             chat_ctx=chat_ctx,
@@ -109,7 +109,7 @@ class CrisisAgent(Agent):
         note_agent_entry(self.session.userdata, "crisis")
         apply_voice_override(self.session, "crisis")
         apply_session_language(self.session)
-        await self.session.generate_reply(
+        self.session.generate_reply(
             instructions=(
                 "Very gently acknowledge the caller's pain in one short sentence, "
                 "then ask whether they are safe right now. Speak slowly and softly. "
