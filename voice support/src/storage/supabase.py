@@ -619,7 +619,7 @@ async def insert_formulation(
     *,
     user_id: str,
     text: str,
-    family_members: list[dict[str, Any]] | None = None,
+    known_people: list[dict[str, Any]] | None = None,
     trauma_timeline: list[dict[str, Any]] | None = None,
     treatment_goals: list[dict[str, Any]] | None = None,
     session_id: str | None = None,
@@ -652,7 +652,7 @@ async def insert_formulation(
         "version": next_version,
         "is_active": True,
         "text": text,
-        "family_members": family_members or [],
+        "family_members": known_people or [],  # DB column kept as family_members
         "trauma_timeline": trauma_timeline or [],
         "treatment_goals": treatment_goals or [],
     }

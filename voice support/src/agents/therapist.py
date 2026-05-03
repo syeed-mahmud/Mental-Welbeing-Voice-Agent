@@ -88,10 +88,6 @@ class TherapistAgent(Agent):
         note_agent_entry(userdata, "therapist")
         apply_voice_override(self.session, "therapist")
 
-        # Treat any returning-caller signal — formulation OR prior screener
-        # scores — as "this person is already known to us." Score-only
-        # returning happens when the formulation generator is disabled but
-        # screeners still ran in a prior call.
         is_returning = bool(
             userdata.case_formulation
             or userdata.last_phq9

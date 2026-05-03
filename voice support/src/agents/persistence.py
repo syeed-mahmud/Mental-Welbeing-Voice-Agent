@@ -8,8 +8,12 @@ already over and there's nothing the agent can do.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import TYPE_CHECKING, Any
+
+# Alias so call sites read clearly
+_asyncio_gather = asyncio.gather
 
 if TYPE_CHECKING:
     from livekit.agents import ChatContext
@@ -172,18 +176,25 @@ async def persist_session_end(
         # Only attempt when there were real exchanges this session and the
         # extraction provider is configured.
         if rows and formulation.is_enabled():
-            new_text = await formulation.generate_case_formulation(
-                prior_formulation=userdata.case_formulation,
-                messages=rows,
-                phq9=userdata.phq9_result,
-                gad7=userdata.gad7_result,
-                agents_traversed=userdata.agents_traversed,
+            new_text, new_known_people = await _asyncio_gather(
+                formulation.generate_case_formulation(
+                    prior_formulation=userdata.case_formulation,
+                    messages=rows,
+                    phq9=userdata.phq9_result,
+                    gad7=userdata.gad7_result,
+                    agents_traversed=userdata.agents_traversed,
+                ),
+                formulation.extract_personal_facts(
+                    messages=rows,
+                    prior_known_people=userdata.known_people or [],
+                ),
             )
             if new_text:
                 await storage.insert_formulation(
                     user_id=userdata.user_id,
                     session_id=userdata.session_id,
                     text=new_text,
+                    known_people=new_known_people or [],
                 )
                 logger.info(
                     "case formulation updated",

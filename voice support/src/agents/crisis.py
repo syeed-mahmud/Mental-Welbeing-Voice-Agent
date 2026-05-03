@@ -94,7 +94,13 @@ class CrisisAgent(Agent):
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
             instructions=CRISIS_INSTRUCTIONS,
-            tts=cartesia.TTS(model=TTS_PROVIDER_MODEL, voice=TTS_VOICE_CRISIS, language="en"),
+            tts=cartesia.TTS(
+                model=TTS_PROVIDER_MODEL,
+                voice=TTS_VOICE_CRISIS,
+                language="en",
+                speed=0.5,
+                emotion=["positivity:lowest", "sadness:low"],
+            ),
             tools=[current_time, switch_language, web_search, request_appointment],
             chat_ctx=chat_ctx,
         )

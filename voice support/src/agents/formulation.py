@@ -66,6 +66,11 @@ Cover, in this order, only what the conversation supports:
 Write in third person ("they"). Be specific and human. If something is \
 unclear, leave it out — never invent details.
 
+IMPORTANT: Always preserve the full names of any people the caller mentions \
+(e.g. "their father Karim", "their partner Rina"). Names are critical context \
+for continuity across sessions — never replace them with generic terms like \
+"their father" when a name was given.
+
 Do NOT include:
 - Greetings, headers, or preamble like "Here is the formulation".
 - Markdown, bullet points, or section labels.
@@ -250,6 +255,90 @@ async def generate_top_concern(
         logger.warning("generate_top_concern API call failed: %s", exc)
 
     return _heuristic_top_concern(agents_traversed, phq9, gad7)
+
+
+_PERSONAL_FACTS_SYSTEM = """\
+From the transcript below, extract every person the caller refers to by name.
+Return a JSON array. Each object: {"name": string, "relation": string, "notes": string}.
+Only include people the caller explicitly names. Return [] if none.
+Output valid JSON only."""
+
+
+async def extract_personal_facts(
+    messages: "list[dict[str, Any]]",
+    prior_known_people: "list[dict[str, Any]] | None" = None,
+) -> "list[dict[str, Any]]":
+    """Extract named people from this session and merge with previously known ones.
+
+    Returns a deduplicated list ready to store in the DB. Never raises."""
+    if not messages:
+        return prior_known_people or []
+
+    key = _api_key()
+    if not key:
+        return prior_known_people or []
+
+    try:
+        from openai import AsyncOpenAI  # noqa: PLC0415
+    except ImportError:
+        return prior_known_people or []
+
+    trimmed = messages[-_MAX_MESSAGES:]
+    lines: list[str] = []
+    for m in trimmed:
+        role = m.get("role", "unknown")
+        content = _truncate((m.get("content") or "").strip(), _MAX_CHARS_PER_MESSAGE)
+        if not content:
+            continue
+        speaker = "Caller" if role == "user" else "Counselor"
+        lines.append(f"{speaker}: {content}")
+    transcript = "\n".join(lines)
+    if not transcript:
+        return prior_known_people or []
+
+    kwargs: dict[str, Any] = {"api_key": key}
+    if base_url := os.getenv("FORMULATION_BASE_URL"):
+        kwargs["base_url"] = base_url
+
+    try:
+        import json  # noqa: PLC0415
+        client = AsyncOpenAI(**kwargs)
+        resp = await client.chat.completions.create(
+            model=_model(),
+            messages=[
+                {"role": "system", "content": _PERSONAL_FACTS_SYSTEM},
+                {"role": "user", "content": f"Transcript:\n{transcript}"},
+            ],
+            temperature=0.1,
+            max_tokens=400,
+        )
+        raw = (resp.choices[0].message.content or "").strip()
+        new_people: list[dict[str, Any]] = json.loads(raw)
+        if not isinstance(new_people, list):
+            raise ValueError("expected list")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("extract_personal_facts failed: %s", exc)
+        return prior_known_people or []
+
+    # Merge: prior entries take precedence; new names not already known are appended.
+    merged = list(prior_known_people or [])
+    known_names = {p.get("name", "").lower() for p in merged}
+    for person in new_people:
+        name = (person.get("name") or "").strip()
+        if name and name.lower() not in known_names:
+            merged.append(person)
+            known_names.add(name.lower())
+        elif name and name.lower() in known_names:
+            # Update notes on an existing entry if new info adds something
+            for existing in merged:
+                if existing.get("name", "").lower() == name.lower():
+                    new_notes = (person.get("notes") or "").strip()
+                    old_notes = (existing.get("notes") or "").strip()
+                    if new_notes and new_notes not in old_notes:
+                        existing["notes"] = (old_notes + "; " + new_notes).strip("; ")
+                    break
+
+    return merged
 
 
 async def generate_case_formulation(

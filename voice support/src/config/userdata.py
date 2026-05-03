@@ -77,9 +77,12 @@ class SessionUserData:
     # already knowing the caller. None for first-time callers.
     case_formulation: str | None = None
 
+    # Named people the caller has mentioned across sessions — family, friends,
+    # colleagues, anyone. Each entry: {"name": str, "relation": str, "notes": str}.
+    # Hydrated from the DB at session start; updated at session end.
+    known_people: list[dict] = field(default_factory=list)
+
     # Short free-text summary of recent prior sessions, hydrated at start.
-    # Format: "Last session (3 days ago): explored work anxiety. Two
-    # sessions ago: panic during commute, used grounding."
     recent_sessions_summary: str | None = None
 
     # Most recent COMPLETED PHQ-9 / GAD-7 for this caller, hydrated at

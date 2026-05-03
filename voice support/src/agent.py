@@ -180,6 +180,8 @@ async def voice_support(ctx: JobContext) -> None:
             model=TTS_PROVIDER_MODEL,
             voice=TTS_VOICE_THERAPIST,
             language="en",
+            speed=0.85,
+            emotion=["positivity:low", "curiosity:medium"],
         )
 
     session = AgentSession[SessionUserData](**session_kwargs)
@@ -200,7 +202,7 @@ async def voice_support(ctx: JobContext) -> None:
         room_options=room_io.RoomOptions(
             audio_input=room_io.AudioInputOptions(
                 noise_cancellation=ai_coustics.audio_enhancement(
-                    model=ai_coustics.EnhancerModel.QUAIL_VF_L,
+                    model=ai_coustics.EnhancerModel.SPARROW_S,
                 ),
             ),
         ),

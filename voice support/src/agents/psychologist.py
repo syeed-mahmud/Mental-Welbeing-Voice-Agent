@@ -78,7 +78,13 @@ class PsychologistAgent(Agent):
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
             instructions=PSYCHOLOGIST_INSTRUCTIONS,
-            tts=cartesia.TTS(model=TTS_PROVIDER_MODEL, voice=TTS_VOICE_PSYCHOLOGIST, language="en"),
+            tts=cartesia.TTS(
+                model=TTS_PROVIDER_MODEL,
+                voice=TTS_VOICE_PSYCHOLOGIST,
+                language="en",
+                speed=1.0,
+                emotion=["positivity:low"],
+            ),
             tools=[
                 current_time,
                 switch_language,

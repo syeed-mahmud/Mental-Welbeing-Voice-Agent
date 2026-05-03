@@ -20,6 +20,7 @@ functional, just no persistence.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
@@ -102,7 +103,15 @@ async def hydrate_userdata(
 
     userdata.user_id = user_id
 
-    profile = await storage.get_profile(user_id)
+    # Fire all five reads in parallel — they're independent SELECT queries.
+    profile, formulation, recent, phq9_snap, gad7_snap = await asyncio.gather(
+        storage.get_profile(user_id),
+        storage.get_active_formulation(user_id),
+        storage.recent_session_summaries(user_id, limit=3),
+        _latest_snapshot(user_id, "phq9"),
+        _latest_snapshot(user_id, "gad7"),
+    )
+
     if profile is None:
         # The user_id we got doesn't match any profile. Treat as anonymous —
         # the auth signup flow should have created one via handle_new_user.
@@ -118,23 +127,21 @@ async def hydrate_userdata(
     userdata.detected_language = profile.preferred_language or "en"
 
     # Active case formulation — injected as system message later.
-    formulation = await storage.get_active_formulation(user_id)
     if formulation is not None and formulation.text:
         userdata.case_formulation = formulation.text
+    if formulation is not None and formulation.known_people:
+        userdata.known_people = formulation.known_people
 
     # Recent session summaries.
-    recent = await storage.recent_session_summaries(user_id, limit=3)
     summary = _format_sessions_summary(recent)
     if summary:
         userdata.recent_sessions_summary = summary
 
-    # Most recent COMPLETED screener of each type. The DB-side query in
-    # latest_screener already filters to completed=True, so partial rows
-    # never surface here. Severity in the DB uses the underscore form
-    # ('moderately_severe') to satisfy the CHECK constraint; we convert
-    # back to the spoken form ('moderately severe') for the agent layer.
-    userdata.last_phq9 = await _latest_snapshot(user_id, "phq9")
-    userdata.last_gad7 = await _latest_snapshot(user_id, "gad7")
+    # Most recent COMPLETED screener of each type. Severity in the DB uses the
+    # underscore form ('moderately_severe') to satisfy the CHECK constraint; we
+    # convert back to the spoken form ('moderately severe') for the agent layer.
+    userdata.last_phq9 = phq9_snap
+    userdata.last_gad7 = gad7_snap
 
     # Per-agent TTS voice overrides (null/missing keys are ignored at use site).
     raw_prefs = profile.voice_preferences or {}
@@ -171,6 +178,24 @@ def build_initial_chat_ctx(userdata: SessionUserData) -> ChatContext:
     parts: list[str] = []
     if userdata.caller_name:
         parts.append(f"Caller's name: {userdata.caller_name}.")
+
+    if userdata.known_people:
+        lines = []
+        for p in userdata.known_people:
+            name = p.get("name", "").strip()
+            relation = p.get("relation", "").strip()
+            notes = p.get("notes", "").strip()
+            if name:
+                entry = f"  • {relation}: {name}" if relation else f"  • {name}"
+                if notes:
+                    entry += f" ({notes})"
+                lines.append(entry)
+        if lines:
+            parts.append(
+                "People the caller has mentioned across sessions "
+                "(family, friends, colleagues — use naturally, do NOT recite unprompted):\n"
+                + "\n".join(lines)
+            )
 
     if userdata.case_formulation:
         parts.append(

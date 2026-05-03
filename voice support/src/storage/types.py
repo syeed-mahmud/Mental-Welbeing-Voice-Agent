@@ -215,7 +215,7 @@ class CaseFormulation:
     version: int
     is_active: bool
     text: str
-    family_members: list[dict[str, Any]] = field(default_factory=list)
+    known_people: list[dict[str, Any]] = field(default_factory=list)
     trauma_timeline: list[dict[str, Any]] = field(default_factory=list)
     treatment_goals: list[dict[str, Any]] = field(default_factory=list)
     session_id: str | None = None
@@ -229,7 +229,7 @@ class CaseFormulation:
             version=row.get("version", 1),
             is_active=bool(row.get("is_active")),
             text=row.get("text") or "",
-            family_members=row.get("family_members") or [],
+            known_people=row.get("family_members") or [],  # DB column kept as family_members
             trauma_timeline=row.get("trauma_timeline") or [],
             treatment_goals=row.get("treatment_goals") or [],
             session_id=row.get("session_id"),

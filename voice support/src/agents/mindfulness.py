@@ -78,7 +78,13 @@ class MindfulnessCoach(Agent):
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
             instructions=MINDFULNESS_INSTRUCTIONS,
-            tts=cartesia.TTS(model=TTS_PROVIDER_MODEL, voice=TTS_VOICE_MINDFULNESS, language="en"),
+            tts=cartesia.TTS(
+                model=TTS_PROVIDER_MODEL,
+                voice=TTS_VOICE_MINDFULNESS,
+                language="en",
+                speed=0.85,
+                emotion=["positivity:medium"],
+            ),
             tools=[current_time, switch_language, web_search, request_appointment],
             chat_ctx=chat_ctx,
         )
