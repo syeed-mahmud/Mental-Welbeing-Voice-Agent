@@ -134,9 +134,9 @@ export default function HeroSection({ onOpenAuth }: { onOpenAuth?: (v: 'login' |
 
           {/* Quote */}
           <p className="relative font-serif text-white/80 text-[17px] leading-[1.65] mb-6 z-10 italic">
-            "Most nights I just need someone to slow my thinking down. Kensho doesn't try to fix me. It{' '}
+            "Most nights I struggle with distress about my future and think too much about the past, sometimes feeling traumatized and sad. But Kensho's therapy helps me overcome these feelings and clears my vision. It doesn't judge me. Instead, it listens, offers guidance, and{' '}
             <span className="not-italic font-sans text-white font-medium drop-shadow-md">stays with me</span>
-            {' '}until the spike passes."
+            {' '}until I feel happy again."
           </p>
 
           {/* Attribution */}
@@ -146,8 +146,8 @@ export default function HeroSection({ onOpenAuth }: { onOpenAuth?: (v: 'login' |
               <span className="text-xs text-white/40">Beta user, Dhaka</span>
             </div>
             <div className="flex flex-col text-right">
-              <span className="text-xs text-white/90 font-medium">Maya R.</span>
-              <span className="text-xs text-white/40">14-month user</span>
+              <span className="text-xs text-white/90 font-medium">Lamia Rahman</span>
+              <span className="text-xs text-white/40">7-days user</span>
             </div>
           </div>
         </div>
