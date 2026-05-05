@@ -166,7 +166,7 @@ export default function LoginPage() {
                 {loading ? 'Signing in…' : 'Continue to your space'}
                 <iconify-icon icon="solar:arrow-right-linear" style={{ fontSize: '16px' }} />
               </button>
-              
+
               <div className="flex items-center gap-4 my-2">
                 <span className="h-[1px] flex-1 bg-white/10" />
                 <span className="text-xs text-white/40 uppercase tracking-widest">Or</span>
@@ -214,9 +214,9 @@ export default function LoginPage() {
             {/* Quote */}
             <blockquote className="text-center max-w-[260px]">
               <p className="font-serif italic text-white/70 text-[15px] leading-[1.65] mb-4">
-                "The quietest technology listens before it speaks."
+                "The soul always knows what to do to heal itself. The challenge is to silence the mind."
               </p>
-              <cite className="text-[11px] tracking-[0.18em] uppercase text-white/35 not-italic">— Syeed Mahmud</cite>
+              <cite className="text-[11px] tracking-[0.18em] uppercase text-white/35 not-italic">— Caroline Myss</cite>
             </blockquote>
           </section>
         </div>
