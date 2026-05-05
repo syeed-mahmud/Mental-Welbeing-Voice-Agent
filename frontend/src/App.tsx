@@ -1,11 +1,11 @@
-import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { Routes, Route, useLocation, Navigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import ProfilePage from './pages/ProfilePage';
 import SessionPage from './pages/SessionPage';
-import { getSession } from './lib/auth';
+import { getSupabase, initSupabase } from './lib/supabase';
 
 function AuthGate({
   requireAuth,
@@ -15,17 +15,38 @@ function AuthGate({
   children: React.ReactElement;
 }) {
   const [status, setStatus] = useState<'loading' | 'authed' | 'guest'>('loading');
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const from = searchParams.get('from') || '/';
+  const subRef = useRef<{ unsubscribe: () => void } | null>(null);
 
   useEffect(() => {
     let mounted = true;
+
     (async () => {
-      const session = await getSession();
-      if (!mounted) return;
-      setStatus(session ? 'authed' : 'guest');
+      // Use already-initialised client if available, otherwise init
+      const sb = getSupabase() ?? (await initSupabase());
+      if (!mounted || !sb) {
+        if (mounted) setStatus('guest');
+        return;
+      }
+
+      // Subscribe FIRST so we catch any auth state change that arrives
+      // while getSession() is in-flight (handles post-login race condition)
+      const { data } = sb.auth.onAuthStateChange((_event, session) => {
+        if (mounted) setStatus(session ? 'authed' : 'guest');
+      });
+      subRef.current = data.subscription;
+
+      // Then read the current session
+      const { data: { session } } = await sb.auth.getSession();
+      if (mounted) setStatus(session ? 'authed' : 'guest');
     })();
 
     return () => {
       mounted = false;
+      subRef.current?.unsubscribe();
+      subRef.current = null;
     };
   }, []);
 
@@ -38,11 +59,11 @@ function AuthGate({
   }
 
   if (requireAuth && status === 'guest') {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={`/login?from=${encodeURIComponent(location.pathname)}`} replace />;
   }
 
   if (!requireAuth && status === 'authed') {
-    return <Navigate to="/session" replace />;
+    return <Navigate to={from} replace />;
   }
 
   return children;

@@ -132,7 +132,7 @@ export default function SessionPage() {
         const session = await getSession();
         if (!session) {
             setStatusOverride('Please sign in');
-            navigate('/login');
+            navigate('/login?from=/session');
             return;
         }
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { initSupabase } from '@/lib/supabase';
 import { loadConfig } from '@/lib/config';
+import { getSession } from '@/lib/auth';
 import Navbar from '@/components/layout/Navbar';
 import WebGLBackground from '@/components/layout/WebGLBackground';
 import Footer from '@/components/layout/Footer';
@@ -21,8 +22,36 @@ export default function LandingPage() {
   const [voiceOpen, setVoiceOpen] = useState(false);
 
   useEffect(() => {
-    loadConfig().then(() => initSupabase());
-  }, []);
+    let unsubscribe: (() => void) | undefined;
+
+    loadConfig().then(async () => {
+      const sb = await initSupabase();
+      const returnTo = sessionStorage.getItem('auth_return_to');
+      if (!sb || !returnTo) return;
+
+      // Fast path: OAuth exchange already completed
+      const session = await getSession();
+      if (session) {
+        sessionStorage.removeItem('auth_return_to');
+        navigate(returnTo, { replace: true });
+        return;
+      }
+
+      // Slow path: wait for OAuth code exchange via auth state change
+      const { data } = sb.auth.onAuthStateChange((event, newSession) => {
+        if (event === 'SIGNED_IN' && newSession) {
+          const target = sessionStorage.getItem('auth_return_to');
+          if (target) {
+            sessionStorage.removeItem('auth_return_to');
+            navigate(target, { replace: true });
+          }
+        }
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+    });
+
+    return () => unsubscribe?.();
+  }, [navigate]);
 
   const handleOpenAuth = (view: 'login' | 'signup') => {
     navigate(`/${view}`);

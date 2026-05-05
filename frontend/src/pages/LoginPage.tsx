@@ -1,5 +1,5 @@
 import { useState, useEffect, FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { initSupabase } from '@/lib/supabase';
 import { loadConfig } from '@/lib/config';
 import { signIn, signInWithGoogle } from '@/lib/auth';
@@ -7,6 +7,8 @@ import KenshoLogo from '@/components/KenshoLogo';
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const from = searchParams.get('from') || '/';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
@@ -26,15 +28,19 @@ export default function LoginPage() {
     setLoading(false);
     if (!result.ok) { setError(result.error || 'Login failed'); return; }
     if (!result.session) { setError('Login failed: no active session was created.'); return; }
-    navigate('/session', { replace: true });
+    navigate(from, { replace: true });
   };
 
   const handleGoogleSignIn = async () => {
     setError('');
     setLoading(true);
+    if (from !== '/') sessionStorage.setItem('auth_return_to', from);
     const result = await signInWithGoogle();
     setLoading(false);
-    if (!result.ok) setError(result.error || 'Google login failed');
+    if (!result.ok) {
+      sessionStorage.removeItem('auth_return_to');
+      setError(result.error || 'Google login failed');
+    }
   };
 
   return (

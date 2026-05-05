@@ -1,5 +1,5 @@
 import { useState, useEffect, FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { initSupabase } from '@/lib/supabase';
 import { loadConfig } from '@/lib/config';
 import { signUp, signInWithGoogle } from '@/lib/auth';
@@ -7,6 +7,8 @@ import KenshoLogo from '@/components/KenshoLogo';
 
 export default function SignupPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const from = searchParams.get('from') || '/';
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -32,7 +34,7 @@ export default function SignupPage() {
 
     // If Supabase auto-creates a session (email confirmation off), go straight in.
     if (result.session) {
-      navigate('/session', { replace: true });
+      navigate(from, { replace: true });
       return;
     }
     // Otherwise email confirmation is pending — surface a clear instruction.
@@ -42,9 +44,13 @@ export default function SignupPage() {
   const handleGoogleSignIn = async () => {
     setError('');
     setLoading(true);
+    if (from !== '/') sessionStorage.setItem('auth_return_to', from);
     const result = await signInWithGoogle();
     setLoading(false);
-    if (!result.ok) setError(result.error || 'Google login failed');
+    if (!result.ok) {
+      sessionStorage.removeItem('auth_return_to');
+      setError(result.error || 'Google login failed');
+    }
   };
 
   return (
