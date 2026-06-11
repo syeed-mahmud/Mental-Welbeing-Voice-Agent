@@ -6,6 +6,7 @@ import SignupPage from './pages/SignupPage';
 import ProfilePage from './pages/ProfilePage';
 import SessionPage from './pages/SessionPage';
 import { getSupabase, initSupabase } from './lib/supabase';
+import { safeInternalPath } from './lib/safePath';
 
 function AuthGate({
   requireAuth,
@@ -17,7 +18,7 @@ function AuthGate({
   const [status, setStatus] = useState<'loading' | 'authed' | 'guest'>('loading');
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const from = searchParams.get('from') || '/';
+  const from = safeInternalPath(searchParams.get('from'));
   const subRef = useRef<{ unsubscribe: () => void } | null>(null);
 
   useEffect(() => {

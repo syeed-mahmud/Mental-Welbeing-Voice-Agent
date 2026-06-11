@@ -3,12 +3,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { initSupabase } from '@/lib/supabase';
 import { loadConfig } from '@/lib/config';
 import { signUp, signInWithGoogle } from '@/lib/auth';
+import { safeInternalPath } from '@/lib/safePath';
 import KenshoLogo from '@/components/KenshoLogo';
 
 export default function SignupPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const from = searchParams.get('from') || '/';
+  const from = safeInternalPath(searchParams.get('from'));
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');

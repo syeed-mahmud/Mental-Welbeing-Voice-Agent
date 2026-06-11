@@ -26,6 +26,7 @@ from __future__ import annotations
 import os
 from typing import Union
 
+from livekit.agents import inference
 from livekit.agents.llm import LLM as BaseLLM
 from livekit.agents.llm import RealtimeModel as BaseRealtimeModel
 from livekit.plugins import openai
@@ -77,6 +78,20 @@ DEFAULT_LLM_INFERENCE = "openai/gpt-5.3-chat-latest"
 DEFAULT_LLM_OPENROUTER = "anthropic/claude-sonnet-4.5"
 DEFAULT_LLM_REALTIME = "gpt-realtime"
 
+# Conversation sampling temperature. Pinned low: provider defaults (~1.0)
+# add randomness we don't want in a safety-critical therapy/crisis context.
+# Override with LLM_TEMPERATURE.
+DEFAULT_LLM_TEMPERATURE = 0.3
+
+
+def _llm_temperature() -> float:
+    raw = os.getenv("LLM_TEMPERATURE", "").strip()
+    try:
+        value = float(raw) if raw else DEFAULT_LLM_TEMPERATURE
+    except ValueError:
+        return DEFAULT_LLM_TEMPERATURE
+    return min(max(value, 0.0), 1.0)
+
 
 def is_realtime_llm() -> bool:
     """True when LLM_PROVIDER selects a speech-to-speech realtime model.
@@ -88,12 +103,21 @@ def is_realtime_llm() -> bool:
 
 def build_llm() -> LLMLike:
     provider = os.getenv("LLM_PROVIDER", "inference").strip().lower()
+    temperature = _llm_temperature()
 
     if provider == "inference":
-        return os.getenv("LLM_MODEL", DEFAULT_LLM_INFERENCE)
+        # inference.LLM (not a bare model string) so the temperature pin
+        # reaches LiveKit Inference too.
+        return inference.LLM(
+            model=os.getenv("LLM_MODEL", DEFAULT_LLM_INFERENCE),
+            extra_kwargs={"temperature": temperature},
+        )
 
     if provider == "openrouter":
-        kwargs: dict = {"model": os.getenv("LLM_MODEL", DEFAULT_LLM_OPENROUTER)}
+        kwargs: dict = {
+            "model": os.getenv("LLM_MODEL", DEFAULT_LLM_OPENROUTER),
+            "temperature": temperature,
+        }
         if site_url := os.getenv("OPENROUTER_SITE_URL"):
             kwargs["site_url"] = site_url
         if app_name := os.getenv("OPENROUTER_APP_NAME"):
@@ -104,12 +128,20 @@ def build_llm() -> LLMLike:
         base_url = os.environ["OPENAI_BASE_URL"]
         api_key = os.environ["OPENAI_API_KEY"]
         model = os.environ["LLM_MODEL"]
-        return openai.LLM(model=model, base_url=base_url, api_key=api_key)
+        return openai.LLM(
+            model=model,
+            base_url=base_url,
+            api_key=api_key,
+            temperature=temperature,
+        )
 
     if provider == "openai_realtime":
         model = os.getenv("LLM_MODEL", DEFAULT_LLM_REALTIME)
         voice = os.getenv("REALTIME_VOICE", "coral")
-        return openai.realtime.RealtimeModel(model=model, voice=voice)
+        # The realtime API rejects temperatures below 0.6.
+        return openai.realtime.RealtimeModel(
+            model=model, voice=voice, temperature=max(temperature, 0.6)
+        )
 
     raise ValueError(
         f"Unknown LLM_PROVIDER={provider!r}. Expected 'inference', "

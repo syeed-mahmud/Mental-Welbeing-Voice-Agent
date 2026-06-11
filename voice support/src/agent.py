@@ -1,3 +1,4 @@
+import json
 import logging
 import time
 from datetime import timedelta
@@ -31,6 +32,11 @@ from config import (
 load_environment()
 
 logger = logging.getLogger("voice-support")
+
+# Bounds for the lk.chat text-input channel (defense against abuse of a
+# direct LLM input path).
+_MAX_CHAT_PACKET_BYTES = 16 * 1024
+_MAX_CHAT_TEXT_CHARS = 2000
 
 server = AgentServer()
 
@@ -187,22 +193,40 @@ async def voice_support(ctx: JobContext) -> None:
 
     session = AgentSession[SessionUserData](**session_kwargs)
 
-    import json
+    # Text-chat channel. Strictly validated: packets must come from the
+    # caller we identified at session start, be well-formed JSON of the
+    # expected shape, and fit a length cap — anything else is dropped.
+    # This is a direct input path into the LLM, so no lenient fallbacks.
+    expected_identity = getattr(participant, "identity", None)
+
     @ctx.room.on("data_received")
     def on_data_received(data_packet):
-        if data_packet.topic == "lk.chat":
-            try:
-                payload = json.loads(data_packet.data.decode("utf-8"))
-                text = payload.get("text")
-                if payload.get("type") == "user_text" and text:
-                    session.generate_reply(user_input=text)
-            except Exception:
-                try:
-                    text = data_packet.data.decode("utf-8").strip()
-                    if text:
-                        session.generate_reply(user_input=text)
-                except Exception:
-                    pass
+        if data_packet.topic != "lk.chat":
+            return
+        sender = getattr(data_packet.participant, "identity", None)
+        if not expected_identity or sender != expected_identity:
+            logger.warning(
+                "dropping lk.chat packet from unexpected sender",
+                extra={"sender": sender},
+            )
+            return
+        if len(data_packet.data) > _MAX_CHAT_PACKET_BYTES:
+            logger.warning("dropping oversized lk.chat packet")
+            return
+        try:
+            payload = json.loads(data_packet.data.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            logger.warning("dropping malformed lk.chat packet")
+            return
+        if not isinstance(payload, dict) or payload.get("type") != "user_text":
+            return
+        text = payload.get("text")
+        if not isinstance(text, str):
+            return
+        text = text.strip()
+        if not text or len(text) > _MAX_CHAT_TEXT_CHARS:
+            return
+        session.generate_reply(user_input=text)
     # ------------------------------------------------------------------
     # Build the Therapist agent. For a returning caller, we seed its
     # chat_ctx with a system message containing the case formulation +

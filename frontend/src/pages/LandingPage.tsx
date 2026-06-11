@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { initSupabase } from '@/lib/supabase';
 import { loadConfig } from '@/lib/config';
 import { getSession } from '@/lib/auth';
+import { safeInternalPath } from '@/lib/safePath';
 import Navbar from '@/components/layout/Navbar';
 import WebGLBackground from '@/components/layout/WebGLBackground';
 import Footer from '@/components/layout/Footer';
@@ -33,7 +34,7 @@ export default function LandingPage() {
       const session = await getSession();
       if (session) {
         sessionStorage.removeItem('auth_return_to');
-        navigate(returnTo, { replace: true });
+        navigate(safeInternalPath(returnTo), { replace: true });
         return;
       }
 
@@ -43,7 +44,7 @@ export default function LandingPage() {
           const target = sessionStorage.getItem('auth_return_to');
           if (target) {
             sessionStorage.removeItem('auth_return_to');
-            navigate(target, { replace: true });
+            navigate(safeInternalPath(target), { replace: true });
           }
         }
       });

@@ -3,12 +3,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { initSupabase } from '@/lib/supabase';
 import { loadConfig } from '@/lib/config';
 import { signIn, signInWithGoogle } from '@/lib/auth';
+import { safeInternalPath } from '@/lib/safePath';
 import KenshoLogo from '@/components/KenshoLogo';
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const from = searchParams.get('from') || '/';
+  const from = safeInternalPath(searchParams.get('from'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
@@ -185,7 +186,7 @@ export default function LoginPage() {
             </form>
 
             <p className="mt-8 text-center text-[11px] tracking-[0.18em] uppercase text-white/25">
-              End-to-end encrypted · no data sold · ever
+              Encrypted in transit · no data sold · ever
             </p>
           </section>
 

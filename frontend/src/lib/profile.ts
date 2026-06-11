@@ -271,7 +271,6 @@ function screenerToPrintableHtml(s: ScreenerRow, callerName: string): string {
     This is a self-administered screener, not a clinical diagnosis. Discuss with a licensed clinician for interpretation.
     If you are in crisis, please reach a local hotline or emergency service.
   </p>
-  <script>setTimeout(() => window.print(), 200);</script>
 </body>
 </html>`;
 }
@@ -287,6 +286,12 @@ export function exportScreenerPdf(s: ScreenerRow, callerName: string): void {
   w.document.open();
   w.document.write(html);
   w.document.close();
+  // Trigger print from the opener — an inline <script> in the new window would be
+  // blocked by the inherited CSP (script-src has no 'unsafe-inline').
+  setTimeout(() => {
+    w.focus();
+    w.print();
+  }, 200);
 }
 
 /** Download a single screener as JSON. */

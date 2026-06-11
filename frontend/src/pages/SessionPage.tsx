@@ -601,7 +601,7 @@ export default function SessionPage() {
                             </button>
                         </div>
                     </div>
-                    <p className="voice-footnote">Sessions are private · End-to-End Encrypted</p>
+                    <p className="voice-footnote">Sessions are private · Encrypted in transit</p>
                 </div>
             </div>
 

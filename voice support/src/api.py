@@ -39,7 +39,8 @@ Optional env
 ------------
 - FRONTEND_DIR               absolute path to static files (default: ../frontend)
 - API_PORT                   uvicorn port (default 8000)
-- API_CORS_ORIGINS           comma-separated origins (default "*", lock down for prod)
+- API_CORS_ORIGINS           comma-separated origins (unset = fail closed, no
+                              cross-origin requests; set "*" for local dev only)
 - AGENT_NAME                 LiveKit agent_name to dispatch (default "voice-support")
 """
 
@@ -130,8 +131,17 @@ def get_caller(
 
 app = FastAPI(title="Voice Support API", version="1.0")
 
-origins_env = os.getenv("API_CORS_ORIGINS", "*").strip()
-allow_origins = [o.strip() for o in origins_env.split(",")] if origins_env else ["*"]
+# CORS fails closed: with API_CORS_ORIGINS unset, no cross-origin browser
+# requests are allowed. Set it to a comma-separated origin list for the web
+# frontend (e.g. "https://app.example.com"), or explicitly to "*" for local
+# development only.
+origins_env = os.getenv("API_CORS_ORIGINS", "").strip()
+allow_origins = [o.strip() for o in origins_env.split(",") if o.strip()]
+if not allow_origins:
+    logger.warning(
+        "API_CORS_ORIGINS is not set — cross-origin browser requests are "
+        "disabled. Set explicit origins to allow the web frontend."
+    )
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allow_origins,

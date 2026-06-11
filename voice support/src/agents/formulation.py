@@ -24,7 +24,7 @@ Design choices
 Env vars
 --------
 - FORMULATION_API_KEY    (required to enable; falls back to OPENAI_API_KEY)
-- FORMULATION_MODEL      (optional, default "gpt-4o-mini")
+- FORMULATION_MODEL      (optional, default "gpt-4o")
 - FORMULATION_BASE_URL   (optional, default OpenAI's default)
 """
 
@@ -40,7 +40,11 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("voice-support.formulation")
 
-DEFAULT_MODEL = "gpt-4o-mini"
+# A floor, not a cost optimization: the formulation is persistent clinical
+# context re-injected into every future session, so it should not come from
+# the cheapest available model. Override via FORMULATION_MODEL (the example
+# env points at claude-haiku-4.5 on OpenRouter).
+DEFAULT_MODEL = "gpt-4o"
 
 # Hard cap on how much conversation we feed the model. Tens of long turns
 # is fine; thousands would blow the context. Truncate from the START so
