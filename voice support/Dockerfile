@@ -11,6 +11,12 @@ FROM python:${PYTHON_VERSION}-slim AS base
 ENV PYTHONUNBUFFERED=1
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 
+# Keep the HuggingFace cache inside /app so models downloaded in the build
+# stage are captured by `COPY --from=build /app /app` into the production
+# image (default ~/.cache lives outside /app and is lost). Same path in both
+# stages so the runtime finds what the build downloaded.
+ENV HF_HOME=/app/.cache/huggingface
+
 # ---- Build stage ----
 FROM base AS build
 

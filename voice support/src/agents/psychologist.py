@@ -6,6 +6,7 @@ from livekit.plugins import cartesia
 from config import TTS_PROVIDER_MODEL, TTS_VOICE_PSYCHOLOGIST
 from workflows.handoff import prepare_handoff
 
+from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
 from .tasks import GAD7Task, PHQ9Task
 from .tools import (
@@ -88,7 +89,7 @@ Clear, calm, professional. A bit more structured than the main therapist — you
 """.strip()
 
 
-class PsychologistAgent(Agent):
+class PsychologistAgent(EmotionAwareMixin, Agent):
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
             instructions=PSYCHOLOGIST_INSTRUCTIONS,

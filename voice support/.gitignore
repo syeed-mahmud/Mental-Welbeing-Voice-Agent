@@ -39,3 +39,8 @@ share/python-wheels/
 # LiveKit specific (if any local logs/recordings)
 logs/
 recordings/
+
+# Emotion SER model — large binary, NOT committed (kept out of git) but it IS
+# uploaded in the deploy build context (.dockerignore does not exclude it) and
+# COPYed into the image. Regenerate with scripts/export_emotion_model.py.
+models/*.onnx

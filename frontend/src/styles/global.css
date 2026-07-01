@@ -44,7 +44,11 @@ body { font-feature-settings: "ss01", "cv11"; }
 .voice-grid-frame .c-bl{bottom:-1px;left:-1px;border-bottom:1px solid;border-left:1px solid}
 .voice-grid-frame .c-br{bottom:-1px;right:-1px;border-bottom:1px solid;border-right:1px solid}
 
-.voice-hud { position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;padding:56px 48px;pointer-events:none }
+/* z-index above .voice-transcript (12/14): controls must always stay
+   clickable, even where the transcript panel overlaps. .voice-hud has no
+   background and pointer-events:none, so empty areas still pass clicks
+   through to the transcript beneath — only actual controls paint on top. */
+.voice-hud { position:absolute;inset:0;z-index:16;display:flex;flex-direction:column;padding:56px 48px;pointer-events:none }
 .voice-hud>* { pointer-events:auto }
 .voice-hud-top { display:flex;align-items:center;justify-content:space-between }
 .voice-hud-brand { display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.85);font-weight:500;font-size:14px;letter-spacing:.02em }
@@ -135,7 +139,10 @@ body { font-feature-settings: "ss01", "cv11"; }
 @media(max-width:900px){.voice-transcript{left:20px;right:20px;width:auto;bottom:220px;top:130px}}
 @media(max-width:640px){
   .voice-hud{padding:24px 16px;padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
-  .voice-transcript{top:auto;left:0;right:0;bottom:0;width:100%;max-height:55vh;border-radius:18px 18px 0 0;border-left:none;border-right:none;border-bottom:none;transform:translateY(100%);opacity:1;z-index:14;box-shadow:0 -12px 40px rgba(0,0,0,.55);padding-bottom:env(safe-area-inset-bottom)}
+  /* bottom:0 ran the sheet flush to the screen edge, under the control bar
+     (~24-34px hud padding + 16px gap + ~50px controls + ~16px footnote).
+     132px + safe-area clears it; the z-index fix above is the guarantee. */
+  .voice-transcript{top:auto;left:0;right:0;bottom:calc(132px + env(safe-area-inset-bottom, 0px));width:100%;max-height:55vh;border-radius:18px 18px 0 0;border-left:none;border-right:none;border-bottom:none;transform:translateY(100%);opacity:1;z-index:14;box-shadow:0 -12px 40px rgba(0,0,0,.55);padding-bottom:env(safe-area-inset-bottom)}
   .voice-popup-root[data-session="on"][data-transcript="open"] .voice-transcript{transform:translateY(0)}
   .voice-popup-root[data-session="off"] .voice-transcript,.voice-popup-root[data-transcript="closed"] .voice-transcript{transform:translateY(100%);opacity:1;pointer-events:none}
   .voice-transcript::before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:36px;height:4px;background:rgba(255,255,255,.25);border-radius:999px}

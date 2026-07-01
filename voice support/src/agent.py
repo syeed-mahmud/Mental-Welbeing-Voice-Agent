@@ -43,6 +43,10 @@ server = AgentServer()
 
 def prewarm(proc: JobProcess) -> None:
     proc.userdata["vad"] = silero.VAD.load()
+    # Load the emotion model once per worker process (not per call) so its
+    # memory isn't paid repeatedly. No-op when EMOTION_AWARE is off.
+    from agents.emotion import load_provider
+    proc.userdata["emotion_provider"] = load_provider()
 
 
 server.setup_fnc = prewarm
@@ -193,6 +197,11 @@ async def voice_support(ctx: JobContext) -> None:
 
     session = AgentSession[SessionUserData](**session_kwargs)
 
+    # Pure-logging latency observability (per-turn e2e + session summary).
+    # No behavior change; gated by LATENCY_METRICS env (default on).
+    from observability import attach_latency_metrics
+    attach_latency_metrics(session, ctx)
+
     # Text-chat channel. Strictly validated: packets must come from the
     # caller we identified at session start, be well-formed JSON of the
     # expected shape, and fit a length cap — anything else is dropped.
@@ -248,6 +257,12 @@ async def voice_support(ctx: JobContext) -> None:
             ),
         ),
     )
+
+    # Emotion-aware layer. No-op unless EMOTION_AWARE is set; fail-open so a
+    # missing model or rtc-API mismatch never disrupts the session. Runs off
+    # the reply critical path (background inference; agents read the latest).
+    from agents.emotion import start_emotion
+    start_emotion(session, ctx, participant)
 
 
 if __name__ == "__main__":
