@@ -216,3 +216,50 @@ async def test_find_nearby_without_location_asks_for_area(monkeypatch) -> None:
     ctx = _fake_run_context(SessionUserData())  # no coords, no participant
     out = await tools_module.find_nearby_places(ctx, "pharmacy")
     assert "location isn't available" in out or "location_hint" in out
+
+
+@pytest.mark.asyncio
+async def test_travel_estimate_resolves_business_via_places(monkeypatch) -> None:
+    monkeypatch.setenv("GOOGLE_MAPS_API_KEY", "KEY")
+    ud = _ud_with_attrs(user_lat="23.79", user_lng="90.41")
+    calls = {"place": 0, "geocode": 0}
+
+    def _fake_place(q, key, lat, lng, timeout=10.0):
+        calls["place"] += 1
+        return (1.0, 2.0, "North End Coffee")
+
+    def _fake_geocode(q, key, timeout=10.0):
+        calls["geocode"] += 1
+        return (None, None, None)
+
+    monkeypatch.setattr(tools_module, "_place_coords", _fake_place)
+    monkeypatch.setattr(tools_module, "_geocode", _fake_geocode)
+    monkeypatch.setattr(tools_module, "_route_estimate", lambda *a, **k: (120, 800, []))
+
+    out = await tools_module.get_travel_estimate(_fake_run_context(ud), "North End Coffee Roasters")
+    # Places resolver used; geocode not even needed.
+    assert calls["place"] == 1 and calls["geocode"] == 0
+    assert "North End Coffee" in out and "2 min drive" in out
+
+
+@pytest.mark.asyncio
+async def test_find_nearby_hint_overrides_gps_and_suppresses_caveat(monkeypatch) -> None:
+    monkeypatch.setenv("GOOGLE_MAPS_API_KEY", "KEY")
+    # A (poor) GPS fix is present, but the caller states a different area.
+    ud = _ud_with_attrs(user_lat="23.79", user_lng="90.41", user_accuracy="900")
+
+    monkeypatch.setattr(tools_module, "_geocode", lambda addr, key, timeout=10.0: (1.0, 2.0, "Banani"))
+    captured = {}
+
+    def _fake_places(query, key, count, lat, lng, *a, **k):
+        captured["latlng"] = (lat, lng)
+        return "- Some Place — 1 min drive"
+
+    monkeypatch.setattr(tools_module, "_google_places_nearby", _fake_places)
+    out = await tools_module.find_nearby_places(
+        _fake_run_context(ud), "coffee", location_hint="Banani, Dhaka"
+    )
+    # Used the hint's coordinates, not the GPS fix.
+    assert captured["latlng"] == (1.0, 2.0)
+    # The GPS-accuracy caveat must NOT appear for a caller-stated area.
+    assert "approximate" not in out

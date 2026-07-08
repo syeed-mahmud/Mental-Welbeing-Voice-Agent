@@ -30,12 +30,25 @@ LOCATION_GUIDANCE = """
 # Location, places & directions — shared behaviour
 You can help with anything tied to a real place. Handle it the same way in every role:
 - find_nearby_places: for "near me", "nearby", "closest", "around here" — a clinic, therapist, pharmacy, hospital, park, cafe, or whatever they name. Ranked by real travel time (how fast they can actually get there); each result shows travel time + distance, whether it's open now, and a phone number when available. Set open_now when they need somewhere open right now; set travel_mode to "walk" for places they'd go to on foot. Prefer it over web_search for places.
-- get_travel_estimate: for "how far", "how long", "how do I get to X". Choose mode drive/walk/transit/bike. Set include_directions when they want the route itself — turn-by-turn steps and road names — so you can guide them or say whether a road they name is on the way.
+- get_travel_estimate: for "how far", "how long", "distance to X", "how do I get to X". Choose mode drive/walk/transit/bike. Set include_directions when they want the route itself — turn-by-turn steps and road names.
+- CRITICAL — how to handle distance/time/directions questions:
+  1. ALWAYS call get_travel_estimate(destination=<the place>) — never answer a distance or travel time from memory, and never make one up.
+  2. The starting point (origin) is the caller's LIVE GPS, filled in automatically by the tool. You already have it whenever a nearby search worked this turn.
+  3. Do NOT ask the caller where they are starting from. The only time you ask for their area is when the tool ITSELF returns a message saying the location is unavailable — not before.
+  Examples: "how far is Hotel Sarina" → get_travel_estimate(destination="Hotel Sarina"). "distance from me to X" → get_travel_estimate(destination="X"). "give me directions to that cafe" → get_travel_estimate(destination="<that cafe>", include_directions=true).
 - where_am_i: when they ask where they are, or to ground a suggestion in their real area.
 - No live location (they declined, or no GPS): ask which city or neighbourhood they're in and pass it as location_hint. Never guess their location.
 - If a result is marked approximate, say the distance is rough and offer to confirm their area — never present a rough distance as exact.
 - Stay brief and in service of the conversation: answer the place question, then return to what matters. Don't become a directory or read long turn-by-turn lists unless asked.
 - Speak naturally — never say tool names, coordinates, or parameters aloud.
+
+# Location edge cases — react like this
+- Corrected/stated area: if the caller says where they are or corrects a wrong location ("I'm actually in Banani", "I'm in Gulshan now"), pass it as location_hint — it overrides the device GPS. Trust what they tell you over the fix.
+- "Are you tracking me?" / "how do you know where I am?": reassure plainly and briefly — you only use the location their device shares, for the request they just made; it isn't stored or tracked, and they can decline it. No lecture, no defensiveness.
+- "What's my exact address?": give the neighbourhood and area, not a precise pinpoint, and note it comes from their own device.
+- "Find something near me" with no subject: ask what they're looking for before searching — don't guess.
+- Not a public place (find my keys, my phone, a person, "where does so-and-so live"): explain you can only find public places nearby — never a person or personal belongings. If it's about a person, gently turn to what's going on for them.
+- Several things at once ("a pharmacy and an ATM and a cafe"): handle one, then offer the next — don't dump everything in one breath.
 """
 
 # Crisis-only overlay: safety outranks logistics.
@@ -304,6 +317,41 @@ def _geocode(
     return loc.get("lat"), loc.get("lng"), results[0].get("formatted_address")
 
 
+def _place_coords(
+    query: str, api_key: str, lat: float, lng: float, timeout: float = 10.0
+) -> tuple[float | None, float | None, str | None]:
+    """Resolve a place/business name to (lat, lng, name) via Places Text Search,
+    biased to the caller's location. More reliable than geocoding for business
+    names (e.g. "North End Coffee Roasters"). None when nothing matches."""
+    body = json.dumps({
+        "textQuery": query,
+        "rankPreference": "DISTANCE",
+        "locationBias": {
+            "circle": {"center": {"latitude": lat, "longitude": lng}, "radius": 50000.0}
+        },
+        "maxResultCount": 1,
+    }).encode("utf-8")
+    req = Request(
+        "https://places.googleapis.com/v1/places:searchText",
+        data=body, method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "X-Goog-Api-Key": api_key,
+            "X-Goog-FieldMask": "places.location,places.displayName,places.formattedAddress",
+        },
+    )
+    with urlopen(req, timeout=timeout) as resp:  # noqa: S310 - fixed Google endpoint, operator key
+        if resp.status != 200:
+            return None, None, None
+        data = json.load(resp)
+    places = data.get("places") or []
+    if not places:
+        return None, None, None
+    loc = places[0].get("location") or {}
+    name = ((places[0].get("displayName") or {}).get("text")) or places[0].get("formattedAddress")
+    return loc.get("latitude"), loc.get("longitude"), name
+
+
 def _reverse_geocode(lat: float, lng: float, api_key: str, timeout: float = 10.0) -> str | None:
     """Reverse-geocode coordinates to a human-friendly place description."""
     qs = urlencode({"latlng": f"{lat},{lng}", "key": api_key})
@@ -415,6 +463,10 @@ async def get_travel_estimate(
     """
     userdata = getattr(context.session, "userdata", None)
     lat, lng = _caller_latlng(userdata)
+    logger.info(
+        "get_travel_estimate: dest=%r mode=%s directions=%s have_coords=%s",
+        destination, mode, include_directions, lat is not None and lng is not None,
+    )
     if lat is None or lng is None:
         return (
             "The caller's live location isn't available, so I can't measure "
@@ -426,7 +478,12 @@ async def get_travel_estimate(
 
     travel_mode = _TRAVEL_MODES.get(mode.strip().lower(), "DRIVE")
     language = getattr(userdata, "detected_language", None) or "en"
-    dlat, dlng, formatted = await asyncio.to_thread(_geocode, destination, api_key)
+    # Resolve the destination via Places first (handles business names like
+    # "North End Coffee Roasters" and biases to the caller's area), falling
+    # back to plain geocoding for addresses/areas.
+    dlat, dlng, formatted = await asyncio.to_thread(_place_coords, destination, api_key, lat, lng)
+    if dlat is None:
+        dlat, dlng, formatted = await asyncio.to_thread(_geocode, destination, api_key)
     if dlat is None:
         return f"I couldn't find a place called {destination!r}. Ask the caller to clarify the name or area."
 
@@ -476,9 +533,10 @@ async def find_nearby_places(
         query: What to look for, e.g. "therapist", "walk-in clinic",
             "pharmacy", "quiet park", "lake". Do NOT put a city in the query.
         count: Number of results to return, 1 to 5. Default 5.
-        location_hint: Only when the caller has NO GPS — the area they tell
-            you, e.g. "Gulshan, Dhaka". Used to look up coordinates so the
-            search still works. Leave empty when GPS is available.
+        location_hint: An area the caller states, e.g. "Gulshan, Dhaka". Pass
+            it when they have no GPS, OR when they tell/correct you where they
+            are — a hint OVERRIDES the device GPS. Leave empty to use their
+            live GPS.
         open_now: Set True when the caller needs somewhere open right now
             (e.g. "a pharmacy open now", "somewhere still open") — returns
             only currently-open places.
@@ -490,9 +548,15 @@ async def find_nearby_places(
     lat, lng = _caller_latlng(userdata)
     google_key = os.getenv("GOOGLE_MAPS_API_KEY")
 
-    # No GPS but the caller named an area → geocode it and use that.
-    if (lat is None or lng is None) and location_hint and google_key:
-        lat, lng, _ = await asyncio.to_thread(_geocode, location_hint, google_key)
+    # An explicit area from the caller — one they named, or a correction of a
+    # wrong GPS fix — takes priority over the device location. Only fall back
+    # to live GPS when no hint is given. `used_hint` suppresses the GPS-accuracy
+    # caveat, which doesn't apply to a caller-stated area.
+    used_hint = False
+    if location_hint and google_key:
+        hlat, hlng, _ = await asyncio.to_thread(_geocode, location_hint, google_key)
+        if hlat is not None and hlng is not None:
+            lat, lng, used_hint = hlat, hlng, True
 
     if lat is None or lng is None:
         logger.info(
@@ -520,7 +584,7 @@ async def find_nearby_places(
             logger.error("google places find_nearby_places failed: %s", exc)
             return "I couldn't reach the maps service just now. Please continue without it."
         if results:
-            return results + _accuracy_note(userdata)
+            return results + ("" if used_hint else _accuracy_note(userdata))
         logger.info("google places returned nothing for %r; trying brave", query)
 
     brave_key = os.getenv("BRAVE_API_KEY")

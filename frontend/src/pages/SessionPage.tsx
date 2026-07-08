@@ -17,35 +17,46 @@ type SessionState = 'off' | 'connecting' | 'on';
 type AgentState = 'idle' | 'listening' | 'speaking';
 
 /** Share the caller's live GPS with the agent via participant attributes so
- *  it can answer "near me" questions. Uses watchPosition (not a one-shot) so a
- *  coarse first fix — WiFi/IP, often ~1 km off in a city — gets replaced by a
- *  better satellite fix as it arrives, and so the position follows the caller
- *  if they move. Publishes `user_accuracy` too, so the agent can hedge
- *  distances when the fix is rough. Returns a watch id to clear on hang-up, or
- *  null. Silently no-ops on denial / no geolocation (agent falls back to
- *  asking the caller's area). */
+ *  it can answer "near me" questions.
+ *
+ *  Two-stage so we ALWAYS get *something* fast: (1) an immediate low-accuracy
+ *  getCurrentPosition that accepts a cached/coarse fix — this fires reliably
+ *  even on a laptop with no GPS chip; (2) a high-accuracy watchPosition that
+ *  refines it and follows the caller if they move. A pure high-accuracy watch
+ *  can time out and never fire on desktop, leaving the agent with no location
+ *  at all — hence stage 1. Publishes `user_accuracy` so the agent can hedge
+ *  rough fixes. Returns the watch id to clear on hang-up, or null. Silently
+ *  no-ops on denial / no geolocation (agent falls back to asking the area). */
 function shareDeviceLocation(room: Room): number | null {
     if (typeof navigator === 'undefined' || !navigator.geolocation) return null;
+
     let bestAccuracy = Infinity;
-    return navigator.geolocation.watchPosition(
-        (pos) => {
-            const { latitude, longitude, accuracy } = pos.coords;
-            // Ignore a fix that's markedly worse than the best we've seen, so a
-            // stray coarse reading can't overwrite a good one; allow equal/better
-            // (and movement, which comes in at similar accuracy).
-            if (bestAccuracy !== Infinity && accuracy > bestAccuracy * 1.5) return;
-            bestAccuracy = Math.min(bestAccuracy, accuracy);
-            room.localParticipant
-                .setAttributes({
-                    user_lat: String(latitude),
-                    user_lng: String(longitude),
-                    user_accuracy: String(Math.round(accuracy)),
-                })
-                .catch((e) => console.warn('[kensho] setAttributes(location) failed:', e));
-        },
-        (err) => console.info('[kensho] location unavailable:', err.message),
-        { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 },
-    );
+    const onPosition = (pos: GeolocationPosition) => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        // Ignore a fix markedly worse than the best seen, so a stray coarse
+        // reading can't overwrite a good one; allow equal/better + movement.
+        if (bestAccuracy !== Infinity && accuracy > bestAccuracy * 1.5) return;
+        bestAccuracy = Math.min(bestAccuracy, accuracy);
+        room.localParticipant
+            .setAttributes({
+                user_lat: String(latitude),
+                user_lng: String(longitude),
+                user_accuracy: String(Math.round(accuracy)),
+            })
+            .then(() => console.info('[kensho] location shared:', latitude, longitude, `±${Math.round(accuracy)}m`))
+            .catch((e) => console.warn('[kensho] setAttributes(location) failed:', e));
+    };
+    const onError = (err: GeolocationPositionError) =>
+        console.info('[kensho] location unavailable:', err.code, err.message);
+
+    // Stage 1 — fast, accepts a coarse/cached fix so we have something quickly.
+    navigator.geolocation.getCurrentPosition(onPosition, onError, {
+        enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000,
+    });
+    // Stage 2 — refine + follow movement with a precise fix when available.
+    return navigator.geolocation.watchPosition(onPosition, onError, {
+        enableHighAccuracy: true, timeout: 20_000, maximumAge: 0,
+    });
 }
 
 export default function SessionPage() {
