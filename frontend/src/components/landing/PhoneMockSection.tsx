@@ -37,12 +37,12 @@ export default function PhoneMockSection() {
 
           {/* ── iPhone mock ── */}
           <div className="lg:col-span-7 flex justify-center lg:justify-start">
-            <div className="relative">
+            <div className="relative k-phonemock">
               {/* Soft glow */}
               <div className="absolute -inset-10 bg-gradient-to-br from-sage-300/40 via-teal-500/10 to-transparent blur-3xl -z-10" />
 
               {/* iPhone frame */}
-              <div className="w-[360px] h-[760px] rounded-[52px] bg-[#0F1419] p-3 shadow-[0_30px_80px_rgba(31,41,51,0.25),0_8px_24px_rgba(31,41,51,0.12)] ring-1 ring-black/40">
+              <div className="k-phonemock-frame w-[360px] h-[760px] rounded-[52px] bg-[#0F1419] p-3 shadow-[0_30px_80px_rgba(31,41,51,0.25),0_8px_24px_rgba(31,41,51,0.12)] ring-1 ring-black/40">
                 <div className="relative w-full h-full rounded-[42px] bg-[#1A1B1E] overflow-hidden flex flex-col">
 
                   {/* Status bar */}

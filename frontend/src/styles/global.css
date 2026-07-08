@@ -13,6 +13,16 @@ body { font-feature-settings: "ss01", "cv11"; }
 @keyframes orb-breathe { 0%,100%{transform:scale(1);opacity:.92} 50%{transform:scale(1.06);opacity:1} }
 .orb-breathe { animation:orb-breathe 4s ease-in-out infinite; }
 
+/* Phone mock: the frame is a fixed 360×760 pixel-tuned design.
+   Scale the whole thing down on narrow screens so content and footprint
+   shrink together (no clipping, no horizontal overflow). 3rem = section px-6. */
+.k-phonemock {
+  --pm-scale: min(1, calc((100vw - 3rem) / 360));
+  width: calc(360px * var(--pm-scale));
+  height: calc(760px * var(--pm-scale));
+}
+.k-phonemock-frame { transform: scale(var(--pm-scale)); transform-origin: top center; }
+
 @keyframes ring-pulse { 0%{transform:scale(.85);opacity:.55} 100%{transform:scale(1.6);opacity:0} }
 .ring-pulse { animation:ring-pulse 3.2s ease-out infinite; }
 
@@ -55,7 +65,11 @@ body { font-feature-settings: "ss01", "cv11"; }
 .voice-timer { font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55);padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);backdrop-filter:blur(8px) }
 .voice-close { width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;color:rgba(255,255,255,.7);background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px);cursor:pointer;transition:all .2s }
 .voice-close:hover { color:#fff;background:rgba(255,255,255,.08) }
-.voice-hud-center { flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center }
+/* pointer-events:none so this full-height middle layer (raised above the
+   transcript with .voice-hud) passes scroll/touch through to the transcript
+   sheet. Only holds non-interactive text; .voice-start-session re-enables via
+   the [data-session="off"] rule and shows only when the transcript is hidden. */
+.voice-hud-center { flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none }
 @media(min-width:901px){
   .voice-popup-root[data-session="on"][data-transcript="open"] .voice-hud-center,
   .voice-popup-root[data-session="on"][data-transcript="open"] .voice-hud-bottom{padding-right:420px;transition:padding-right .35s ease}

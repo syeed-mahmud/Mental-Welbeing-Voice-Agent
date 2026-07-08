@@ -8,12 +8,26 @@ interface NavbarProps {
   onOpenAuth?: (view: 'login' | 'signup') => void;
 }
 
+const NAV_LINKS = [
+  { href: '#how', label: 'How it works' },
+  { href: '#agents', label: 'The team' },
+  { to: '/session', label: 'A session' },
+  { href: '#privacy', label: 'Privacy' },
+] as const;
+
 export default function Navbar({ variant = 'dark', onOpenAuth }: NavbarProps) {
   const [loggedIn, setLoggedIn] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     getSession().then(s => setLoggedIn(!!s));
   }, []);
+
+  // Lock body scroll while the mobile drawer is open
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [menuOpen]);
 
   return (
     <nav className="flex items-center justify-between w-full z-20">
@@ -64,8 +78,107 @@ export default function Navbar({ variant = 'dark', onOpenAuth }: NavbarProps) {
       </div>
 
       {/* Mobile hamburger */}
-      <div className="md:hidden text-white/80 cursor-pointer" onClick={() => onOpenAuth?.('login')}>
+      <button
+        type="button"
+        aria-label="Open menu"
+        aria-expanded={menuOpen}
+        className="md:hidden text-white/80 cursor-pointer p-1 -mr-1"
+        onClick={() => setMenuOpen(true)}
+      >
         <iconify-icon icon="solar:hamburger-menu-linear" className="text-2xl" />
+      </button>
+
+      {/* Mobile drawer */}
+      <div
+        className={`fixed inset-0 z-[60] md:hidden transition-opacity duration-300 ${
+          menuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        {/* Backdrop */}
+        <div
+          className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+          onClick={() => setMenuOpen(false)}
+        />
+
+        {/* Panel */}
+        <div
+          className={`absolute top-0 right-0 h-full w-[82%] max-w-[340px] bg-[#0A0A0C]/95 backdrop-blur-2xl border-l border-white/10 shadow-[-20px_0_60px_rgba(0,0,0,0.6)] flex flex-col transition-transform duration-300 ease-out ${
+            menuOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+          style={{
+            paddingTop: 'max(24px, env(safe-area-inset-top))',
+            paddingBottom: 'max(24px, env(safe-area-inset-bottom))',
+          }}
+        >
+          <div className="flex items-center justify-between px-6 pb-6">
+            <KenshoLogo href="/" size="md" />
+            <button
+              type="button"
+              aria-label="Close menu"
+              className="text-white/70 hover:text-white transition-colors cursor-pointer p-1"
+              onClick={() => setMenuOpen(false)}
+            >
+              <iconify-icon icon="solar:close-circle-linear" className="text-2xl" />
+            </button>
+          </div>
+
+          {/* Links */}
+          <div className="flex flex-col px-4 gap-1">
+            {NAV_LINKS.map(link =>
+              'to' in link ? (
+                <Link
+                  key={link.label}
+                  to={link.to}
+                  onClick={() => setMenuOpen(false)}
+                  className="text-base text-white/80 hover:text-white hover:bg-white/[0.06] transition-colors rounded-xl px-4 py-3.5 min-h-[48px] flex items-center"
+                >
+                  {link.label}
+                </Link>
+              ) : (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="text-base text-white/80 hover:text-white hover:bg-white/[0.06] transition-colors rounded-xl px-4 py-3.5 min-h-[48px] flex items-center"
+                >
+                  {link.label}
+                </a>
+              )
+            )}
+          </div>
+
+          {/* Auth actions pinned to bottom */}
+          <div className="mt-auto px-4 pt-6 flex flex-col gap-3">
+            {!loggedIn ? (
+              <>
+                <button
+                  onClick={() => { setMenuOpen(false); onOpenAuth?.('login'); }}
+                  className="text-base font-medium text-white/80 hover:text-white transition-colors rounded-xl px-4 py-3.5 min-h-[52px] border border-white/10 bg-white/[0.03] cursor-pointer"
+                >
+                  Log in
+                </button>
+                <button
+                  onClick={() => { setMenuOpen(false); onOpenAuth?.('signup'); }}
+                  className="text-base font-medium text-white rounded-xl px-4 py-3.5 min-h-[52px] border border-white/15 bg-white/[0.08] backdrop-blur-xl flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  Begin a session
+                  <iconify-icon icon="solar:arrow-right-linear" className="text-base" />
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/profile"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-3 rounded-xl px-4 py-3.5 min-h-[52px] border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] transition-all cursor-pointer"
+              >
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-sage-400 to-teal-500 flex items-center justify-center border border-white/10">
+                  <iconify-icon icon="solar:user-rounded-bold" className="text-white/90 text-sm" />
+                </div>
+                <span className="text-base font-medium text-white/80">Profile</span>
+              </Link>
+            )}
+          </div>
+        </div>
       </div>
     </nav>
   );
