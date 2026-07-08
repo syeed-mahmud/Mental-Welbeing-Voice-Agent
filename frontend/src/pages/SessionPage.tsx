@@ -16,6 +16,24 @@ interface Message {
 type SessionState = 'off' | 'connecting' | 'on';
 type AgentState = 'idle' | 'listening' | 'speaking';
 
+/** Best-effort: share the caller's live GPS with the agent via participant
+ *  attributes so it can answer "find X near me" questions. Silently no-ops
+ *  when the browser has no geolocation or the user denies the permission —
+ *  the agent then falls back to asking which city they're in. */
+function shareDeviceLocation(room: Room) {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            const { latitude, longitude } = pos.coords;
+            room.localParticipant
+                .setAttributes({ user_lat: String(latitude), user_lng: String(longitude) })
+                .catch((e) => console.warn('[kensho] setAttributes(location) failed:', e));
+        },
+        (err) => console.info('[kensho] location unavailable:', err.message),
+        { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
+    );
+}
+
 export default function SessionPage() {
     const navigate = useNavigate();
 
@@ -193,6 +211,9 @@ export default function SessionPage() {
 
             await room.connect(wsUrl, token);
             await room.localParticipant.setMicrophoneEnabled(true);
+
+            // Share live device location (non-blocking) for "near me" queries.
+            shareDeviceLocation(room);
 
             // Hook the analyser to the published mic track for visual reactivity.
             const mic = room.localParticipant.getTrackPublication(Track.Source.Microphone);

@@ -66,6 +66,16 @@ class SessionUserData:
     top_concern: str | None = None
     preferred_provider: str | None = None
 
+    # ----- Live caller geolocation (session-only, not persisted) -------------
+    # The caller's LiveKit participant. Location-aware tools read its live
+    # `attributes` (set by the browser via setAttributes) so they pick up
+    # coordinates even when the geolocation permission resolves mid-call.
+    caller_participant: object | None = None
+    # Snapshot of coordinates seen at session start, if any. Tools prefer the
+    # live participant attributes and fall back to these.
+    caller_lat: float | None = None
+    caller_lng: float | None = None
+
     # ----- Task results (live in DB after session end too) -------------------
     safety_plan: "SafetyPlanResult | None" = None
     phq9_result: "PHQ9Result | None" = None
