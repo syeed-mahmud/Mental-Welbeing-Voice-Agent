@@ -138,6 +138,19 @@ async def voice_support(ctx: JobContext) -> None:
     user_id = identify_caller(participant)
     userdata = await hydrate_userdata(user_id=user_id)
 
+    # Attach the caller's participant so location-aware tools can read the
+    # live browser geolocation shared via participant attributes. Also
+    # snapshot any coordinates already present at join time.
+    userdata.caller_participant = participant
+    try:
+        attrs = getattr(participant, "attributes", None) or {}
+        lat, lng = attrs.get("user_lat"), attrs.get("user_lng")
+        if lat is not None and lng is not None:
+            userdata.caller_lat = float(lat)
+            userdata.caller_lng = float(lng)
+    except (TypeError, ValueError):
+        pass
+
     if user_id and userdata.user_id:
         logger.info(
             "hydrated returning caller",

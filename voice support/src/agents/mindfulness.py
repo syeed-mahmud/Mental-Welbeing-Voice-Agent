@@ -10,6 +10,7 @@ from .tools import (
     apply_session_language,
     apply_voice_override,
     current_time,
+    find_nearby_places,
     request_appointment,
     switch_language,
     web_search,
@@ -86,7 +87,7 @@ class MindfulnessCoach(EmotionAwareMixin, Agent):
                 speed=0.85,
                 emotion=["positivity:medium"],
             ),
-            tools=[current_time, switch_language, web_search, request_appointment],
+            tools=[current_time, switch_language, web_search, find_nearby_places, request_appointment],
             chat_ctx=chat_ctx,
         )
 

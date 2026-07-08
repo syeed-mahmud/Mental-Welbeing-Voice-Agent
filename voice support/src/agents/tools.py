@@ -162,17 +162,94 @@ async def web_search(context: RunContext, query: str, count: int = 3) -> str:
     return results
 
 
-def _brave_web_search(query: str, api_key: str, count: int, timeout: float = 10.0) -> str:
+def _caller_latlng(userdata) -> tuple[float | None, float | None]:
+    """Best-effort current coordinates for the caller. Prefers the live
+    participant attributes (updated whenever the browser shares a new
+    position) and falls back to the snapshot taken at session start."""
+    if userdata is None:
+        return None, None
+
+    participant = getattr(userdata, "caller_participant", None)
+    attrs = getattr(participant, "attributes", None) or {}
+    lat_raw, lng_raw = attrs.get("user_lat"), attrs.get("user_lng")
+    if lat_raw is not None and lng_raw is not None:
+        try:
+            return float(lat_raw), float(lng_raw)
+        except (TypeError, ValueError):
+            pass
+
+    return getattr(userdata, "caller_lat", None), getattr(userdata, "caller_lng", None)
+
+
+@function_tool()
+async def find_nearby_places(context: RunContext, query: str, count: int = 5) -> str:
+    """Find real places near the caller's *current* physical location using
+    their live device GPS (shared from their browser). Use this — not
+    web_search — whenever the caller asks for something "near me", "nearby",
+    "close by", or "around here" (a clinic, therapist, pharmacy, hospital,
+    park, lake, cafe, etc.).
+
+    If the caller's location is not available (they declined the browser
+    permission, or are on a device without GPS), this returns a note telling
+    you to ask which city or area they are in and then use web_search with
+    that place name.
+
+    Args:
+        query: What to look for, e.g. "therapist", "walk-in clinic",
+            "pharmacy open now", "quiet park", "lake". Do NOT put a city in
+            the query — the caller's coordinates are attached automatically.
+        count: Number of results to return, 1 to 5. Default 5.
+    """
+    userdata = getattr(context.session, "userdata", None)
+    lat, lng = _caller_latlng(userdata)
+    if lat is None or lng is None:
+        return (
+            "The caller's live location isn't available (they may not have "
+            "granted location access). Ask which city or neighbourhood they're "
+            "in, then call web_search with that place name in the query."
+        )
+
+    api_key = os.getenv("BRAVE_API_KEY")
+    if not api_key:
+        return "Location search is not configured on this line. Please continue without it."
+
+    count = max(1, min(5, count))
+    localized = f"{query} near me"
+
+    try:
+        results = await asyncio.to_thread(
+            _brave_web_search, localized, api_key, count, lat=lat, lng=lng
+        )
+    except URLError as exc:
+        logger.error("brave find_nearby_places failed: %s", exc)
+        return "I couldn't reach the search service just now. Please continue without it."
+
+    if not results:
+        return f"I couldn't find any {query!r} near the caller's location."
+    return results
+
+
+def _brave_web_search(
+    query: str,
+    api_key: str,
+    count: int,
+    timeout: float = 10.0,
+    lat: float | None = None,
+    lng: float | None = None,
+) -> str:
     qs = urlencode({"q": query, "count": count})
     url = f"https://api.search.brave.com/res/v1/web/search?{qs}"
-    req = Request(
-        url,
-        headers={
-            "X-Subscription-Token": api_key,
-            "Accept": "application/json",
-            "User-Agent": "voice-support/1",
-        },
-    )
+    headers = {
+        "X-Subscription-Token": api_key,
+        "Accept": "application/json",
+        "User-Agent": "voice-support/1",
+    }
+    # Bias results to the caller's real position when we have it. Brave uses
+    # these headers to localize "near me" style queries.
+    if lat is not None and lng is not None:
+        headers["X-Loc-Lat"] = f"{lat:.6f}"
+        headers["X-Loc-Long"] = f"{lng:.6f}"
+    req = Request(url, headers=headers)
     with urlopen(req, timeout=timeout) as resp:  # noqa: S310 - URL built from operator-set key + safe query
         if resp.status != 200:
             return f"Search returned status {resp.status}."

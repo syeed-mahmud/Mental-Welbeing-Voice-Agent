@@ -7,6 +7,7 @@ from .hydration import note_agent_entry
 from .tools import (
     apply_voice_override,
     current_time,
+    find_nearby_places,
     recall_episodic_memory,
     request_appointment,
     switch_language,
@@ -77,6 +78,7 @@ class TherapistAgent(EmotionAwareMixin, Agent):
                 current_time,
                 switch_language,
                 web_search,
+                find_nearby_places,
                 request_appointment,
                 recall_episodic_memory,
                 update_profile,
