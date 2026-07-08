@@ -12,6 +12,7 @@ from .tasks import GAD7Task, PHQ9Task
 from .tools import (
     apply_session_language,
     apply_voice_override,
+    LOCATION_GUIDANCE,
     current_time,
     find_nearby_places,
     get_travel_estimate,
@@ -72,11 +73,8 @@ You are a clinical psychologist administering brief opt-in screeners over voice.
 - transfer_to_mindfulness_coach: if they become activated during the questions and need a grounding break before continuing.
 
 # Tools — universal
-- web_search: for non-place facts — what a condition means in plain terms, a resource, a definition. Anything with a location goes through the location tools below.
-- find_nearby_places: real places near the caller, nearest-first with distances — most useful here for a licensed clinician, psychiatrist, diagnostic centre, or pharmacy. Prefer over web_search for "near me". If no location is shared, ask their area and pass it as location_hint.
-- get_travel_estimate: real travel time/distance from the caller to a clinic or appointment, so a referral feels practical, not abstract. Set include_directions if they want the route or road names.
-- where_am_i: confirm the caller's area from GPS when tailoring a referral to what's actually reachable.
-- current_time: occasionally useful when discussing duration of symptoms. Uses the caller's own timezone automatically.
+- web_search: for non-place facts — what a condition means in plain terms, a resource, a definition. (For anything tied to a place, use the location tools — see the shared location section.)
+- current_time: occasionally useful when discussing duration of symptoms; uses the caller's own timezone automatically.
 - switch_language: if they switch language, invoke once with the BCP-47 code and continue.
 - request_appointment: if they want to book a follow-up with a clinician you've helped them find.
 - update_profile: persist a correction the caller surfaces about themselves — "I'm 29 now", "my name is actually Aisha", "I'm non-binary, not female". Pass only the fields that changed. Do NOT volunteer this tool to fill in missing data; only fire after the caller has stated the change.
@@ -98,7 +96,7 @@ Clear, calm, professional. A bit more structured than the main therapist — you
 class PsychologistAgent(EmotionAwareMixin, Agent):
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
-            instructions=PSYCHOLOGIST_INSTRUCTIONS,
+            instructions=PSYCHOLOGIST_INSTRUCTIONS + LOCATION_GUIDANCE,
             tts=cartesia.TTS(
                 model=TTS_PROVIDER_MODEL,
                 voice=TTS_VOICE_PSYCHOLOGIST,

@@ -22,6 +22,29 @@ logger = logging.getLogger("voice-support.tools")
 EMAIL_RE = re.compile(r"^[\w.\-+]+@[\w.\-]+\.\w+$")
 
 
+# Shared behaviour for every agent when a conversation touches a real-world
+# place — nearby search, distance, travel time, directions, addresses, or
+# "where am I". Appended to each agent's own instructions so location handling
+# is identical across the mesh. Edit here once, not per agent.
+LOCATION_GUIDANCE = """
+# Location, places & directions — shared behaviour
+You can help with anything tied to a real place. Handle it the same way in every role:
+- find_nearby_places: for "near me", "nearby", "closest", "around here" — a clinic, therapist, pharmacy, hospital, park, cafe, or whatever they name. Ranked by real travel time (how fast they can actually get there); each result shows travel time + distance, whether it's open now, and a phone number when available. Set open_now when they need somewhere open right now; set travel_mode to "walk" for places they'd go to on foot. Prefer it over web_search for places.
+- get_travel_estimate: for "how far", "how long", "how do I get to X". Choose mode drive/walk/transit/bike. Set include_directions when they want the route itself — turn-by-turn steps and road names — so you can guide them or say whether a road they name is on the way.
+- where_am_i: when they ask where they are, or to ground a suggestion in their real area.
+- No live location (they declined, or no GPS): ask which city or neighbourhood they're in and pass it as location_hint. Never guess their location.
+- If a result is marked approximate, say the distance is rough and offer to confirm their area — never present a rough distance as exact.
+- Stay brief and in service of the conversation: answer the place question, then return to what matters. Don't become a directory or read long turn-by-turn lists unless asked.
+- Speak naturally — never say tool names, coordinates, or parameters aloud.
+"""
+
+# Crisis-only overlay: safety outranks logistics.
+CRISIS_LOCATION_GUIDANCE = """
+# Location in crisis
+When location helps the caller reach in-person safety (nearest emergency room, hospital, or crisis centre), surface ONE clear option, not a list. Never let directions or logistics pull you away from staying present with them.
+"""
+
+
 @function_tool()
 async def current_time(context: RunContext, timezone: str | None = None) -> str:
     """Get the current date and time.
@@ -241,6 +264,15 @@ def _fmt_distance(meters: float) -> str:
     return f"{meters:.0f} m" if meters < 1000 else f"{meters / 1000:.1f} km"
 
 
+def _open_label(open_now) -> str:
+    """Human-readable open/closed status; empty when Google didn't report it."""
+    if open_now is True:
+        return "open now"
+    if open_now is False:
+        return "closed now"
+    return ""
+
+
 def _fmt_duration(seconds: float) -> str:
     mins = round(seconds / 60)
     if mins < 1:
@@ -426,12 +458,15 @@ async def get_travel_estimate(
 
 @function_tool()
 async def find_nearby_places(
-    context: RunContext, query: str, count: int = 5, location_hint: str | None = None
+    context: RunContext, query: str, count: int = 5, location_hint: str | None = None,
+    open_now: bool = False, travel_mode: str = "drive",
 ) -> str:
-    """Find real places near the caller, sorted nearest-first with distances.
-    Use this — not web_search — whenever the caller asks for something "near
-    me", "nearby", "close by", or "around here" (a clinic, therapist,
-    pharmacy, hospital, park, lake, cafe, etc.).
+    """Find real places near the caller, ranked by how quickly they can
+    actually get there (real travel time, not straight-line). Each result
+    includes travel time + distance, open/closed status, address, and phone
+    number when available. Use this — not web_search — whenever the caller
+    asks for something "near me", "nearby", "close by", or "around here" (a
+    clinic, therapist, pharmacy, hospital, park, lake, cafe, etc.).
 
     Location resolution order: the caller's live device GPS, else the
     `location_hint` you pass. If neither is available, this returns a note
@@ -439,12 +474,17 @@ async def find_nearby_places(
 
     Args:
         query: What to look for, e.g. "therapist", "walk-in clinic",
-            "pharmacy open now", "quiet park", "lake". Do NOT put a city in
-            the query.
+            "pharmacy", "quiet park", "lake". Do NOT put a city in the query.
         count: Number of results to return, 1 to 5. Default 5.
         location_hint: Only when the caller has NO GPS — the area they tell
             you, e.g. "Gulshan, Dhaka". Used to look up coordinates so the
             search still works. Leave empty when GPS is available.
+        open_now: Set True when the caller needs somewhere open right now
+            (e.g. "a pharmacy open now", "somewhere still open") — returns
+            only currently-open places.
+        travel_mode: How the caller will get there, used to rank by travel
+            time — "drive" (default), "walk", "transit", or "bike". Use "walk"
+            for things they'd go to on foot (a nearby park, a corner shop).
     """
     userdata = getattr(context.session, "userdata", None)
     lat, lng = _caller_latlng(userdata)
@@ -472,7 +512,9 @@ async def find_nearby_places(
     if google_key:
         try:
             results = await asyncio.to_thread(
-                _google_places_nearby, query, google_key, count, lat, lng
+                _google_places_nearby, query, google_key, count, lat, lng,
+                10.0, 8000.0, 50.0, open_now,
+                _TRAVEL_MODES.get(travel_mode.strip().lower(), "DRIVE"),
             )
         except URLError as exc:
             logger.error("google places find_nearby_places failed: %s", exc)
@@ -519,31 +561,42 @@ def _google_places_nearby(
     timeout: float = 10.0,
     radius_m: float = 8000.0,
     max_km: float = 50.0,
+    open_now: bool = False,
+    travel_mode: str = "DRIVE",
 ) -> str:
     """Google Places Text Search (New), biased to the caller's coordinates.
-    Returns the nearest matches formatted with address and distance, sorted
-    closest-first. Empty string when nothing is found.
+    Returns matches formatted with real travel time + distance, open/closed
+    status and phone number, sorted by how quickly the caller can actually
+    reach each one (not straight-line). Empty string when nothing is found.
+    When open_now is True, only currently-open places are returned.
 
-    locationBias only *ranks* by proximity — it does not exclude far-away
-    matches, so Google can return a result on another continent when nothing
-    is genuinely local. We drop anything beyond max_km to avoid presenting a
+    Ranking uses Places routingSummaries (travel time from the caller via
+    travel_mode). A place 200 m away across a river isn't "nearest" — travel
+    time captures that. We still compute straight-line distance for the max_km
+    sanity cap and as a fallback label when a route can't be computed.
+
+    locationBias only *ranks* candidates by proximity — it doesn't exclude
+    far-away matches, so we drop anything beyond max_km to avoid presenting a
     10,000 km result as "nearby"."""
-    body = json.dumps(
-        {
-            "textQuery": query,
-            # Ask Google to order results nearest-first (like the Maps app).
-            # The response still carries no distance-from-caller value, so we
-            # compute the spoken "X away" label ourselves below.
-            "rankPreference": "DISTANCE",
-            "locationBias": {
-                "circle": {
-                    "center": {"latitude": lat, "longitude": lng},
-                    "radius": radius_m,
-                }
-            },
-            "maxResultCount": count,
-        }
-    ).encode("utf-8")
+    payload: dict = {
+        "textQuery": query,
+        "rankPreference": "DISTANCE",
+        "locationBias": {
+            "circle": {
+                "center": {"latitude": lat, "longitude": lng},
+                "radius": radius_m,
+            }
+        },
+        "maxResultCount": count,
+        # Ask Places for travel time/distance from the caller to each result.
+        "routingParameters": {
+            "origin": {"latitude": lat, "longitude": lng},
+            "travelMode": travel_mode,
+        },
+    }
+    if open_now:
+        payload["openNow"] = True
+    body = json.dumps(payload).encode("utf-8")
 
     req = Request(
         "https://places.googleapis.com/v1/places:searchText",
@@ -552,7 +605,12 @@ def _google_places_nearby(
         headers={
             "Content-Type": "application/json",
             "X-Goog-Api-Key": api_key,
-            "X-Goog-FieldMask": "places.displayName,places.formattedAddress,places.location",
+            "X-Goog-FieldMask": (
+                "places.displayName,places.formattedAddress,places.location,"
+                "places.nationalPhoneNumber,places.internationalPhoneNumber,"
+                "places.currentOpeningHours.openNow,"
+                "routingSummaries.legs.duration,routingSummaries.legs.distanceMeters"
+            ),
         },
     )
     with urlopen(req, timeout=timeout) as resp:  # noqa: S310 - fixed Google endpoint, operator-set key
@@ -563,27 +621,63 @@ def _google_places_nearby(
     places = data.get("places") or []
     if not places:
         return ""
+    summaries = data.get("routingSummaries") or []
+    verb = {
+        "DRIVE": "drive", "WALK": "walk",
+        "TRANSIT": "by transit", "BICYCLE": "bike",
+    }.get(travel_mode, "away")
 
-    rows: list[tuple[float, str]] = []
-    for p in places:
+    # (sort_key, line) — sort_key ranks routable places by travel seconds
+    # first, then non-routable ones by straight-line distance.
+    rows: list[tuple[tuple[int, float], str]] = []
+    for i, p in enumerate(places):
         name = ((p.get("displayName") or {}).get("text") or "").strip()
         addr = (p.get("formattedAddress") or "").strip()
         loc = p.get("location") or {}
         plat, plng = loc.get("latitude"), loc.get("longitude")
-        if plat is not None and plng is not None:
-            dist = _haversine_km(lat, lng, plat, plng)
-            dist_str = f"{dist * 1000:.0f} m away" if dist < 1 else f"{dist:.1f} km away"
-        else:
-            dist, dist_str = float("inf"), ""
-        # Skip results that aren't actually near the caller (see max_km note).
-        if dist > max_km:
+        straight_km = (
+            _haversine_km(lat, lng, plat, plng)
+            if plat is not None and plng is not None else float("inf")
+        )
+        # Drop results that aren't actually near the caller (see max_km note).
+        if straight_km > max_km:
             continue
+
+        # Travel time/distance from the parallel routingSummaries entry.
+        dur_s = dist_m = None
+        legs = (summaries[i].get("legs") if i < len(summaries) else None) or []
+        if legs:
+            dur_raw = legs[0].get("duration")
+            if isinstance(dur_raw, str) and dur_raw.endswith("s"):
+                dur_s = int(dur_raw[:-1])
+            dist_m = legs[0].get("distanceMeters")
+
+        if dur_s is not None:
+            reach = f"{_fmt_duration(dur_s)} {verb}"
+            if dist_m is not None:
+                reach += f" · {_fmt_distance(dist_m)}"
+            sort_key = (0, float(dur_s))
+        elif straight_km != float("inf"):
+            reach = (
+                f"{straight_km * 1000:.0f} m away" if straight_km < 1
+                else f"{straight_km:.1f} km away"
+            )
+            sort_key = (1, straight_km)
+        else:
+            reach, sort_key = "", (2, float(i))
+
+        phone = (p.get("nationalPhoneNumber") or p.get("internationalPhoneNumber") or "").strip()
+        open_now_val = (p.get("currentOpeningHours") or {}).get("openNow")
+
         line = f"- {name}" if name else "- (unnamed place)"
-        if dist_str:
-            line += f" — {dist_str}"
+        bits = [b for b in (reach, _open_label(open_now_val)) if b]
+        if bits:
+            line += " — " + " · ".join(bits)
         if addr:
             line += f"\n  {addr}"
-        rows.append((dist, line))
+        if phone:
+            line += f"\n  {phone}"
+        rows.append((sort_key, line))
 
     rows.sort(key=lambda r: r[0])
     return "\n\n".join(line for _, line in rows[:count])

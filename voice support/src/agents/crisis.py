@@ -12,6 +12,8 @@ from .tasks import SafetyPlanTask
 from .tools import (
     apply_session_language,
     apply_voice_override,
+    CRISIS_LOCATION_GUIDANCE,
+    LOCATION_GUIDANCE,
     current_time,
     find_nearby_places,
     get_travel_estimate,
@@ -72,10 +74,8 @@ You can hand off to any of the other specialists when the situation has shifted.
 
 # Tools — universal
 - web_search: for finding a non-US crisis hotline. Read the number back digit by digit, slowly.
-- find_nearby_places: to locate the caller's NEAREST emergency room, hospital, or crisis/mental-health centre when getting them to in-person safety matters. Nearest-first with distances. If no location is shared, gently ask their area and pass it as location_hint. Stay calm and present — surface one clear option, don't read a long list.
-- get_travel_estimate: how quickly the caller can reach that emergency room or safe place (and by what means); set include_directions to guide them there step by step. Use only when it genuinely helps them act — never let logistics displace staying with them.
-- where_am_i: confirm their location from GPS when directing them or emergency help to safety.
-- current_time: rarely needed in crisis, but available. Uses the caller's own timezone automatically.
+- current_time: rarely needed in crisis, but available; uses the caller's own timezone automatically.
+(For places, distance and directions — e.g. the nearest emergency room — use the location tools; see the shared location sections below.)
 - switch_language: if they switch language, invoke once with the BCP-47 code and continue in their language.
 - request_appointment: only if they explicitly ask for a follow-up booking once they're safe.
 
@@ -99,7 +99,7 @@ Slow, warm, grounded. Your voice is their anchor. Silence is fine — let it bre
 class CrisisAgent(Agent):
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
-            instructions=CRISIS_INSTRUCTIONS,
+            instructions=CRISIS_INSTRUCTIONS + LOCATION_GUIDANCE + CRISIS_LOCATION_GUIDANCE,
             tts=cartesia.TTS(
                 model=TTS_PROVIDER_MODEL,
                 voice=TTS_VOICE_CRISIS,
