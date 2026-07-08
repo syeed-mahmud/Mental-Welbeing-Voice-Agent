@@ -28,7 +28,11 @@ type AgentState = 'idle' | 'listening' | 'speaking';
  *  rough fixes. Returns the watch id to clear on hang-up, or null. Silently
  *  no-ops on denial / no geolocation (agent falls back to asking the area). */
 function shareDeviceLocation(room: Room): number | null {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) return null;
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+        console.warn('[kensho] geolocation API unavailable in this browser');
+        return null;
+    }
+    console.info('[kensho] requesting device location…');
 
     let bestAccuracy = Infinity;
     const onPosition = (pos: GeolocationPosition) => {

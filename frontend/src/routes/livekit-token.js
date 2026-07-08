@@ -133,7 +133,11 @@ export default async function livekitTokenHandler(req, res) {
   const roomName = `voice-support-${userId}-${randomBytes(4).toString('hex')}`;
 
   const at = new AccessToken(apiKey, apiSecret, { identity: userId });
-  at.addGrant({ roomJoin: true, room: roomName });
+  // canUpdateOwnMetadata is REQUIRED for the browser to publish participant
+  // attributes (setAttributes). The agent reads the caller's live GPS from
+  // those attributes; without this grant the server rejects the update and
+  // the agent never receives any location.
+  at.addGrant({ roomJoin: true, room: roomName, canUpdateOwnMetadata: true });
 
   // Explicit agent dispatch — when the participant joins, LiveKit Cloud
   // dispatches the named agent into the new room.
