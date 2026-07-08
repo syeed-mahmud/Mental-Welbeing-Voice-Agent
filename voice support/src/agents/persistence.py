@@ -94,6 +94,23 @@ async def persist_session_end(
         )
         return
 
+    async def _audit(action: str, table: str, record_id: str | None = None, **meta: Any) -> None:
+        """Append a forensic audit row for a PHI write. Best-effort —
+        storage.audit never raises."""
+        await storage.audit(
+            action=action,
+            user_id=userdata.user_id,
+            actor_id=userdata.user_id,
+            table_name=table,
+            record_id=record_id,
+            purpose="end-of-session persistence",
+            metadata={
+                "actor": "voice-agent",
+                "session_id": userdata.session_id,
+                **meta,
+            },
+        )
+
     rows: list[dict[str, Any]] = []
     try:
         # ---- messages -----------------------------------------------------
@@ -113,6 +130,10 @@ async def persist_session_end(
                         "attempted": len(rows),
                     },
                 )
+                if inserted:
+                    await _audit(
+                        "messages.persisted", "messages", count=len(inserted)
+                    )
 
                 # Embed and backfill the vector column. If embedding is
                 # disabled or fails, the rows stay unembedded — a future
@@ -147,6 +168,7 @@ async def persist_session_end(
                 suicidal_ideation=getattr(phq9, "suicidal_ideation", None),
                 completed=phq9.completed,
             )
+            await _audit("screener.persisted", "screeners", screener_type="phq9")
 
         gad7 = userdata.gad7_result
         if gad7 is not None and getattr(gad7, "responses", None):
@@ -159,6 +181,7 @@ async def persist_session_end(
                 severity=gad7.severity if gad7.completed else None,
                 completed=gad7.completed,
             )
+            await _audit("screener.persisted", "screeners", screener_type="gad7")
 
         # ---- safety plan -------------------------------------------------
         plan = userdata.safety_plan
@@ -171,6 +194,7 @@ async def persist_session_end(
                 people_to_contact=list(plan.people_to_contact),
                 means_to_remove=list(plan.means_to_remove),
             )
+            await _audit("safety_plan.persisted", "safety_plans")
 
         # ---- case formulation -------------------------------------------
         # Only attempt when there were real exchanges this session and the
@@ -196,6 +220,7 @@ async def persist_session_end(
                     text=new_text,
                     known_people=new_known_people or [],
                 )
+                await _audit("case_formulation.persisted", "case_formulations")
                 logger.info(
                     "case formulation updated",
                     extra={
@@ -217,11 +242,13 @@ async def persist_session_end(
                 gad7=userdata.gad7_result,
             )
             if top_concern:
+                # Log the fact, not the label — top_concern is clinically
+                # descriptive content.
                 logger.info(
                     "top_concern generated",
                     extra={
                         "session_id": userdata.session_id,
-                        "top_concern": top_concern,
+                        "chars": len(top_concern),
                     },
                 )
 

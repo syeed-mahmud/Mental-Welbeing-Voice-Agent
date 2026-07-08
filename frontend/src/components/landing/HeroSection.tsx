@@ -107,7 +107,7 @@ export default function HeroSection({ onOpenAuth }: { onOpenAuth?: (v: 'login' |
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-white/40 font-medium pt-2">
           <span className="flex items-center gap-1.5">
             <iconify-icon icon="solar:lock-keyhole-minimalistic-linear" className="text-sm text-white/50" />
-            End-to-end encrypted
+            Encrypted in transit
           </span>
           <span className="flex items-center gap-1.5">
             <iconify-icon icon="solar:user-cross-linear" className="text-sm text-white/50" />

@@ -42,12 +42,14 @@ def test_identify_caller_uuid_case_insensitive() -> None:
     assert identify_caller(p) == "AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE"
 
 
-def test_identify_caller_with_metadata_user_id() -> None:
+def test_identify_caller_ignores_metadata_user_id() -> None:
+    # metadata is client-settable — a valid UUID in it must NOT resolve
+    # identity, or a forged participant could hydrate another user's data.
     p = SimpleNamespace(
         identity="<local-participant>",
         metadata='{"user_id": "11111111-2222-3333-4444-555555555555"}',
     )
-    assert identify_caller(p) == "11111111-2222-3333-4444-555555555555"
+    assert identify_caller(p) is None
 
 
 def test_identify_caller_anonymous_console_test() -> None:

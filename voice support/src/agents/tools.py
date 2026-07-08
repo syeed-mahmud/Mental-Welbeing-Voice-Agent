@@ -14,6 +14,7 @@ from livekit.agents.types import NotGiven
 
 import embedding
 import storage
+from sanitize import sanitize_untrusted_text
 
 logger = logging.getLogger("voice-support.tools")
 
@@ -274,9 +275,14 @@ async def request_appointment(
 
     webhook = os.getenv("APPOINTMENT_WEBHOOK_URL")
     if not webhook:
+        # Do not log the payload — it carries caller PII (name, email,
+        # concern summary). Log only non-identifying scheduling facts.
         logger.info(
-            "appointment request (no webhook configured)",
-            extra=payload,
+            "appointment request (no webhook configured; request not sent)",
+            extra={
+                "provider_name": provider_name,
+                "duration_minutes": duration_minutes,
+            },
         )
         return (
             f"I've noted your request to book with {provider_name}, but the "
@@ -315,6 +321,18 @@ async def request_appointment(
             webhook_payload=payload,
             webhook_response={"status": status},
             status="requested",
+        )
+        await storage.audit(
+            action="appointment.requested",
+            user_id=userdata.user_id,
+            actor_id=userdata.user_id,
+            table_name="appointments",
+            purpose="caller-requested booking sent to scheduling webhook",
+            metadata={
+                "actor": "voice-agent",
+                "session_id": getattr(userdata, "session_id", None),
+                "provider_name": provider_name,
+            },
         )
 
     spoken_time = start_dt.strftime("%A, %B %-d at %-I:%M %p")
@@ -432,8 +450,12 @@ async def _update_profile(
 
     fields: dict = {}
 
-    if full_name and isinstance(full_name, str) and full_name.strip():
-        fields["full_name"] = full_name.strip()
+    # full_name and gender are free-text and get re-injected into prompts on
+    # later sessions — sanitize on write (stored-prompt-injection defense).
+    if full_name and isinstance(full_name, str):
+        clean_name = sanitize_untrusted_text(full_name, max_len=80, single_line=True)
+        if clean_name:
+            fields["full_name"] = clean_name
 
     if age is not None:
         try:
@@ -443,8 +465,10 @@ async def _update_profile(
         except (TypeError, ValueError):
             pass
 
-    if gender and isinstance(gender, str) and gender.strip():
-        fields["gender"] = gender.strip()
+    if gender and isinstance(gender, str):
+        clean_gender = sanitize_untrusted_text(gender, max_len=40, single_line=True)
+        if clean_gender:
+            fields["gender"] = clean_gender
 
     if email and isinstance(email, str):
         em = email.strip()

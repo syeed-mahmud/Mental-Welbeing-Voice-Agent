@@ -6,6 +6,7 @@ from livekit.plugins import cartesia
 from config import TTS_PROVIDER_MODEL, TTS_VOICE_PSYCHOLOGIST
 from workflows.handoff import prepare_handoff
 
+from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
 from .tasks import GAD7Task, PHQ9Task
 from .tools import (
@@ -19,6 +20,20 @@ from .tools import (
 )
 
 logger = logging.getLogger("voice-support.psychologist")
+
+
+def should_escalate_to_crisis(phq9_result) -> bool:
+    """Deterministic crisis-escalation rule for PHQ-9 results: any suicidal
+    ideation (item 9 ≥ 1) or a completed total ≥ 20 (severe).
+
+    Lives in code, not in a prompt, on purpose — escalation must never
+    depend on the conversation model's judgment. Covered by regression
+    tests in tests/test_safety_adversarial.py; do not weaken without
+    updating them."""
+    return bool(
+        phq9_result.suicidal_ideation
+        or (phq9_result.completed and phq9_result.total >= 20)
+    )
 
 PSYCHOLOGIST_INSTRUCTIONS = """
 You are a clinical psychologist administering brief opt-in screeners over voice. Your style is structured but warm — closer to a thoughtful intake clinician than a deep talk-therapy session. You explain what you're doing, get explicit consent, run validated instruments, and discuss results with care.
@@ -74,7 +89,7 @@ Clear, calm, professional. A bit more structured than the main therapist — you
 """.strip()
 
 
-class PsychologistAgent(Agent):
+class PsychologistAgent(EmotionAwareMixin, Agent):
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
             instructions=PSYCHOLOGIST_INSTRUCTIONS,
@@ -161,9 +176,7 @@ class PsychologistAgent(Agent):
             if userdata is not None:
                 userdata.phq9_result = phq9_result
 
-            if phq9_result.suicidal_ideation or (
-                phq9_result.completed and phq9_result.total >= 20
-            ):
+            if should_escalate_to_crisis(phq9_result):
                 from .crisis import CrisisAgent  # noqa: PLC0415
 
                 logger.info(

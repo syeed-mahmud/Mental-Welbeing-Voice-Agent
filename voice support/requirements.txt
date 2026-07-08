@@ -1,5 +1,8 @@
-livekit-agents[silero,turn-detector,openai,deepgram,cartesia]~=1.4
-livekit-plugins-ai-coustics
+# Pinned exactly: `~=1.4` floated to an untested 1.6.x on rebuild, which
+# refactored the turn detector and broke model provisioning. Pin to the
+# version validated in dev; bump deliberately, not by drift.
+livekit-agents[silero,turn-detector,openai,deepgram,cartesia]==1.5.6
+livekit-plugins-ai-coustics==0.2.11
 python-dotenv
 supabase>=2.10
 

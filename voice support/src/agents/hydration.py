@@ -7,10 +7,13 @@ session.userdata which was prepared here.
 
 Identification strategy
 -----------------------
-The frontend (or telephony token-mint service) is expected to mint a LiveKit
-token where:
-  - participant.identity = the caller's Supabase auth.users.id (UUID), OR
-  - participant.metadata = a JSON string containing {"user_id": "<uuid>"}
+The token-mint service (src/api.py) verifies the caller's Supabase JWT and
+mints a LiveKit token with participant.identity = the caller's
+auth.users.id (UUID). That server-asserted identity is the ONLY source of
+user_id we trust. participant.metadata is settable by the client and must
+never be used to resolve identity — honoring it would let a participant
+with a non-UUID identity (e.g. a future SIP/telephony flow) point the
+agent at another user's clinical data.
 
 For the LiveKit Agent Console (browser-based dev testing), the identity is
 something like "<local-participant>" and there's no real user. In that case
@@ -21,7 +24,6 @@ functional, just no persistence.
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import re
 from typing import TYPE_CHECKING
@@ -33,6 +35,7 @@ if TYPE_CHECKING:
 
 import storage
 from config import ScreenerSnapshot, SessionUserData
+from sanitize import sanitize_untrusted_text, wrap_untrusted_block
 
 logger = logging.getLogger("voice-support.hydration")
 
@@ -45,25 +48,19 @@ _UUID_RE = re.compile(
 def identify_caller(participant: "RemoteParticipant | None") -> str | None:
     """Extract the Supabase user_id from a LiveKit participant.
 
+    Only participant.identity is consulted — it is embedded in the access
+    token by the mint service after JWT verification, so the client cannot
+    forge it. participant.metadata is client-settable and deliberately
+    ignored.
+
     Returns None if the caller can't be identified (anonymous test,
     no real user behind the call). The agent must handle that case.
     """
     if participant is None:
         return None
 
-    # Path 1: identity is a UUID — frontend minted token with auth.users.id
     if participant.identity and _UUID_RE.match(participant.identity.strip()):
         return participant.identity.strip()
-
-    # Path 2: identity is human-readable, but metadata carries user_id
-    if participant.metadata:
-        try:
-            meta = json.loads(participant.metadata)
-            user_id = (meta.get("user_id") if isinstance(meta, dict) else None)
-            if user_id and _UUID_RE.match(str(user_id).strip()):
-                return str(user_id).strip()
-        except (json.JSONDecodeError, ValueError, TypeError):
-            pass
 
     return None
 
@@ -77,7 +74,11 @@ def _format_sessions_summary(sessions: list) -> str | None:
     parts: list[str] = []
     for s in sessions:
         agents = ", ".join(s.agents_traversed) if s.agents_traversed else "therapist"
-        concern = s.top_concern or "no specific concern noted"
+        # top_concern is LLM-extracted from the caller's transcript — untrusted.
+        concern = (
+            sanitize_untrusted_text(s.top_concern, max_len=160, single_line=True)
+            or "no specific concern noted"
+        )
         parts.append(f"  • {s.started_at}: {agents}; {concern}")
 
     return (
@@ -151,6 +152,22 @@ async def hydrate_userdata(
         if isinstance(v, str) and v.strip()
     }
 
+    # Forensic trail: record that the agent read this user's clinical data.
+    await storage.audit(
+        action="profile.hydrated",
+        user_id=user_id,
+        actor_id=user_id,
+        table_name="profiles",
+        purpose="session-start hydration",
+        metadata={
+            "actor": "voice-agent",
+            "read_formulation": formulation is not None,
+            "read_recent_sessions": len(recent or []),
+            "read_phq9": phq9_snap is not None,
+            "read_gad7": gad7_snap is not None,
+        },
+    )
+
     return userdata
 
 
@@ -172,19 +189,33 @@ def build_initial_chat_ctx(userdata: SessionUserData) -> ChatContext:
     system message with the case formulation + recent-session summary
     so the Therapist's first reply can be personalized without making the
     caller repeat themselves.
+
+    Every value here is caller-derived (typed by the caller, or extracted
+    from their transcript by an LLM) and re-enters the prompt with elevated
+    trust — so each field is sanitized and the whole block is fenced as
+    untrusted data. See src/sanitize.py.
     """
     chat_ctx = ChatContext()
 
     parts: list[str] = []
-    if userdata.caller_name:
-        parts.append(f"Caller's name: {userdata.caller_name}.")
+    caller_name = sanitize_untrusted_text(
+        userdata.caller_name, max_len=80, single_line=True
+    )
+    if caller_name:
+        parts.append(f"Caller's name: {caller_name}.")
 
     if userdata.known_people:
         lines = []
         for p in userdata.known_people:
-            name = p.get("name", "").strip()
-            relation = p.get("relation", "").strip()
-            notes = p.get("notes", "").strip()
+            name = sanitize_untrusted_text(
+                p.get("name", ""), max_len=60, single_line=True
+            )
+            relation = sanitize_untrusted_text(
+                p.get("relation", ""), max_len=60, single_line=True
+            )
+            notes = sanitize_untrusted_text(
+                p.get("notes", ""), max_len=200, single_line=True
+            )
             if name:
                 entry = f"  • {relation}: {name}" if relation else f"  • {name}"
                 if notes:
@@ -197,10 +228,11 @@ def build_initial_chat_ctx(userdata: SessionUserData) -> ChatContext:
                 + "\n".join(lines)
             )
 
-    if userdata.case_formulation:
+    formulation = sanitize_untrusted_text(userdata.case_formulation, max_len=4000)
+    if formulation:
         parts.append(
             "Case formulation (from prior sessions — do NOT recite back; use "
-            f"to inform your presence):\n{userdata.case_formulation}"
+            f"to inform your presence):\n{formulation}"
         )
 
     if userdata.recent_sessions_summary:
@@ -229,7 +261,10 @@ def build_initial_chat_ctx(userdata: SessionUserData) -> ChatContext:
     if parts:
         chat_ctx.add_message(
             role="system",
-            content="Returning caller context:\n\n" + "\n\n".join(parts),
+            content=(
+                "Returning caller context:\n\n"
+                + wrap_untrusted_block("\n\n".join(parts))
+            ),
         )
 
     return chat_ctx

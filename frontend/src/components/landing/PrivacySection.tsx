@@ -1,6 +1,6 @@
 export default function PrivacySection() {
   const items = [
-    { icon: 'solar:shield-check-linear', title: 'End-to-end encrypted', text: 'Your voice never touches an unencrypted server. We use DTLS-SRTP for every session.' },
+    { icon: 'solar:shield-check-linear', title: 'Encrypted in transit', text: 'Every session is encrypted on the wire with DTLS-SRTP and TLS at every network hop.' },
     { icon: 'solar:database-linear', title: 'Your data, your call', text: 'Transcripts are saved only if you opt in. Delete everything with one tap — no hidden retention period.' },
     { icon: 'solar:eye-closed-linear', title: 'Anonymity by default', text: 'Create a profile if you want continuity. Leave it blank if you prefer to remain anonymous.' },
     { icon: 'solar:lock-keyhole-minimalistic-linear', title: 'SOC 2 & HIPAA aligned', text: 'Built with clinician-grade security practices. We voluntarily follow HIPAA handling standards.' },

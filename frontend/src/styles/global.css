@@ -13,6 +13,16 @@ body { font-feature-settings: "ss01", "cv11"; }
 @keyframes orb-breathe { 0%,100%{transform:scale(1);opacity:.92} 50%{transform:scale(1.06);opacity:1} }
 .orb-breathe { animation:orb-breathe 4s ease-in-out infinite; }
 
+/* Phone mock: the frame is a fixed 360×760 pixel-tuned design.
+   Scale the whole thing down on narrow screens so content and footprint
+   shrink together (no clipping, no horizontal overflow). 3rem = section px-6. */
+.k-phonemock {
+  --pm-scale: min(1, calc((100vw - 3rem) / 360));
+  width: calc(360px * var(--pm-scale));
+  height: calc(760px * var(--pm-scale));
+}
+.k-phonemock-frame { transform: scale(var(--pm-scale)); transform-origin: top center; }
+
 @keyframes ring-pulse { 0%{transform:scale(.85);opacity:.55} 100%{transform:scale(1.6);opacity:0} }
 .ring-pulse { animation:ring-pulse 3.2s ease-out infinite; }
 
@@ -44,14 +54,22 @@ body { font-feature-settings: "ss01", "cv11"; }
 .voice-grid-frame .c-bl{bottom:-1px;left:-1px;border-bottom:1px solid;border-left:1px solid}
 .voice-grid-frame .c-br{bottom:-1px;right:-1px;border-bottom:1px solid;border-right:1px solid}
 
-.voice-hud { position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;padding:56px 48px;pointer-events:none }
+/* z-index above .voice-transcript (12/14): controls must always stay
+   clickable, even where the transcript panel overlaps. .voice-hud has no
+   background and pointer-events:none, so empty areas still pass clicks
+   through to the transcript beneath — only actual controls paint on top. */
+.voice-hud { position:absolute;inset:0;z-index:16;display:flex;flex-direction:column;padding:56px 48px;pointer-events:none }
 .voice-hud>* { pointer-events:auto }
 .voice-hud-top { display:flex;align-items:center;justify-content:space-between }
 .voice-hud-brand { display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.85);font-weight:500;font-size:14px;letter-spacing:.02em }
 .voice-timer { font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55);padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);backdrop-filter:blur(8px) }
 .voice-close { width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;color:rgba(255,255,255,.7);background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px);cursor:pointer;transition:all .2s }
 .voice-close:hover { color:#fff;background:rgba(255,255,255,.08) }
-.voice-hud-center { flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center }
+/* pointer-events:none so this full-height middle layer (raised above the
+   transcript with .voice-hud) passes scroll/touch through to the transcript
+   sheet. Only holds non-interactive text; .voice-start-session re-enables via
+   the [data-session="off"] rule and shows only when the transcript is hidden. */
+.voice-hud-center { flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none }
 @media(min-width:901px){
   .voice-popup-root[data-session="on"][data-transcript="open"] .voice-hud-center,
   .voice-popup-root[data-session="on"][data-transcript="open"] .voice-hud-bottom{padding-right:420px;transition:padding-right .35s ease}
@@ -135,7 +153,10 @@ body { font-feature-settings: "ss01", "cv11"; }
 @media(max-width:900px){.voice-transcript{left:20px;right:20px;width:auto;bottom:220px;top:130px}}
 @media(max-width:640px){
   .voice-hud{padding:24px 16px;padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
-  .voice-transcript{top:auto;left:0;right:0;bottom:0;width:100%;max-height:55vh;border-radius:18px 18px 0 0;border-left:none;border-right:none;border-bottom:none;transform:translateY(100%);opacity:1;z-index:14;box-shadow:0 -12px 40px rgba(0,0,0,.55);padding-bottom:env(safe-area-inset-bottom)}
+  /* bottom:0 ran the sheet flush to the screen edge, under the control bar
+     (~24-34px hud padding + 16px gap + ~50px controls + ~16px footnote).
+     132px + safe-area clears it; the z-index fix above is the guarantee. */
+  .voice-transcript{top:auto;left:0;right:0;bottom:calc(132px + env(safe-area-inset-bottom, 0px));width:100%;max-height:55vh;border-radius:18px 18px 0 0;border-left:none;border-right:none;border-bottom:none;transform:translateY(100%);opacity:1;z-index:14;box-shadow:0 -12px 40px rgba(0,0,0,.55);padding-bottom:env(safe-area-inset-bottom)}
   .voice-popup-root[data-session="on"][data-transcript="open"] .voice-transcript{transform:translateY(0)}
   .voice-popup-root[data-session="off"] .voice-transcript,.voice-popup-root[data-transcript="closed"] .voice-transcript{transform:translateY(100%);opacity:1;pointer-events:none}
   .voice-transcript::before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:36px;height:4px;background:rgba(255,255,255,.25);border-radius:999px}

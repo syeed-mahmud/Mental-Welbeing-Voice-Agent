@@ -2,6 +2,7 @@ from livekit.agents import Agent, ChatContext, RunContext, function_tool
 
 from workflows.handoff import prepare_handoff
 
+from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
 from .tools import (
     apply_voice_override,
@@ -68,7 +69,7 @@ Warm, calm, deliberate. Use natural pauses. A caller's silence is permission to 
 """.strip()
 
 
-class TherapistAgent(Agent):
+class TherapistAgent(EmotionAwareMixin, Agent):
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
             instructions=THERAPIST_INSTRUCTIONS,

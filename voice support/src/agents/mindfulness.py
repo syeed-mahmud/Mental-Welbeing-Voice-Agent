@@ -4,6 +4,7 @@ from livekit.plugins import cartesia
 from config import TTS_PROVIDER_MODEL, TTS_VOICE_MINDFULNESS
 from workflows.handoff import prepare_handoff
 
+from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
 from .tools import (
     apply_session_language,
@@ -74,7 +75,7 @@ Slow, steady, unhurried. Your job is to help their nervous system settle — mat
 """.strip()
 
 
-class MindfulnessCoach(Agent):
+class MindfulnessCoach(EmotionAwareMixin, Agent):
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
             instructions=MINDFULNESS_INSTRUCTIONS,

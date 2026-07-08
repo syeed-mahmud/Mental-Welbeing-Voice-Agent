@@ -1157,7 +1157,12 @@ body {
 
 /* HUD overlay */
 .voice-hud {
-    position: absolute; inset: 0; z-index: 10;
+    /* z-index above .voice-transcript (12): the HUD (and its interactive
+       controls) must always stay clickable, even where the transcript panel
+       visually overlaps it. .voice-hud itself has no background and
+       pointer-events:none, so empty areas still show/pass through to the
+       transcript beneath — only the actual control elements paint on top. */
+    position: absolute; inset: 0; z-index: 15;
     display: flex; flex-direction: column;
     padding: 56px 48px 56px;
     pointer-events: none;
@@ -1196,6 +1201,13 @@ body {
     flex: 1; display: flex; flex-direction: column;
     align-items: center; justify-content: center;
     text-align: center;
+    /* Pass-through: this layer spans the screen middle and (with .voice-hud
+       raised above the transcript) would otherwise intercept scroll/touch on
+       the transcript sheet beneath it. It holds only non-interactive text;
+       its one interactive child (.voice-start-session) re-enables pointer
+       events via the [data-session="off"] rule, and is only shown when the
+       transcript is hidden. */
+    pointer-events: none;
 }
 /* Constrain composer width and keep it centered */
 .voice-hud-bottom { width: 100%; }
@@ -1587,11 +1599,17 @@ body {
         pointer-events: auto;
     }
 
-    /* Transcript — bottom sheet, stops above controls bar */
+    /* Transcript — bottom sheet, stops above controls bar.
+       120px under-measured the real control-bar height (controls ~66px +
+       gap 10px + footnote ~18px + hud bottom padding 32px + the bar's own
+       safe-area inset ≈ 134-160px), so the sheet ran into the buttons on
+       most phones. 148px + an explicit safe-area term clears it with
+       margin; the z-index fix above is the guarantee, this is the polish
+       so the sheet doesn't visually crowd the controls. */
     .voice-transcript {
         top: auto;
         right: 0; left: 0;
-        bottom: 120px; /* sits above the controls row */
+        bottom: calc(148px + env(safe-area-inset-bottom, 0px));
         width: 100%;
         height: 48vh;
         border-radius: 20px 20px 0 0;
