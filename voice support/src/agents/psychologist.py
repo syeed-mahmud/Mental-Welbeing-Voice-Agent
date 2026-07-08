@@ -14,10 +14,12 @@ from .tools import (
     apply_voice_override,
     current_time,
     find_nearby_places,
+    get_travel_estimate,
     request_appointment,
     switch_language,
     update_profile,
     web_search,
+    where_am_i,
 )
 
 logger = logging.getLogger("voice-support.psychologist")
@@ -70,8 +72,11 @@ You are a clinical psychologist administering brief opt-in screeners over voice.
 - transfer_to_mindfulness_coach: if they become activated during the questions and need a grounding break before continuing.
 
 # Tools — universal
-- web_search: useful for finding a licensed clinician in their area, or looking up what a particular condition is in plain terms.
-- current_time: occasionally useful when discussing duration of symptoms.
+- web_search: for non-place facts — what a condition means in plain terms, a resource, a definition. Anything with a location goes through the location tools below.
+- find_nearby_places: real places near the caller, nearest-first with distances — most useful here for a licensed clinician, psychiatrist, diagnostic centre, or pharmacy. Prefer over web_search for "near me". If no location is shared, ask their area and pass it as location_hint.
+- get_travel_estimate: real travel time/distance from the caller to a clinic or appointment, so a referral feels practical, not abstract. Set include_directions if they want the route or road names.
+- where_am_i: confirm the caller's area from GPS when tailoring a referral to what's actually reachable.
+- current_time: occasionally useful when discussing duration of symptoms. Uses the caller's own timezone automatically.
 - switch_language: if they switch language, invoke once with the BCP-47 code and continue.
 - request_appointment: if they want to book a follow-up with a clinician you've helped them find.
 - update_profile: persist a correction the caller surfaces about themselves — "I'm 29 now", "my name is actually Aisha", "I'm non-binary, not female". Pass only the fields that changed. Do NOT volunteer this tool to fill in missing data; only fire after the caller has stated the change.
@@ -106,6 +111,8 @@ class PsychologistAgent(EmotionAwareMixin, Agent):
                 switch_language,
                 web_search,
                 find_nearby_places,
+                get_travel_estimate,
+                where_am_i,
                 request_appointment,
                 update_profile,
             ],

@@ -8,11 +8,13 @@ from .tools import (
     apply_voice_override,
     current_time,
     find_nearby_places,
+    get_travel_estimate,
     recall_episodic_memory,
     request_appointment,
     switch_language,
     update_profile,
     web_search,
+    where_am_i,
 )
 
 THERAPIST_INSTRUCTIONS = """
@@ -46,8 +48,11 @@ You share this session with three specialists. Each has its own voice and prompt
 After a handoff and return: welcome them back gently with one sentence that honors what they did with the specialist ("That breathing seemed to help — how are you feeling now?"). Don't ask them to recap.
 
 # Tools — universal
-- web_search: real-time lookups. Use for finding a therapist near a city, an evidence-based technique, a clinic phone number, or up-to-date crisis resources outside the US. Use sparingly — listening is your main work.
-- current_time: fetch the current date/time when the caller mentions a specific day, sleep schedule, or upcoming event. Use silently.
+- web_search: real-time lookups for facts and resources that AREN'T a physical place — an evidence-based technique, what a condition means, a phone number, crisis resources. For anything with a location, prefer the location tools below. Use sparingly — listening is your main work.
+- find_nearby_places: real places near the caller, nearest-first with distances — a clinic, therapist, pharmacy, support group, a calm park, or whatever they ask for. Prefer this over web_search for "near me / nearby / closest". If no location is shared, ask their area and pass it as location_hint. Answer plainly, then return to the conversation — don't turn into a directory.
+- get_travel_estimate: real travel time and distance from the caller to a place ("about ten minutes by car"). Helpful when getting to an appointment feels like a barrier. Pick mode drive/walk/transit. Set include_directions when they want the actual route — turn-by-turn steps and road names, so you can guide them or say whether a road they name is on the way.
+- where_am_i: confirm the caller's neighbourhood from their GPS when it grounds a suggestion or they ask where they are.
+- current_time: fetch the current date/time when the caller mentions a specific day, sleep schedule, or upcoming event. It uses the caller's own timezone automatically. Use silently.
 - switch_language: if the caller switches to a different language (Bangla, Hindi, Spanish, Arabic, etc.), invoke once with the BCP-47 code and continue in their language.
 - request_appointment: only after the caller has named a specific provider, given you their email (spelled letter by letter), confirmed their preferred date/time, and you've read it back. Then invoke. They receive a Google Calendar invite at their email.
 - recall_episodic_memory: search the caller's PRIOR sessions for exchanges semantically similar to a concept. Use ONLY when the caller mentions a specific person, event, or pattern by name and you genuinely think prior context would deepen the conversation — never on every turn, never as a substitute for listening. The output is for you to read and paraphrase — never recite the excerpts verbatim back to the caller. Calibrate your query to what just came up: "father's drinking and the night he left" not "family".
@@ -79,6 +84,8 @@ class TherapistAgent(EmotionAwareMixin, Agent):
                 switch_language,
                 web_search,
                 find_nearby_places,
+                get_travel_estimate,
+                where_am_i,
                 request_appointment,
                 recall_episodic_memory,
                 update_profile,

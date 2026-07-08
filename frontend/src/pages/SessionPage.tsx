@@ -16,21 +16,35 @@ interface Message {
 type SessionState = 'off' | 'connecting' | 'on';
 type AgentState = 'idle' | 'listening' | 'speaking';
 
-/** Best-effort: share the caller's live GPS with the agent via participant
- *  attributes so it can answer "find X near me" questions. Silently no-ops
- *  when the browser has no geolocation or the user denies the permission —
- *  the agent then falls back to asking which city they're in. */
-function shareDeviceLocation(room: Room) {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(
+/** Share the caller's live GPS with the agent via participant attributes so
+ *  it can answer "near me" questions. Uses watchPosition (not a one-shot) so a
+ *  coarse first fix — WiFi/IP, often ~1 km off in a city — gets replaced by a
+ *  better satellite fix as it arrives, and so the position follows the caller
+ *  if they move. Publishes `user_accuracy` too, so the agent can hedge
+ *  distances when the fix is rough. Returns a watch id to clear on hang-up, or
+ *  null. Silently no-ops on denial / no geolocation (agent falls back to
+ *  asking the caller's area). */
+function shareDeviceLocation(room: Room): number | null {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return null;
+    let bestAccuracy = Infinity;
+    return navigator.geolocation.watchPosition(
         (pos) => {
-            const { latitude, longitude } = pos.coords;
+            const { latitude, longitude, accuracy } = pos.coords;
+            // Ignore a fix that's markedly worse than the best we've seen, so a
+            // stray coarse reading can't overwrite a good one; allow equal/better
+            // (and movement, which comes in at similar accuracy).
+            if (bestAccuracy !== Infinity && accuracy > bestAccuracy * 1.5) return;
+            bestAccuracy = Math.min(bestAccuracy, accuracy);
             room.localParticipant
-                .setAttributes({ user_lat: String(latitude), user_lng: String(longitude) })
+                .setAttributes({
+                    user_lat: String(latitude),
+                    user_lng: String(longitude),
+                    user_accuracy: String(Math.round(accuracy)),
+                })
                 .catch((e) => console.warn('[kensho] setAttributes(location) failed:', e));
         },
         (err) => console.info('[kensho] location unavailable:', err.message),
-        { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
+        { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 },
     );
 }
 
@@ -70,6 +84,7 @@ export default function SessionPage() {
     // LiveKit refs
     const roomRef          = useRef<Room | null>(null);
     const audioElementsRef = useRef<HTMLAudioElement[]>([]);
+    const geoWatchRef      = useRef<number | null>(null);
 
     // Three refs
     const uniformsRef = useRef<{ time: { value: number }; audioReactivity: { value: number } } | null>(null);
@@ -213,7 +228,7 @@ export default function SessionPage() {
             await room.localParticipant.setMicrophoneEnabled(true);
 
             // Share live device location (non-blocking) for "near me" queries.
-            shareDeviceLocation(room);
+            geoWatchRef.current = shareDeviceLocation(room);
 
             // Hook the analyser to the published mic track for visual reactivity.
             const mic = room.localParticipant.getTrackPublication(Track.Source.Microphone);
@@ -241,6 +256,12 @@ export default function SessionPage() {
         setIsComposerOpen(false);
         setStatusOverride(null);
         speakingBurstRef.current = 0;
+
+        // Stop watching location
+        if (geoWatchRef.current !== null && navigator.geolocation) {
+            try { navigator.geolocation.clearWatch(geoWatchRef.current); } catch { /* noop */ }
+            geoWatchRef.current = null;
+        }
 
         // Disconnect LK
         try { roomRef.current?.disconnect(); } catch { /* noop */ }

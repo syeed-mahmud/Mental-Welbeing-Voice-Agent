@@ -11,9 +11,11 @@ from .tools import (
     apply_voice_override,
     current_time,
     find_nearby_places,
+    get_travel_estimate,
     request_appointment,
     switch_language,
     web_search,
+    where_am_i,
 )
 
 MINDFULNESS_INSTRUCTIONS = """
@@ -60,8 +62,11 @@ You can route to any specialist when needed:
 - transfer_to_psychologist: only if they ask for a structured screener while we're together (rare).
 
 # Tools — universal
-- web_search: for evidence-based grounding techniques, breathwork research, or sleep-hygiene resources if asked. Use sparingly.
-- current_time: rarely needed.
+- web_search: for evidence-based grounding techniques, breathwork research, or sleep-hygiene resources if asked. Use sparingly. Anything with a location goes through the location tools below.
+- find_nearby_places: real places near the caller, nearest-first — for mindfulness, most useful to find a calm green space, park, lake, or quiet spot they could walk to. Also handles anything else they ask for. If no location is shared, ask their area and pass it as location_hint.
+- get_travel_estimate: how far/long a calming spot is from the caller (walk mode is usually the kind one here). Set include_directions if they want the walking route or road names.
+- where_am_i: confirm their neighbourhood from GPS when suggesting somewhere close to go.
+- current_time: rarely needed. Uses the caller's own timezone automatically.
 - switch_language: if they switch language, invoke once with the BCP-47 code and continue.
 - request_appointment: if mid-practice they want to also book a real-life therapist, you can collect that — but ideally hand back to the therapist for booking.
 
@@ -87,7 +92,7 @@ class MindfulnessCoach(EmotionAwareMixin, Agent):
                 speed=0.85,
                 emotion=["positivity:medium"],
             ),
-            tools=[current_time, switch_language, web_search, find_nearby_places, request_appointment],
+            tools=[current_time, switch_language, web_search, find_nearby_places, get_travel_estimate, where_am_i, request_appointment],
             chat_ctx=chat_ctx,
         )
 

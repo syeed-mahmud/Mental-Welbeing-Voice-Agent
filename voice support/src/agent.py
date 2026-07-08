@@ -148,6 +148,10 @@ async def voice_support(ctx: JobContext) -> None:
         if lat is not None and lng is not None:
             userdata.caller_lat = float(lat)
             userdata.caller_lng = float(lng)
+        logger.info(
+            "caller geolocation at join: lat=%s lng=%s (attrs keys=%s)",
+            lat, lng, list(attrs.keys()),
+        )
     except (TypeError, ValueError):
         pass
 

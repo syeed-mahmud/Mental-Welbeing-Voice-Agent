@@ -14,9 +14,11 @@ from .tools import (
     apply_voice_override,
     current_time,
     find_nearby_places,
+    get_travel_estimate,
     request_appointment,
     switch_language,
     web_search,
+    where_am_i,
 )
 
 logger = logging.getLogger("voice-support.crisis")
@@ -70,7 +72,10 @@ You can hand off to any of the other specialists when the situation has shifted.
 
 # Tools — universal
 - web_search: for finding a non-US crisis hotline. Read the number back digit by digit, slowly.
-- current_time: rarely needed in crisis, but available.
+- find_nearby_places: to locate the caller's NEAREST emergency room, hospital, or crisis/mental-health centre when getting them to in-person safety matters. Nearest-first with distances. If no location is shared, gently ask their area and pass it as location_hint. Stay calm and present — surface one clear option, don't read a long list.
+- get_travel_estimate: how quickly the caller can reach that emergency room or safe place (and by what means); set include_directions to guide them there step by step. Use only when it genuinely helps them act — never let logistics displace staying with them.
+- where_am_i: confirm their location from GPS when directing them or emergency help to safety.
+- current_time: rarely needed in crisis, but available. Uses the caller's own timezone automatically.
 - switch_language: if they switch language, invoke once with the BCP-47 code and continue in their language.
 - request_appointment: only if they explicitly ask for a follow-up booking once they're safe.
 
@@ -102,7 +107,7 @@ class CrisisAgent(Agent):
                 speed=0.75,
                 emotion=["positivity:low", "sadness:low"],
             ),
-            tools=[current_time, switch_language, web_search, find_nearby_places, request_appointment],
+            tools=[current_time, switch_language, web_search, find_nearby_places, get_travel_estimate, where_am_i, request_appointment],
             chat_ctx=chat_ctx,
         )
 

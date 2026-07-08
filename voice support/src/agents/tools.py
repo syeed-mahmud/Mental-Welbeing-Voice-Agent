@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import math
 import os
 import re
 from datetime import datetime, timedelta
@@ -27,8 +28,26 @@ async def current_time(context: RunContext, timezone: str | None = None) -> str:
 
     Args:
         timezone: Optional IANA timezone name (e.g. "America/New_York", "Asia/Dhaka").
-            If omitted, uses the server's local timezone.
+            If omitted, the caller's timezone is derived from their GPS when
+            available, otherwise the server's local timezone is used.
     """
+    # Derive the caller's timezone from their live location when they didn't
+    # name one. Cached on userdata so we look it up at most once per call.
+    if not timezone:
+        userdata = getattr(context.session, "userdata", None)
+        timezone = getattr(userdata, "caller_timezone", None)
+        if not timezone:
+            lat, lng = _caller_latlng(userdata)
+            api_key = os.getenv("GOOGLE_MAPS_API_KEY")
+            if lat is not None and lng is not None and api_key:
+                try:
+                    tz_id = await asyncio.to_thread(_timezone_id, lat, lng, api_key)
+                except URLError:
+                    tz_id = None
+                if tz_id:
+                    timezone = tz_id
+                    if userdata is not None:
+                        userdata.caller_timezone = tz_id
     try:
         tz = ZoneInfo(timezone) if timezone else None
     except ZoneInfoNotFoundError:
@@ -181,44 +200,296 @@ def _caller_latlng(userdata) -> tuple[float | None, float | None]:
     return getattr(userdata, "caller_lat", None), getattr(userdata, "caller_lng", None)
 
 
-@function_tool()
-async def find_nearby_places(context: RunContext, query: str, count: int = 5) -> str:
-    """Find real places near the caller's *current* physical location using
-    their live device GPS (shared from their browser). Use this — not
-    web_search — whenever the caller asks for something "near me", "nearby",
-    "close by", or "around here" (a clinic, therapist, pharmacy, hospital,
-    park, lake, cafe, etc.).
+def _caller_accuracy(userdata) -> float | None:
+    """Reported accuracy (metres) of the caller's location fix, if shared."""
+    if userdata is None:
+        return None
+    participant = getattr(userdata, "caller_participant", None)
+    attrs = getattr(participant, "attributes", None) or {}
+    raw = attrs.get("user_accuracy")
+    try:
+        return float(raw) if raw is not None else None
+    except (TypeError, ValueError):
+        return None
 
-    If the caller's location is not available (they declined the browser
-    permission, or are on a device without GPS), this returns a note telling
-    you to ask which city or area they are in and then use web_search with
-    that place name.
+
+def _accuracy_note(userdata, threshold_m: float = 250.0) -> str:
+    """A caveat to append when the caller's GPS fix is too coarse to trust
+    distances (e.g. a laptop/WiFi fix that can be ~1 km off). Empty when the
+    fix is good or accuracy is unknown."""
+    acc = _caller_accuracy(userdata)
+    if acc and acc > threshold_m:
+        return (
+            f"\n\n(Note: the caller's location fix is approximate — within about "
+            f"{acc:.0f} m — so these distances may be off. If it matters, ask them "
+            f"to confirm their area.)"
+        )
+    return ""
+
+
+# --- Shared Google Maps helpers -------------------------------------------
+
+_TRAVEL_MODES = {
+    "drive": "DRIVE", "driving": "DRIVE", "car": "DRIVE",
+    "walk": "WALK", "walking": "WALK", "foot": "WALK",
+    "transit": "TRANSIT", "bus": "TRANSIT", "train": "TRANSIT", "public": "TRANSIT",
+    "bike": "BICYCLE", "bicycle": "BICYCLE", "cycling": "BICYCLE",
+}
+
+
+def _fmt_distance(meters: float) -> str:
+    return f"{meters:.0f} m" if meters < 1000 else f"{meters / 1000:.1f} km"
+
+
+def _fmt_duration(seconds: float) -> str:
+    mins = round(seconds / 60)
+    if mins < 1:
+        return "under a minute"
+    if mins < 60:
+        return f"{mins} min"
+    hrs, rem = divmod(mins, 60)
+    return f"{hrs} hr" if rem == 0 else f"{hrs} hr {rem} min"
+
+
+def _maps_get(path_qs: str, timeout: float = 10.0) -> dict:
+    """GET a legacy maps.googleapis.com JSON endpoint; return parsed JSON."""
+    url = f"https://maps.googleapis.com/maps/api/{path_qs}"
+    req = Request(url, headers={"User-Agent": "voice-support/1"})
+    with urlopen(req, timeout=timeout) as resp:  # noqa: S310 - fixed Google host, operator key
+        return json.load(resp)
+
+
+def _geocode(
+    address: str, api_key: str, timeout: float = 10.0
+) -> tuple[float | None, float | None, str | None]:
+    """Forward-geocode a place/address to (lat, lng, formatted_address)."""
+    qs = urlencode({"address": address, "key": api_key})
+    data = _maps_get(f"geocode/json?{qs}", timeout)
+    results = data.get("results") or []
+    if data.get("status") != "OK" or not results:
+        return None, None, None
+    loc = (results[0].get("geometry") or {}).get("location") or {}
+    return loc.get("lat"), loc.get("lng"), results[0].get("formatted_address")
+
+
+def _reverse_geocode(lat: float, lng: float, api_key: str, timeout: float = 10.0) -> str | None:
+    """Reverse-geocode coordinates to a human-friendly place description."""
+    qs = urlencode({"latlng": f"{lat},{lng}", "key": api_key})
+    data = _maps_get(f"geocode/json?{qs}", timeout)
+    results = data.get("results") or []
+    if data.get("status") != "OK" or not results:
+        return None
+    # Prefer a neighbourhood/locality result over a raw street address.
+    for r in results:
+        types = set(r.get("types") or [])
+        if types & {"sublocality", "neighborhood", "locality"}:
+            return r.get("formatted_address")
+    return results[0].get("formatted_address")
+
+
+def _timezone_id(lat: float, lng: float, api_key: str, timeout: float = 10.0) -> str | None:
+    qs = urlencode({"location": f"{lat},{lng}", "timestamp": 0, "key": api_key})
+    data = _maps_get(f"timezone/json?{qs}", timeout)
+    return data.get("timeZoneId") if data.get("status") == "OK" else None
+
+
+def _route_estimate(
+    olat: float, olng: float, dlat: float, dlng: float, mode: str, api_key: str,
+    timeout: float = 10.0, language: str = "en", with_steps: bool = False,
+) -> tuple[int | None, int | None, list[tuple[int, str]]]:
+    """Road travel via Routes API → (duration_seconds, distance_meters, steps).
+    `steps` is a list of (distance_m, instruction_text) turn-by-turn entries,
+    empty unless with_steps=True. Instructions are localized to `language`."""
+    field_mask = "routes.duration,routes.distanceMeters"
+    if with_steps:
+        field_mask += ",routes.legs.steps.navigationInstruction,routes.legs.steps.distanceMeters"
+    body = json.dumps({
+        "origin": {"location": {"latLng": {"latitude": olat, "longitude": olng}}},
+        "destination": {"location": {"latLng": {"latitude": dlat, "longitude": dlng}}},
+        "travelMode": mode,
+        "languageCode": language,
+    }).encode("utf-8")
+    req = Request(
+        "https://routes.googleapis.com/directions/v2:computeRoutes",
+        data=body, method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "X-Goog-Api-Key": api_key,
+            "X-Goog-FieldMask": field_mask,
+        },
+    )
+    with urlopen(req, timeout=timeout) as resp:  # noqa: S310 - fixed Google endpoint, operator key
+        if resp.status != 200:
+            return None, None, []
+        data = json.load(resp)
+    routes = data.get("routes") or []
+    if not routes:
+        return None, None, []
+    dur = routes[0].get("duration")  # e.g. "932s"
+    dur_s = int(dur[:-1]) if isinstance(dur, str) and dur.endswith("s") else None
+    steps: list[tuple[int, str]] = []
+    if with_steps:
+        for leg in routes[0].get("legs") or []:
+            for s in leg.get("steps") or []:
+                txt = ((s.get("navigationInstruction") or {}).get("instructions") or "").strip()
+                if txt:
+                    steps.append((s.get("distanceMeters") or 0, txt))
+    return dur_s, routes[0].get("distanceMeters"), steps
+
+
+@function_tool()
+async def where_am_i(context: RunContext) -> str:
+    """Describe where the caller currently is, from their live GPS — typically
+    the neighbourhood and city. Use when the caller asks "where am I", or when
+    you need to ground a location-based suggestion in their real area.
+    """
+    userdata = getattr(context.session, "userdata", None)
+    lat, lng = _caller_latlng(userdata)
+    if lat is None or lng is None:
+        return "The caller's live location isn't available. Ask which area they're in."
+    api_key = os.getenv("GOOGLE_MAPS_API_KEY")
+    if not api_key:
+        return "Location lookup isn't configured on this line."
+    try:
+        place = await asyncio.to_thread(_reverse_geocode, lat, lng, api_key)
+    except URLError as exc:
+        logger.error("where_am_i reverse geocode failed: %s", exc)
+        return "I couldn't reach the maps service just now."
+    if not place:
+        return "I have the caller's coordinates but couldn't resolve them to a place name."
+    return f"The caller is near {place}." + _accuracy_note(userdata)
+
+
+@function_tool()
+async def get_travel_estimate(
+    context: RunContext, destination: str, mode: str = "drive",
+    include_directions: bool = False,
+) -> str:
+    """Estimate real road distance and travel time from the caller's *current*
+    location to a destination (not straight-line), and optionally the route
+    itself. Use when the caller asks "how far is X", "how long to get to X",
+    "how do I get to X", "guide me to X", or "which roads do I take / can I go
+    via <road>".
 
     Args:
-        query: What to look for, e.g. "therapist", "walk-in clinic",
-            "pharmacy open now", "quiet park", "lake". Do NOT put a city in
-            the query — the caller's coordinates are attached automatically.
-        count: Number of results to return, 1 to 5. Default 5.
+        destination: The place to travel to — a name or address, e.g.
+            "Square Hospital", "Novera Square Dhanmondi", "the airport".
+        mode: One of "drive", "walk", "transit", or "bike". Default "drive".
+        include_directions: Set True when the caller wants the actual route —
+            turn-by-turn steps and road names (so you can tell them which roads
+            it uses, or whether a road they name is on the way). Leave False for
+            a plain time/distance answer. Directions are localized to the
+            caller's language.
     """
     userdata = getattr(context.session, "userdata", None)
     lat, lng = _caller_latlng(userdata)
     if lat is None or lng is None:
         return (
-            "The caller's live location isn't available (they may not have "
-            "granted location access). Ask which city or neighbourhood they're "
-            "in, then call web_search with that place name in the query."
+            "The caller's live location isn't available, so I can't measure "
+            "travel time from where they are. Ask which area they're starting from."
+        )
+    api_key = os.getenv("GOOGLE_MAPS_API_KEY")
+    if not api_key:
+        return "Travel estimates aren't configured on this line."
+
+    travel_mode = _TRAVEL_MODES.get(mode.strip().lower(), "DRIVE")
+    language = getattr(userdata, "detected_language", None) or "en"
+    dlat, dlng, formatted = await asyncio.to_thread(_geocode, destination, api_key)
+    if dlat is None:
+        return f"I couldn't find a place called {destination!r}. Ask the caller to clarify the name or area."
+
+    try:
+        dur_s, dist_m, steps = await asyncio.to_thread(
+            _route_estimate, lat, lng, dlat, dlng, travel_mode, api_key,
+            10.0, language, include_directions,
+        )
+    except URLError as exc:
+        logger.error("get_travel_estimate routes failed: %s", exc)
+        return "I couldn't reach the maps service just now."
+
+    if dur_s is None:
+        return f"I couldn't work out a {mode} route to {formatted or destination}."
+
+    verb = {
+        "DRIVE": "drive", "WALK": "walk",
+        "TRANSIT": "by public transport", "BICYCLE": "bike ride",
+    }[travel_mode]
+    dist_txt = f" ({_fmt_distance(dist_m)})" if dist_m is not None else ""
+    out = f"{formatted or destination}: about {_fmt_duration(dur_s)} {verb}{dist_txt}."
+    if include_directions and steps:
+        # Cap at 12 steps so a spoken route stays manageable.
+        lines = [f"  {i}. {txt} ({_fmt_distance(d)})" for i, (d, txt) in enumerate(steps[:12], 1)]
+        more = "" if len(steps) <= 12 else f"\n  …and {len(steps) - 12} more turns."
+        out += "\nRoute:\n" + "\n".join(lines) + more
+    return out
+
+
+@function_tool()
+async def find_nearby_places(
+    context: RunContext, query: str, count: int = 5, location_hint: str | None = None
+) -> str:
+    """Find real places near the caller, sorted nearest-first with distances.
+    Use this — not web_search — whenever the caller asks for something "near
+    me", "nearby", "close by", or "around here" (a clinic, therapist,
+    pharmacy, hospital, park, lake, cafe, etc.).
+
+    Location resolution order: the caller's live device GPS, else the
+    `location_hint` you pass. If neither is available, this returns a note
+    asking you to get the caller's area.
+
+    Args:
+        query: What to look for, e.g. "therapist", "walk-in clinic",
+            "pharmacy open now", "quiet park", "lake". Do NOT put a city in
+            the query.
+        count: Number of results to return, 1 to 5. Default 5.
+        location_hint: Only when the caller has NO GPS — the area they tell
+            you, e.g. "Gulshan, Dhaka". Used to look up coordinates so the
+            search still works. Leave empty when GPS is available.
+    """
+    userdata = getattr(context.session, "userdata", None)
+    lat, lng = _caller_latlng(userdata)
+    google_key = os.getenv("GOOGLE_MAPS_API_KEY")
+
+    # No GPS but the caller named an area → geocode it and use that.
+    if (lat is None or lng is None) and location_hint and google_key:
+        lat, lng, _ = await asyncio.to_thread(_geocode, location_hint, google_key)
+
+    if lat is None or lng is None:
+        logger.info(
+            "find_nearby_places: no coordinates (query=%r hint=%r)", query, location_hint
+        )
+        return (
+            "The caller's location isn't available. Ask which city or "
+            "neighbourhood they're in and pass it as location_hint, or fall "
+            "back to web_search."
         )
 
-    api_key = os.getenv("BRAVE_API_KEY")
-    if not api_key:
-        return "Location search is not configured on this line. Please continue without it."
-
     count = max(1, min(5, count))
-    localized = f"{query} near me"
+    logger.info("find_nearby_places: query=%r lat=%.4f lng=%.4f", query, lat, lng)
+
+    # Prefer Google Places (real POIs, distance-sorted). Fall back to
+    # location-biased Brave web results when no Google key is configured.
+    if google_key:
+        try:
+            results = await asyncio.to_thread(
+                _google_places_nearby, query, google_key, count, lat, lng
+            )
+        except URLError as exc:
+            logger.error("google places find_nearby_places failed: %s", exc)
+            return "I couldn't reach the maps service just now. Please continue without it."
+        if results:
+            return results + _accuracy_note(userdata)
+        logger.info("google places returned nothing for %r; trying brave", query)
+
+    brave_key = os.getenv("BRAVE_API_KEY")
+    if not brave_key:
+        if google_key:
+            return f"I couldn't find any {query!r} near the caller's location."
+        return "Location search is not configured on this line. Please continue without it."
 
     try:
         results = await asyncio.to_thread(
-            _brave_web_search, localized, api_key, count, lat=lat, lng=lng
+            _brave_web_search, f"{query} near me", brave_key, count, lat=lat, lng=lng
         )
     except URLError as exc:
         logger.error("brave find_nearby_places failed: %s", exc)
@@ -227,6 +498,95 @@ async def find_nearby_places(context: RunContext, query: str, count: int = 5) ->
     if not results:
         return f"I couldn't find any {query!r} near the caller's location."
     return results
+
+
+def _haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    """Great-circle distance in kilometres between two lat/lng points."""
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def _google_places_nearby(
+    query: str,
+    api_key: str,
+    count: int,
+    lat: float,
+    lng: float,
+    timeout: float = 10.0,
+    radius_m: float = 8000.0,
+    max_km: float = 50.0,
+) -> str:
+    """Google Places Text Search (New), biased to the caller's coordinates.
+    Returns the nearest matches formatted with address and distance, sorted
+    closest-first. Empty string when nothing is found.
+
+    locationBias only *ranks* by proximity — it does not exclude far-away
+    matches, so Google can return a result on another continent when nothing
+    is genuinely local. We drop anything beyond max_km to avoid presenting a
+    10,000 km result as "nearby"."""
+    body = json.dumps(
+        {
+            "textQuery": query,
+            # Ask Google to order results nearest-first (like the Maps app).
+            # The response still carries no distance-from-caller value, so we
+            # compute the spoken "X away" label ourselves below.
+            "rankPreference": "DISTANCE",
+            "locationBias": {
+                "circle": {
+                    "center": {"latitude": lat, "longitude": lng},
+                    "radius": radius_m,
+                }
+            },
+            "maxResultCount": count,
+        }
+    ).encode("utf-8")
+
+    req = Request(
+        "https://places.googleapis.com/v1/places:searchText",
+        data=body,
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "X-Goog-Api-Key": api_key,
+            "X-Goog-FieldMask": "places.displayName,places.formattedAddress,places.location",
+        },
+    )
+    with urlopen(req, timeout=timeout) as resp:  # noqa: S310 - fixed Google endpoint, operator-set key
+        if resp.status != 200:
+            return f"Maps search returned status {resp.status}."
+        data = json.load(resp)
+
+    places = data.get("places") or []
+    if not places:
+        return ""
+
+    rows: list[tuple[float, str]] = []
+    for p in places:
+        name = ((p.get("displayName") or {}).get("text") or "").strip()
+        addr = (p.get("formattedAddress") or "").strip()
+        loc = p.get("location") or {}
+        plat, plng = loc.get("latitude"), loc.get("longitude")
+        if plat is not None and plng is not None:
+            dist = _haversine_km(lat, lng, plat, plng)
+            dist_str = f"{dist * 1000:.0f} m away" if dist < 1 else f"{dist:.1f} km away"
+        else:
+            dist, dist_str = float("inf"), ""
+        # Skip results that aren't actually near the caller (see max_km note).
+        if dist > max_km:
+            continue
+        line = f"- {name}" if name else "- (unnamed place)"
+        if dist_str:
+            line += f" — {dist_str}"
+        if addr:
+            line += f"\n  {addr}"
+        rows.append((dist, line))
+
+    rows.sort(key=lambda r: r[0])
+    return "\n\n".join(line for _, line in rows[:count])
 
 
 def _brave_web_search(

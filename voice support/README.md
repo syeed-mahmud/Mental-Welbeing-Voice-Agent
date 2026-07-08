@@ -152,7 +152,8 @@ What the agent secrets file should contain (see `.env.example`):
 | `DEEPGRAM_API_KEY` | STT |
 | `CARTESIA_API_KEY` | TTS |
 | `OPENAI_API_KEY` | Embeddings + case-formulation generator |
-| `BRAVE_API_KEY` (optional) | `web_search` tool |
+| `BRAVE_API_KEY` (optional) | `web_search` tool + fallback for `find_nearby_places` |
+| `GOOGLE_MAPS_API_KEY` (optional) | Location tools: `find_nearby_places` (Places API New), `get_travel_estimate` (Routes + Geocoding), `where_am_i` (Geocoding), timezone-aware `current_time` (Time Zone). Enable + restrict the key to those four APIs. |
 | `APPOINTMENT_WEBHOOK_URL` (optional) | `request_appointment` tool |
 | `CRISIS_HUMAN_NUMBER`, `LIVEKIT_SIP_OUTBOUND_TRUNK` (optional) | Warm-transfer to a human counselor |
 

@@ -75,6 +75,9 @@ class SessionUserData:
     # live participant attributes and fall back to these.
     caller_lat: float | None = None
     caller_lng: float | None = None
+    # IANA timezone resolved from the caller's coordinates (lazily, cached by
+    # the current_time tool so we look it up at most once per call).
+    caller_timezone: str | None = None
 
     # ----- Task results (live in DB after session end too) -------------------
     safety_plan: "SafetyPlanResult | None" = None
