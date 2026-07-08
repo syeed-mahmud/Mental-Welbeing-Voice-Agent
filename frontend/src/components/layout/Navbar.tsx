@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getSession } from '@/lib/auth';
+import { getSupabase, initSupabase } from '@/lib/supabase';
 import KenshoLogo from '@/components/KenshoLogo';
 
 interface NavbarProps {
@@ -19,8 +20,33 @@ export default function Navbar({ variant = 'dark', onOpenAuth }: NavbarProps) {
   const [loggedIn, setLoggedIn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // Track auth state. A one-shot getSession() misses the post-login race
+  // (esp. the OAuth code exchange after redirect back to "/"), leaving the
+  // navbar stuck in the logged-out state. Subscribe so it self-corrects.
   useEffect(() => {
-    getSession().then(s => setLoggedIn(!!s));
+    let mounted = true;
+    let unsubscribe: (() => void) | undefined;
+
+    (async () => {
+      const sb = getSupabase() ?? (await initSupabase());
+      if (!mounted) return;
+
+      if (sb) {
+        const { data } = sb.auth.onAuthStateChange((_event, session) => {
+          if (mounted) setLoggedIn(!!session);
+        });
+        unsubscribe = () => data.subscription.unsubscribe();
+      }
+
+      // Read current session after subscribing so nothing is missed
+      const session = await getSession();
+      if (mounted) setLoggedIn(!!session);
+    })();
+
+    return () => {
+      mounted = false;
+      unsubscribe?.();
+    };
   }, []);
 
   // Lock body scroll while the mobile drawer is open
