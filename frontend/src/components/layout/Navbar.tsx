@@ -173,6 +173,22 @@ export default function Navbar({ variant = 'dark', onOpenAuth }: NavbarProps) {
             )}
           </div>
 
+          {/* Language picker */}
+          <div className="px-4 mt-4">
+            <div className="border-t border-white/10 pt-4">
+              <button
+                type="button"
+                className="w-full flex items-center justify-between text-base text-white/80 hover:text-white hover:bg-white/[0.06] transition-colors rounded-xl px-4 py-3.5 min-h-[48px] cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5">
+                  <iconify-icon icon="solar:global-linear" className="text-lg" />
+                  Language
+                </span>
+                <span className="text-sm text-white/50">EN</span>
+              </button>
+            </div>
+          </div>
+
           {/* Auth actions pinned to bottom */}
           <div className="mt-auto px-4 pt-6 flex flex-col gap-3">
             {!loggedIn ? (
