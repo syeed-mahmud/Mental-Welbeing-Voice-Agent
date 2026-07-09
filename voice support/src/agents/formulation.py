@@ -265,7 +265,28 @@ _PERSONAL_FACTS_SYSTEM = """\
 From the transcript below, extract every person the caller refers to by name.
 Return a JSON array. Each object: {"name": string, "relation": string, "notes": string}.
 Only include people the caller explicitly names. Return [] if none.
-Output valid JSON only."""
+Output ONLY the raw JSON array — no markdown, no code fences, no commentary."""
+
+
+def _parse_json_array(raw: str) -> "list[dict[str, Any]]":
+    """Parse a JSON array from an LLM reply that may be wrapped in a markdown
+    code fence or surrounded by prose. Raises if no valid array is found."""
+    import json  # noqa: PLC0415
+    s = raw.strip()
+    # Strip a leading/trailing markdown code fence (```json ... ```).
+    if s.startswith("```"):
+        s = s.strip("`").strip()
+        if s[:4].lower() == "json":
+            s = s[4:].strip()
+    # If prose surrounds it, slice the outermost [ ... ].
+    if not s.startswith("["):
+        start, end = s.find("["), s.rfind("]")
+        if start != -1 and end > start:
+            s = s[start:end + 1]
+    parsed = json.loads(s)
+    if not isinstance(parsed, list):
+        raise ValueError("expected a JSON array")
+    return parsed
 
 
 async def extract_personal_facts(
@@ -305,7 +326,6 @@ async def extract_personal_facts(
         kwargs["base_url"] = base_url
 
     try:
-        import json  # noqa: PLC0415
         client = AsyncOpenAI(**kwargs)
         resp = await client.chat.completions.create(
             model=_model(),
@@ -317,9 +337,7 @@ async def extract_personal_facts(
             max_tokens=400,
         )
         raw = (resp.choices[0].message.content or "").strip()
-        new_people: list[dict[str, Any]] = json.loads(raw)
-        if not isinstance(new_people, list):
-            raise ValueError("expected list")
+        new_people: list[dict[str, Any]] = _parse_json_array(raw)
     except Exception as exc:  # noqa: BLE001
         logger.warning("extract_personal_facts failed: %s", exc)
         return prior_known_people or []

@@ -1,7 +1,7 @@
 export default function HowItWorks() {
   const steps = [
-    { num: '01', icon: 'solar:hand-shake-linear', title: 'A soft hello', text: 'Tap to begin. The intake agent introduces itself, asks how you\'re feeling, and listens without rushing. No login, no profile to build first.' },
-    { num: '02', icon: 'solar:users-group-rounded-linear', title: 'The right agent finds you', text: 'Need to talk something through? Want a five-minute breath? In distress? Intake hands you to the agent best suited — fading, not cutting.' },
+    { num: '01', icon: 'solar:hand-shake-linear', title: 'A soft hello', text: 'Sign in, then tap to begin. Kensho introduces itself, asks how you\'re feeling, and listens without rushing — no long forms, no waiting room.' },
+    { num: '02', icon: 'solar:users-group-rounded-linear', title: 'The right agent finds you', text: 'Need to talk something through? Want a five-minute breath? In distress? Kensho hands you to the agent best suited — fading, not cutting.' },
     { num: '03', icon: 'solar:leaf-linear', title: 'You decide when to leave', text: 'Hang up any time. No "are you sure?" traps. Bangladesh crisis lines are one tap away before, during, and after every call.' },
   ];
 

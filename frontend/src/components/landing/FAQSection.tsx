@@ -2,7 +2,7 @@ export default function FAQSection() {
   const faqs = [
     { q: 'Is Kensho a replacement for therapy?', a: "No, and we don't try to be. Kensho sits alongside a therapist or counselor for the moments in between — late nights, hard commutes, the spike before a difficult conversation.", open: true },
     { q: 'What languages do you support?', a: 'English and Bangla today, with conversational handoff between them. Spanish, Hindi, Urdu, and Tagalog are in private beta.' },
-    { q: 'Will the agent know about my last call?', a: "Only if you've created a personal continuity profile. Without one, every call starts a fresh, anonymous session." },
+    { q: 'Will the agent know about my last call?', a: "Only if you've turned on a continuity profile. Without it, every call starts fresh — nothing from past calls carries over." },
     { q: "What if I'm in danger right now?", a: 'crisis' },
   ];
 

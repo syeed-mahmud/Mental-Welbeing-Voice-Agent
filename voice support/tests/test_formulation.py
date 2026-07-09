@@ -172,3 +172,22 @@ def test_prompt_truncates_long_messages() -> None:
     # Single message is capped at _MAX_CHARS_PER_MESSAGE; an ellipsis appears.
     assert "…" in prompt
     assert long_text not in prompt
+
+
+# ── _parse_json_array — tolerate fenced / prose-wrapped LLM replies ──────────
+
+@pytest.mark.parametrize("raw,expected", [
+    ('[{"name":"Rahim","relation":"brother","notes":""}]', [{"name": "Rahim", "relation": "brother", "notes": ""}]),
+    ('```json\n[{"name":"Rahim"}]\n```', [{"name": "Rahim"}]),          # fenced with lang
+    ('```\n[{"name":"Lamia"}]\n```', [{"name": "Lamia"}]),              # fenced, no lang
+    ('Here are the people:\n[{"name":"Sara"}]', [{"name": "Sara"}]),   # prose prefix
+    ('[]', []),                                                          # empty array
+])
+def test_parse_json_array_tolerant(raw, expected) -> None:
+    assert formulation._parse_json_array(raw) == expected
+
+
+@pytest.mark.parametrize("bad", ["", "null", "not json", "{}"])
+def test_parse_json_array_rejects_non_arrays(bad) -> None:
+    with pytest.raises(Exception):
+        formulation._parse_json_array(bad)

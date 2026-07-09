@@ -110,8 +110,8 @@ export default function HeroSection({ onOpenAuth }: { onOpenAuth?: (v: 'login' |
             Encrypted in transit
           </span>
           <span className="flex items-center gap-1.5">
-            <iconify-icon icon="solar:user-cross-linear" className="text-sm text-white/50" />
-            No login required
+            <iconify-icon icon="solar:trash-bin-minimalistic-linear" className="text-sm text-white/50" />
+            Yours to delete anytime
           </span>
           <span className="flex items-center gap-1.5">
             <iconify-icon icon="solar:microphone-slash-linear" className="text-sm text-white/50" />
