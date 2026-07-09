@@ -10,6 +10,7 @@ import Footer from '@/components/layout/Footer';
 import HeroSection from '@/components/landing/HeroSection';
 import HowItWorks from '@/components/landing/HowItWorks';
 import AgentsSection from '@/components/landing/AgentsSection';
+import CapabilitiesSection from '@/components/landing/CapabilitiesSection';
 import PhoneMockSection from '@/components/landing/PhoneMockSection';
 import PrivacySection from '@/components/landing/PrivacySection';
 import CrisisSection from '@/components/landing/CrisisSection';
@@ -95,6 +96,7 @@ export default function LandingPage() {
       <div className="calm-bg">
         <HowItWorks />
         <AgentsSection />
+        <CapabilitiesSection />
         <PhoneMockSection />
         <PrivacySection />
         <CrisisSection />

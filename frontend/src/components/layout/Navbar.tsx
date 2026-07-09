@@ -12,6 +12,7 @@ interface NavbarProps {
 const NAV_LINKS = [
   { href: '#how', label: 'How it works' },
   { href: '#agents', label: 'The team' },
+  { href: '#capabilities', label: 'Features' },
   { to: '/session', label: 'A session' },
   { href: '#privacy', label: 'Privacy' },
 ] as const;
@@ -64,6 +65,7 @@ export default function Navbar({ variant = 'dark', onOpenAuth }: NavbarProps) {
       <div className="hidden md:flex items-center gap-10 text-sm text-white/60 font-medium bg-white/[0.02] border border-white/5 backdrop-blur-md px-8 py-2.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]">
         <a href="#how" className="text-white relative after:content-[''] after:absolute after:left-0 after:-bottom-1.5 after:w-full after:h-[1px] after:bg-white/80 transition-colors">How it works</a>
         <a href="#agents" className="hover:text-white transition-colors">The team</a>
+        <a href="#capabilities" className="hover:text-white transition-colors">Features</a>
         <Link to="/session" className="hover:text-white transition-colors">A session</Link>
         <a href="#privacy" className="hover:text-white transition-colors">Privacy</a>
       </div>
