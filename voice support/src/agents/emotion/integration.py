@@ -166,8 +166,17 @@ class EmotionAwareMixin:
                 # Reconfigure TTS ONLY when the family changes (incl. back to
                 # neutral, which restores the baseline speed/volume). Calling
                 # update_options every turn churns the TTS over long sessions.
-                if style.family != analyzer.last_applied_family:
-                    tts = getattr(self.session, "tts", None)
+                # A tone the agent set via set_voice_tone stays put on ordinary
+                # (neutral) turns; a genuinely detected emotion still overrides
+                # it (e.g. ease off cheer when the caller starts crying).
+                manual = getattr(analyzer, "manual_override", False)
+                changed = style.family != analyzer.last_applied_family
+                if changed and (style.family != "neutral" or not manual):
+                    # Use the EFFECTIVE TTS: Crisis/Mindfulness/Psychologist set
+                    # their own agent-level TTS, so session.tts updates would be
+                    # a no-op for them (only the Therapist uses session-level).
+                    from ..tools import _effective_tts  # local import avoids load cycle
+                    tts = _effective_tts(self.session)
                     upd = getattr(tts, "update_options", None)
                     if callable(upd):
                         kwargs = {"speed": style.speed, "volume": style.volume}
@@ -175,6 +184,8 @@ class EmotionAwareMixin:
                             kwargs["emotion"] = style.cartesia_emotion
                         upd(**kwargs)
                     analyzer.last_applied_family = style.family
+                    if style.family != "neutral":
+                        analyzer.manual_override = False  # real emotion cancels manual tone
         except Exception as exc:  # noqa: BLE001
             logger.debug("emotion turn hook skipped: %s", exc)
         await super().on_user_turn_completed(turn_ctx, new_message)

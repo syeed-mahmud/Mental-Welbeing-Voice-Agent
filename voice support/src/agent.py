@@ -209,7 +209,11 @@ async def voice_support(ctx: JobContext) -> None:
             voice=TTS_VOICE_THERAPIST,
             language="en",
             speed=0.85,
-            emotion=["positivity:low", "curiosity:medium"],
+            # Sonic-3 emotion is a single word from Cartesia's vocab (calm,
+            # content, sad, …). The old "positivity:low" style is Sonic-1/2
+            # and is silently ignored by Sonic-3 — which flattened the voice.
+            # Warm "content" baseline; the emotion layer shifts it per turn.
+            emotion=["content"],
         )
 
     session = AgentSession[SessionUserData](**session_kwargs)

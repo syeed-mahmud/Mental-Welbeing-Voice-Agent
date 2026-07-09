@@ -106,7 +106,7 @@ class CrisisAgent(Agent):
                 voice=TTS_VOICE_CRISIS,
                 language="en",
                 speed=0.75,
-                emotion=["positivity:low", "sadness:low"],
+                emotion=["calm"],  # Sonic-3 vocab; old "positivity:low" was ignored
             ),
             tools=[current_time, switch_language, web_search, find_nearby_places, get_travel_estimate, where_am_i, request_appointment],
             chat_ctx=chat_ctx,

@@ -122,6 +122,16 @@ def build_llm() -> LLMLike:
             kwargs["site_url"] = site_url
         if app_name := os.getenv("OPENROUTER_APP_NAME"):
             kwargs["app_name"] = app_name
+
+        # require_parameters is always on: this agent's handoffs, screeners and
+        # tools need function-calling, so never route to a provider without it.
+        # Optionally prefer a low-latency provider, e.g.
+        #   OPENROUTER_PROVIDER_ORDER=google-ai-studio
+        prefs: dict = {"require_parameters": True, "allow_fallbacks": True}
+        if order := os.getenv("OPENROUTER_PROVIDER_ORDER"):
+            prefs["order"] = [p.strip() for p in order.split(",") if p.strip()]
+        kwargs["provider"] = prefs
+
         return openai.LLM.with_openrouter(**kwargs)
 
     if provider == "openai_compatible":

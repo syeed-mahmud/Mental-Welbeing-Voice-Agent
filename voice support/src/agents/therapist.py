@@ -13,6 +13,7 @@ from .tools import (
     publish_agent_identity,
     recall_episodic_memory,
     request_appointment,
+    set_voice_tone,
     switch_language,
     update_profile,
     web_search,
@@ -81,6 +82,7 @@ class TherapistAgent(EmotionAwareMixin, Agent):
             tools=[
                 current_time,
                 switch_language,
+                set_voice_tone,
                 web_search,
                 find_nearby_places,
                 get_travel_estimate,

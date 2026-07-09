@@ -169,11 +169,8 @@ def apply_session_language(session) -> None:
             tts.update_options(language=code)
     except Exception as exc:  # noqa: BLE001
         logger.warning("apply_session_language TTS failed: %s", exc)
-    try:
-        if session.stt is not None and hasattr(session.stt, "update_options"):
-            session.stt.update_options(language=code)
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("apply_session_language STT failed: %s", exc)
+    # STT stays multilingual ("multi") on purpose — see switch_language. We only
+    # restore the spoken (TTS) language on handoff, never narrow recognition.
 
 
 @function_tool()
@@ -200,13 +197,65 @@ async def switch_language(context: RunContext, language_code: str) -> str:
     except Exception as exc:  # noqa: BLE001
         logger.warning("TTS update_options(language=%r) failed: %s", code, exc)
 
-    try:
-        if session.stt is not None and hasattr(session.stt, "update_options"):
-            session.stt.update_options(language=code)
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("STT update_options(language=%r) failed: %s", code, exc)
+    # Deliberately DO NOT narrow the STT to `code`. It runs in multilingual
+    # mode ("multi") so it keeps recognising whatever the caller speaks next,
+    # including switching back. Locking STT to one language was the bug that
+    # left the agent deaf to other languages after a switch (voice only —
+    # typed text bypasses STT, which is why text kept working).
+    return f"Now speaking {code}. Keep following the caller if they change language again."
 
-    return f"Language switched to {code}. Reply in {code} from now on."
+
+# tone name → (Sonic-3 emotion, speed). All safe for a support agent.
+_VOICE_TONES = {
+    "calm":   ("calm", 0.82),     # steady, soothing
+    "gentle": ("sad", 0.80),      # soft, moved, empathetic
+    "warm":   ("content", 0.90),  # friendly, at ease
+    "bright": ("happy", 0.95),    # cheerful, uplifting
+}
+
+
+@function_tool()
+async def set_voice_tone(context: RunContext, tone: str) -> str:
+    """Set the emotional tone of YOUR OWN voice for the coming replies, when the
+    CONVERSATION calls for it — e.g. the caller is lonely and asks you to cheer
+    them up, or the mood turns genuinely light → choose "bright" or "warm".
+    This is driven by what the caller says, so it is allowed to be cheerful
+    (unlike automatic voice-emotion detection, which stays cautious).
+
+    Guardrails:
+    - Be present and validate FIRST. Never jump to "bright"/"warm" over
+      unresolved pain, fear, or crisis — that feels dismissive.
+    - Use "gentle" for grief or tears, "calm" to steady anxiety or anger.
+    - Keep it genuine and human, never manic.
+    - If the caller then becomes distressed, the voice eases back on its own.
+
+    Args:
+        tone: one of "bright" (cheerful, uplifting), "warm" (friendly, at ease),
+            "calm" (steady, soothing), or "gentle" (soft, empathetic).
+    """
+    key = tone.strip().lower()
+    spec = _VOICE_TONES.get(key)
+    if spec is None:
+        return f"Unknown tone {tone!r}. Use bright, warm, calm, or gentle."
+    emotion, speed = spec
+
+    session = context.session
+    try:
+        tts = _effective_tts(session)
+        if tts is not None and hasattr(tts, "update_options"):
+            tts.update_options(emotion=emotion, speed=speed)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("set_voice_tone(%s) failed: %s", key, exc)
+        return "I couldn't change my tone just now — continuing naturally."
+
+    # Mark a manual override so the automatic emotion layer won't clobber this
+    # on an ordinary (neutral) turn. A genuinely detected emotion — e.g. the
+    # caller starts crying — still takes over, easing the tone back.
+    analyzer = getattr(session, "_emotion_analyzer", None)
+    if analyzer is not None:
+        analyzer.manual_override = True
+    logger.info("set_voice_tone -> %s (emotion=%s speed=%s)", key, emotion, speed)
+    return f"Voice tone set to {key}."
 
 
 @function_tool()

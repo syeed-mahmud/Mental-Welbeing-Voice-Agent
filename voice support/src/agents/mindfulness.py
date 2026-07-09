@@ -15,6 +15,7 @@ from .tools import (
     get_travel_estimate,
     publish_agent_identity,
     request_appointment,
+    set_voice_tone,
     switch_language,
     web_search,
     where_am_i,
@@ -89,9 +90,9 @@ class MindfulnessCoach(EmotionAwareMixin, Agent):
                 voice=TTS_VOICE_MINDFULNESS,
                 language="en",
                 speed=0.85,
-                emotion=["positivity:medium"],
+                emotion=["calm"],  # Sonic-3 vocab; old "positivity:medium" was ignored
             ),
-            tools=[current_time, switch_language, web_search, find_nearby_places, get_travel_estimate, where_am_i, request_appointment],
+            tools=[current_time, switch_language, set_voice_tone, web_search, find_nearby_places, get_travel_estimate, where_am_i, request_appointment],
             chat_ctx=chat_ctx,
         )
 

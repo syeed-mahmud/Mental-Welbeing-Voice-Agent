@@ -18,6 +18,7 @@ from .tools import (
     get_travel_estimate,
     publish_agent_identity,
     request_appointment,
+    set_voice_tone,
     switch_language,
     update_profile,
     web_search,
@@ -103,11 +104,12 @@ class PsychologistAgent(EmotionAwareMixin, Agent):
                 voice=TTS_VOICE_PSYCHOLOGIST,
                 language="en",
                 speed=1.0,
-                emotion=["positivity:low"],
+                emotion=["content"],  # Sonic-3 vocab; old "positivity:low" was ignored
             ),
             tools=[
                 current_time,
                 switch_language,
+                set_voice_tone,
                 web_search,
                 find_nearby_places,
                 get_travel_estimate,
