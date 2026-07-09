@@ -23,7 +23,7 @@ export default function HeroSection({ onOpenAuth }: { onOpenAuth?: (v: 'login' |
     if (!headerRef.current) return;
 
     const el = headerRef.current;
-    const text = 'A calm voice for the hard moments between sessions.';
+    const text = 'A calm voice that listens, and stays with you.';
     const words = text.split(' ');
     el.innerHTML = '';
 
@@ -66,7 +66,7 @@ export default function HeroSection({ onOpenAuth }: { onOpenAuth?: (v: 'login' |
         {/* Eyebrow label */}
         <div className="flex items-center gap-3 text-[11px] tracking-[0.18em] uppercase text-white/50">
           <span className="w-6 h-[1px] bg-white/30" />
-          <span>A voice agent for mental wellbeing</span>
+          <span>A multi-agent AI voice assistant for mental wellbeing</span>
         </div>
 
         {/* Masked Reveal Header */}
@@ -74,7 +74,7 @@ export default function HeroSection({ onOpenAuth }: { onOpenAuth?: (v: 'login' |
           ref={headerRef}
           className="text-4xl md:text-5xl lg:text-[64px] leading-[1.05] text-white font-light tracking-tight"
         >
-          A calm voice for the hard moments between sessions.
+          A calm voice that listens, and stays with you.
         </h1>
 
         <p className="text-white/60 text-base max-w-md font-normal leading-[1.7]">
