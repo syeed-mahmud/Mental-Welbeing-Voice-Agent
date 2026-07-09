@@ -16,6 +16,7 @@ from .tools import (
     current_time,
     find_nearby_places,
     get_travel_estimate,
+    publish_agent_identity,
     request_appointment,
     switch_language,
     update_profile,
@@ -119,6 +120,7 @@ class PsychologistAgent(EmotionAwareMixin, Agent):
 
     async def on_enter(self) -> None:
         note_agent_entry(self.session.userdata, "psychologist")
+        await publish_agent_identity("psychologist")
         apply_voice_override(self.session, "psychologist")
         apply_session_language(self.session)
 

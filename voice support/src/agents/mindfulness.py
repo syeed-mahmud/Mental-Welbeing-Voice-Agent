@@ -13,6 +13,7 @@ from .tools import (
     current_time,
     find_nearby_places,
     get_travel_estimate,
+    publish_agent_identity,
     request_appointment,
     switch_language,
     web_search,
@@ -96,6 +97,7 @@ class MindfulnessCoach(EmotionAwareMixin, Agent):
 
     async def on_enter(self) -> None:
         note_agent_entry(self.session.userdata, "mindfulness")
+        await publish_agent_identity("mindfulness")
         apply_voice_override(self.session, "mindfulness")
         apply_session_language(self.session)
         self.session.generate_reply(

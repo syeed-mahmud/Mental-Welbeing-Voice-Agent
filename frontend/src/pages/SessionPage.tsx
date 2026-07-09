@@ -9,8 +9,9 @@ import '@/styles/auth.css';
 
 interface Message {
     id: number;
-    role: 'user' | 'agent';
+    role: 'user' | 'agent' | 'system';   // 'system' = a call event like a transfer notice
     text: string;
+    speaker: string;   // display label captured when spoken ("You" or the active agent)
 }
 
 type SessionState = 'off' | 'connecting' | 'on';
@@ -100,6 +101,9 @@ export default function SessionPage() {
     const roomRef          = useRef<Room | null>(null);
     const audioElementsRef = useRef<HTMLAudioElement[]>([]);
     const geoWatchRef      = useRef<number | null>(null);
+    // Display name of the agent currently speaking — the backend publishes it
+    // as the `agent_name` participant attribute on each handoff.
+    const agentNameRef     = useRef<string>('Kensho');
 
     // Three refs
     const uniformsRef = useRef<{ time: { value: number }; audioReactivity: { value: number } } | null>(null);
@@ -132,7 +136,12 @@ export default function SessionPage() {
 
     const addMessage = useCallback((role: 'user' | 'agent', text: string) => {
         if (!text) return;
-        setMessages(prev => [...prev, { id: Date.now() + Math.random(), role, text }]);
+        const speaker = role === 'user' ? 'You' : agentNameRef.current;
+        setMessages(prev => [...prev, { id: Date.now() + Math.random(), role, text, speaker }]);
+    }, []);
+
+    const addSystemMessage = useCallback((text: string) => {
+        setMessages(prev => [...prev, { id: Date.now() + Math.random(), role: 'system', text, speaker: '' }]);
     }, []);
 
     // ── Wire AnalyserNode to a MediaStreamTrack ──────────────────
@@ -176,6 +185,7 @@ export default function SessionPage() {
         setIsComposerOpen(false);
         setMessages([]);
         setSeconds(0);
+        agentNameRef.current = 'Kensho';
 
         const session = await getSession();
         if (!session) {
@@ -217,6 +227,22 @@ export default function SessionPage() {
                 track.detach().forEach((el) => el.remove());
             });
 
+            // Track which agent is currently speaking. The backend publishes
+            // the active agent's display name as the `agent_name` attribute on
+            // every handoff; label transcript lines with it.
+            const readAgentName = (p?: RemoteParticipant) => {
+                const n = p?.attributes?.agent_name;
+                if (!n || n === agentNameRef.current) return;
+                // A change away from a real agent (not the initial default) is a
+                // live handoff — surface it like a phone transfer.
+                if (agentNameRef.current !== 'Kensho') addSystemMessage('Transferring call…');
+                agentNameRef.current = n;
+            };
+            room.on(RoomEvent.ParticipantAttributesChanged, (_changed, participant) => {
+                if (!(participant as RemoteParticipant)?.isLocal) readAgentName(participant as RemoteParticipant);
+            });
+            room.on(RoomEvent.ParticipantConnected, (p) => readAgentName(p));
+
             room.on(RoomEvent.TranscriptionReceived, (segments, participant) => {
                 const isUser = (participant as RemoteParticipant | undefined)?.isLocal === false
                     ? false
@@ -240,6 +266,8 @@ export default function SessionPage() {
             });
 
             await room.connect(wsUrl, token);
+            // The agent may already be in the room — read its current name.
+            room.remoteParticipants.forEach((p) => readAgentName(p));
             await room.localParticipant.setMicrophoneEnabled(true);
 
             // Share live device location (non-blocking) for "near me" queries.
@@ -259,7 +287,7 @@ export default function SessionPage() {
             addMessage('agent', "I couldn't join the room. Please try again.");
             setSessionState('off');
         }
-    }, [addMessage, attachAnalyser, navigate]);
+    }, [addMessage, addSystemMessage, attachAnalyser, navigate]);
 
     // ── End call ────────────────────────────────────────────────
     const endCall = useCallback(() => {
@@ -674,12 +702,19 @@ export default function SessionPage() {
                             You can type or speak — Kensho responds either way.
                         </div>
                     ) : messages.map((msg) => (
-                        <div key={msg.id} className={`voice-msg ${msg.role === 'user' ? 'is-user' : 'is-agent'}`}>
-                            <div className="voice-msg-meta">{msg.role === 'user' ? 'You' : 'Kensho'}</div>
-                            <div className="voice-msg-bubble">
+                        msg.role === 'system' ? (
+                            <div key={msg.id} className="voice-msg-transfer">
+                                <span className="voice-msg-transfer-dot" />
                                 {msg.text}
                             </div>
-                        </div>
+                        ) : (
+                            <div key={msg.id} className={`voice-msg ${msg.role === 'user' ? 'is-user' : 'is-agent'}`}>
+                                <div className="voice-msg-meta">{msg.speaker || (msg.role === 'user' ? 'You' : 'Kensho')}</div>
+                                <div className="voice-msg-bubble">
+                                    {msg.text}
+                                </div>
+                            </div>
+                        )
                     ))}
                 </div>
             </aside>

@@ -58,6 +58,29 @@ When location helps the caller reach in-person safety (nearest emergency room, h
 """
 
 
+_AGENT_DISPLAY_NAMES = {
+    "therapist": "Therapist",
+    "psychologist": "Psychologist",
+    "mindfulness": "Mindfulness Coach",
+    "crisis": "Crisis Support",
+}
+
+
+async def publish_agent_identity(role: str) -> None:
+    """Publish the active agent's display name as a room attribute so the
+    frontend transcript can show WHICH agent the caller is talking to (they
+    all share one LiveKit participant, so the browser can't tell otherwise).
+    Best-effort — never blocks or breaks an agent handoff."""
+    try:
+        from livekit.agents import get_job_context  # noqa: PLC0415
+        ctx = get_job_context()
+        lp = getattr(getattr(ctx, "room", None), "local_participant", None)
+        if lp is not None:
+            await lp.set_attributes({"agent_name": _AGENT_DISPLAY_NAMES.get(role, "Kensho")})
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("publish_agent_identity(%s) failed: %s", role, exc)
+
+
 @function_tool()
 async def current_time(context: RunContext, timezone: str | None = None) -> str:
     """Get the current date and time.

@@ -17,6 +17,7 @@ from .tools import (
     current_time,
     find_nearby_places,
     get_travel_estimate,
+    publish_agent_identity,
     request_appointment,
     switch_language,
     web_search,
@@ -113,6 +114,7 @@ class CrisisAgent(Agent):
 
     async def on_enter(self) -> None:
         note_agent_entry(self.session.userdata, "crisis")
+        await publish_agent_identity("crisis")
         apply_voice_override(self.session, "crisis")
         apply_session_language(self.session)
         self.session.generate_reply(

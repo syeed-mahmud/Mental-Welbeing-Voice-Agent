@@ -10,6 +10,7 @@ from .tools import (
     current_time,
     find_nearby_places,
     get_travel_estimate,
+    publish_agent_identity,
     recall_episodic_memory,
     request_appointment,
     switch_language,
@@ -94,6 +95,7 @@ class TherapistAgent(EmotionAwareMixin, Agent):
     async def on_enter(self) -> None:
         userdata = self.session.userdata
         note_agent_entry(userdata, "therapist")
+        await publish_agent_identity("therapist")
         apply_voice_override(self.session, "therapist")
 
         is_returning = bool(

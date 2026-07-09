@@ -1441,6 +1441,20 @@ body {
     font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
     color: rgba(255,255,255,0.4);
 }
+/* Call-event line (e.g. a live agent handoff) — centered, like a phone transfer. */
+.voice-msg-transfer {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    align-self: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    padding: 4px 0; animation: msgIn .4s ease;
+}
+.voice-msg-transfer-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(224,122,95,0.8);
+    animation: k-orb-glow 1.2s ease-in-out infinite;
+}
 .voice-msg.is-user .voice-msg-meta { color: rgba(103,232,249,0.7); }
 .voice-msg.is-agent .voice-msg-meta { color: rgba(224,122,95,0.75); }
 .voice-msg-bubble {
