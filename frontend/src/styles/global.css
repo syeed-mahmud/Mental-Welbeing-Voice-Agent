@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 /* ── Base ── */
+/* The whole app is dark (#050507). Tell the browser so: native form controls
+   it paints itself — <select> popups, scrollbars, date pickers, checkboxes —
+   follow this instead of defaulting to a light scheme. Without it, a dark
+   <select> opened to a WHITE native list with white inherited text. */
+:root { color-scheme: dark; }
 html { scroll-behavior: smooth; }
 body { font-feature-settings: "ss01", "cv11"; }
 

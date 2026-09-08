@@ -270,6 +270,37 @@ body {
     box-shadow: 0 0 0 4px rgba(103,232,249,0.08);
 }
 .k-input.has-icon { padding-right: 48px; }
+
+/* ── <select> as .k-input ─────────────────────────────────────────────────────
+   The closed control inherits the dark styling above, but the OPEN list is a
+   native popup painted by the browser from the page's `color-scheme`. Nothing
+   declared → defaults to light → a white popup whose <option>s inherit
+   color:#fff from the select. White-on-white, unreadable. Declaring
+   color-scheme:dark on the control makes Chromium/WebKit paint the popup dark;
+   the explicit option colours cover Firefox, which honours them directly. */
+.k-input,
+select.k-input {
+    color-scheme: dark;
+}
+select.k-input {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    padding-right: 44px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.55)' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 16px 16px;
+}
+select.k-input option,
+select.k-input optgroup {
+    background-color: #0d0f14;
+    color: #fff;
+}
+select.k-input option:checked {
+    background-color: rgba(103,232,249,0.18);
+}
+select.k-input:disabled { opacity: .5; cursor: not-allowed; }
 .k-input-eye {
     position: absolute;
     right: 14px;

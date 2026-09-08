@@ -735,7 +735,6 @@ export default function ProfilePage() {
                         className="k-input"
                         value={current}
                         onChange={(e) => setVoiceDraft({ ...voiceDraft, [role]: e.target.value })}
-                        style={{ appearance: 'auto' }}
                       >
                         <option value="">Default</option>
                         {voices.map((v) => (
