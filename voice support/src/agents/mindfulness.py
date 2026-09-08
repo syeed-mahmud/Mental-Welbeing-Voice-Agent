@@ -6,6 +6,8 @@ from workflows.handoff import prepare_handoff
 
 from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
+from .language import LanguageAwareMixin
+from .voice_tags import VoiceTagMixin, emotion_tag_prompt
 from .tools import (
     apply_session_language,
     apply_voice_override,
@@ -81,16 +83,23 @@ Slow, steady, unhurried. Your job is to help their nervous system settle — mat
 """.strip()
 
 
-class MindfulnessCoach(EmotionAwareMixin, Agent):
+class MindfulnessCoach(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Agent):
+    voice_role = "mindfulness"
+
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
-            instructions=MINDFULNESS_INSTRUCTIONS + LOCATION_GUIDANCE,
+            instructions=(
+                MINDFULNESS_INSTRUCTIONS
+                + LOCATION_GUIDANCE
+                + emotion_tag_prompt("mindfulness")
+            ),
             tts=cartesia.TTS(
                 model=TTS_PROVIDER_MODEL,
                 voice=TTS_VOICE_MINDFULNESS,
                 language="en",
                 speed=0.85,
                 emotion=["calm"],  # Sonic-3 vocab; old "positivity:medium" was ignored
+                word_timestamps=False,  # multilingual: keeps transcription sync from breaking
             ),
             tools=[current_time, switch_language, set_voice_tone, web_search, find_nearby_places, get_travel_estimate, where_am_i, request_appointment],
             chat_ctx=chat_ctx,

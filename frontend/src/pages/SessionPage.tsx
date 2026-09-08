@@ -4,6 +4,7 @@ import KenshoLogo from '@/components/KenshoLogo';
 import * as THREE from 'three';
 import { Room, RoomEvent, Track, type RemoteParticipant, type RemoteTrack } from 'livekit-client';
 import { getSession } from '@/lib/auth';
+import { getLanguage } from '@/lib/language';
 import { getConfig } from '@/lib/config';
 import '@/styles/auth.css';
 
@@ -268,6 +269,20 @@ export default function SessionPage() {
             await room.connect(wsUrl, token);
             // The agent may already be in the room — read its current name.
             room.remoteParticipants.forEach((p) => readAgentName(p));
+            // Tell the agent which language to open its STT in, BEFORE any
+            // audio flows. Deepgram's multilingual mode covers 10 languages and
+            // Bangla is not one of them, so without this a Bangla caller's
+            // first turns come back as Devanagari nonsense until the agent's
+            // background detector settles. Deliberately independent of the
+            // geolocation block below — a caller who denies location must still
+            // get their language through.
+            try {
+                await room.localParticipant.setAttributes({ user_lang: getLanguage() });
+                console.info('[kensho] language shared:', getLanguage());
+            } catch (e) {
+                console.warn('[kensho] setAttributes(user_lang) failed:', e);
+            }
+
             await room.localParticipant.setMicrophoneEnabled(true);
 
             // Share live device location (non-blocking) for "near me" queries.

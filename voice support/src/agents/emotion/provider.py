@@ -64,12 +64,52 @@ class SedProvider(EmotionProvider):
     librosa/torch at runtime. ~15x less memory than the wav2vec2 SER model.
     """
 
+    # Fallback to the checked-in models/ser/ directory when the configured
+    # path is missing. EMOTION_MODEL_PATH is normally the CONTAINER path
+    # (/app/models/ser/...), which does not exist during local dev — and the
+    # provider then silently disabled itself, so EMOTION_AWARE=1 looked
+    # enabled while every turn stayed neutral. With this, one .env works both
+    # in Docker and on a laptop, and no machine-specific absolute path is
+    # needed anywhere.
+    #
+    # os.path only, deliberately: this package ships its own types.py, and
+    # importing pathlib here resolves `types` to that module instead of the
+    # stdlib one.
+    _REPO_MODEL_DIR = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__))))),
+        "models", "ser",
+    )
+
+    @classmethod
+    def _resolve(cls, configured: str, filename: str) -> str:
+        """Prefer the configured path; fall back to the repo copy if absent."""
+        if configured and os.path.exists(configured):
+            return configured
+        local = os.path.join(cls._REPO_MODEL_DIR, filename)
+        if os.path.exists(local):
+            if configured:
+                logger.info(
+                    "EMOTION path %r not found; using repo copy %s", configured, local
+                )
+            return local
+        return configured
+
     def __init__(self, model_path: str | None = None, mel_fb_path: str | None = None,
                  threads: int = 2) -> None:
+        # The repo fallback applies ONLY to env-derived paths. An explicit
+        # constructor argument is honored exactly as given and allowed to
+        # fail — callers passing a path mean that path, and tests rely on a
+        # bogus one yielding ready=False.
         self._model_path = model_path or os.getenv("EMOTION_MODEL_PATH", "")
+        if model_path is None:
+            self._model_path = self._resolve(self._model_path, "sed_backbone.onnx")
+
         self._fb_path = mel_fb_path or os.getenv("EMOTION_MEL_FB", "")
         if not self._fb_path and self._model_path:
             self._fb_path = os.path.join(os.path.dirname(self._model_path), "sed_melfb.npy")
+        if mel_fb_path is None:
+            self._fb_path = self._resolve(self._fb_path, "sed_melfb.npy")
         self._threads = threads
         self.sample_rate = _SED_SR
         self._sess = None

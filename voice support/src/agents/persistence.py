@@ -24,6 +24,7 @@ import embedding
 import storage
 
 from . import formulation
+from .voice_tags import strip_emotion_tag
 
 logger = logging.getLogger("voice-support.persistence")
 
@@ -56,6 +57,12 @@ def flatten_chat_history(
         text = item.text_content
         if not text or not text.strip():
             continue
+        # Drop the leading voice-emotion tag so it never reaches the messages
+        # table, the case-formulation writer, or episodic recall.
+        if role == "assistant":
+            text = strip_emotion_tag(text)
+            if not text.strip():
+                continue
         rows.append(
             {
                 "session_id": session_id,

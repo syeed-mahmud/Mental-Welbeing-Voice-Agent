@@ -40,6 +40,12 @@ async def summarize_session(summarizer: llm.LLM | None, chat_ctx: ChatContext) -
         if item.extra.get("is_summary") is True:
             continue
         text = (item.text_content or "").strip()
+        if item.role == "assistant":
+            # Local import: agents/ imports this module, so a package-level
+            # import here would close a cycle.
+            from agents.voice_tags import strip_emotion_tag  # noqa: PLC0415
+
+            text = strip_emotion_tag(text).strip()
         if text:
             summary_ctx.add_message(role="user", content=f"{item.role}: {text}")
             n_summarized += 1

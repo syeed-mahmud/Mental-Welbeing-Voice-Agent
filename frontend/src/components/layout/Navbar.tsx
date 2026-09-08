@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getSession } from '@/lib/auth';
+import { SUPPORTED_LANGUAGES, getLanguage, languageMeta, setLanguage } from '@/lib/language';
 import { getSupabase, initSupabase } from '@/lib/supabase';
 import KenshoLogo from '@/components/KenshoLogo';
 
@@ -20,6 +21,17 @@ const NAV_LINKS = [
 export default function Navbar({ variant = 'dark', onOpenAuth }: NavbarProps) {
   const [loggedIn, setLoggedIn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [lang, setLang] = useState(getLanguage);
+  const [langOpen, setLangOpen] = useState(false);
+
+  // Persist the pick to the profile when signed in, so the agent opens its STT
+  // in the right language next session instead of needing a mid-call switch.
+  const chooseLanguage = async (code: string) => {
+    setLangOpen(false);
+    setLang(code);
+    const session = await getSession();
+    await setLanguage(code, session?.user?.id ?? null);
+  };
 
   // Track auth state. A one-shot getSession() misses the post-login race
   // (esp. the OAuth code exchange after redirect back to "/"), leaving the
@@ -73,10 +85,46 @@ export default function Navbar({ variant = 'dark', onOpenAuth }: NavbarProps) {
       {/* Right side */}
       <div className="hidden md:flex items-center gap-3">
         {/* Language picker */}
-        <button className="flex items-center gap-1.5 text-xs text-white/60 hover:text-white transition-colors px-3 py-2 rounded-full border border-white/5 bg-white/[0.02] backdrop-blur-md cursor-pointer">
-          <iconify-icon icon="solar:global-linear" className="text-sm" />
-          <span>EN</span>
-        </button>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setLangOpen((v) => !v)}
+            aria-haspopup="listbox"
+            aria-expanded={langOpen}
+            aria-label={`Language: ${languageMeta(lang).label}`}
+            className="flex items-center gap-1.5 text-xs text-white/60 hover:text-white transition-colors px-3 py-2 rounded-full border border-white/5 bg-white/[0.02] backdrop-blur-md cursor-pointer"
+          >
+            <iconify-icon icon="solar:global-linear" className="text-sm" />
+            <span>{languageMeta(lang).short}</span>
+          </button>
+          {langOpen && (
+            <>
+              {/* click-away */}
+              <div className="fixed inset-0 z-40" onClick={() => setLangOpen(false)} />
+              <ul
+                role="listbox"
+                className="absolute right-0 mt-2 z-50 min-w-[10rem] rounded-xl border border-white/10 bg-[#0d0f14]/95 backdrop-blur-xl py-1 shadow-2xl"
+              >
+                {SUPPORTED_LANGUAGES.map((l) => (
+                  <li key={l.code}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={l.code === lang}
+                      onClick={() => chooseLanguage(l.code)}
+                      className={`w-full flex items-center justify-between gap-3 px-3 py-2 text-sm transition-colors ${
+                        l.code === lang ? 'text-white bg-white/[0.06]' : 'text-white/70 hover:text-white hover:bg-white/[0.04]'
+                      }`}
+                    >
+                      <span>{l.label}</span>
+                      <span className="text-[10px] tracking-wide text-white/40">{l.short}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
 
         {!loggedIn ? (
           <>
@@ -178,16 +226,27 @@ export default function Navbar({ variant = 'dark', onOpenAuth }: NavbarProps) {
           {/* Language picker */}
           <div className="px-4 mt-4">
             <div className="border-t border-white/10 pt-4">
-              <button
-                type="button"
-                className="w-full flex items-center justify-between text-base text-white/80 hover:text-white hover:bg-white/[0.06] transition-colors rounded-xl px-4 py-3.5 min-h-[48px] cursor-pointer"
-              >
-                <span className="flex items-center gap-2.5">
-                  <iconify-icon icon="solar:global-linear" className="text-lg" />
-                  Language
-                </span>
-                <span className="text-sm text-white/50">EN</span>
-              </button>
+              <div className="flex items-center gap-2.5 px-4 py-2 text-base text-white/80">
+                <iconify-icon icon="solar:global-linear" className="text-lg" />
+                Language
+              </div>
+              <div className="flex flex-wrap gap-2 px-4 pt-1 pb-2">
+                {SUPPORTED_LANGUAGES.map((l) => (
+                  <button
+                    key={l.code}
+                    type="button"
+                    aria-pressed={l.code === lang}
+                    onClick={() => chooseLanguage(l.code)}
+                    className={`px-3 py-2 min-h-[40px] rounded-full text-sm border transition-colors cursor-pointer ${
+                      l.code === lang
+                        ? 'border-white/20 bg-white/[0.10] text-white'
+                        : 'border-white/10 bg-white/[0.02] text-white/70 hover:text-white'
+                    }`}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 

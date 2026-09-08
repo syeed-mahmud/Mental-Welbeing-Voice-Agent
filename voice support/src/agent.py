@@ -155,6 +155,50 @@ async def voice_support(ctx: JobContext) -> None:
     except (TypeError, ValueError):
         pass
 
+    # Browser-declared language. This is the only signal available for a
+    # FIRST-TIME caller — they have no profile row yet, so hydration cannot
+    # supply one. Takes precedence over the hydrated profile value because it
+    # reflects what the caller picked for this call.
+    try:
+        from agents.language import is_supported, normalize_language
+
+        declared = normalize_language((getattr(participant, "attributes", None) or {}).get("user_lang"))
+        if declared and is_supported(declared):
+            userdata.detected_language = declared
+            logger.info("caller declared language via attributes: %s", declared)
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("reading user_lang attribute failed: %s", exc)
+
+    # The read above usually loses a race: the browser calls setAttributes()
+    # only after room.connect() resolves, while we read attributes the moment
+    # wait_for_participant() returns. So also listen for the late arrival and
+    # apply it — before session.start() it just seeds userdata (the STT is
+    # built from it below); afterwards it retunes the live STT and TTS.
+    _session_ref: list = []
+
+    @ctx.room.on("participant_attributes_changed")
+    def _on_attributes_changed(changed: dict, part) -> None:
+        try:
+            if getattr(part, "identity", None) != getattr(participant, "identity", None):
+                return
+            if "user_lang" not in (changed or {}):
+                return
+            from agents.language import is_supported, normalize_language
+
+            declared = normalize_language(changed.get("user_lang"))
+            if not declared or not is_supported(declared):
+                return
+            if declared == userdata.detected_language:
+                return
+            userdata.detected_language = declared
+            logger.info("caller language arrived via attributes: %s", declared)
+            if _session_ref:
+                from agents.tools import apply_session_language
+
+                apply_session_language(_session_ref[0])
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("participant_attributes_changed handler failed: %s", exc)
+
     if user_id and userdata.user_id:
         logger.info(
             "hydrated returning caller",
@@ -200,9 +244,23 @@ async def voice_support(ctx: JobContext) -> None:
     }
     if not realtime:
         # Direct provider plugins — bypasses LiveKit Inference quota.
+        # Open the STT in the language we already know the caller speaks.
+        # resolve_stt_language returns "multi" for the 10 languages Deepgram's
+        # multilingual model covers (so they keep code-switching) and an
+        # explicit code for everything else — Bangla, Arabic, Tamil, Urdu and
+        # ~55 more, which `multi` cannot transcribe at all. When we know
+        # nothing this resolves to "multi" and the background detector below
+        # settles it from the caller's first couple of seconds of speech.
+        from agents.language import resolve_stt_language
+
+        stt_language = resolve_stt_language(userdata.detected_language)
+        logger.info(
+            "STT opening with language=%r (caller language=%r)",
+            stt_language, userdata.detected_language,
+        )
         session_kwargs["stt"] = deepgram.STT(
             model=STT_PROVIDER_MODEL,
-            language="multi",
+            language=stt_language,
         )
         session_kwargs["tts"] = cartesia.TTS(
             model=TTS_PROVIDER_MODEL,
@@ -214,9 +272,13 @@ async def voice_support(ctx: JobContext) -> None:
             # and is silently ignored by Sonic-3 — which flattened the voice.
             # Warm "content" baseline; the emotion layer shifts it per turn.
             emotion=["content"],
+            # Off: word timestamps only cover en/de/es/fr on sonic, and we run
+            # multilingual — leaving them on breaks the transcription sync.
+            word_timestamps=False,
         )
 
     session = AgentSession[SessionUserData](**session_kwargs)
+    _session_ref.append(session)
 
     # Pure-logging latency observability (per-turn e2e + session summary).
     # No behavior change; gated by LATENCY_METRICS env (default on).
@@ -276,6 +338,13 @@ async def voice_support(ctx: JobContext) -> None:
                     model=ai_coustics.EnhancerModel.SPARROW_S,
                 ),
             ),
+            # Disable TTS word-level transcription sync. Cartesia word_timestamps
+            # only support en/de/es/fr on sonic models; with Sonic-3 + multilingual
+            # (e.g. Bangla) the aligned-transcript synchronizer crashes
+            # (`assert _start_wall_time is not None`), which stalls the opening
+            # greeting ~30s and later drops user speech ("speech scheduling
+            # paused"). Transcription is still forwarded, just not word-synced.
+            text_output=room_io.TextOutputOptions(sync_transcription=False),
         ),
     )
 
@@ -284,6 +353,18 @@ async def voice_support(ctx: JobContext) -> None:
     # the reply critical path (background inference; agents read the latest).
     from agents.emotion import start_emotion
     start_emotion(session, ctx, participant)
+
+    # Automatic spoken-language detection. Races candidate languages against a
+    # few seconds of the caller's real speech and hands the winner to the STT
+    # on the next turn boundary. Needed because no provider auto-detects
+    # Bangla: Deepgram's own detect_language returns an EMPTY transcript for it
+    # and is refused by the streaming API outright. Runs off the reply critical
+    # path and fails open. See src/agents/language.py.
+    from agents.language import start_language_detection
+
+    start_language_detection(
+        session, ctx, participant, prefer=userdata.detected_language
+    )
 
 
 if __name__ == "__main__":

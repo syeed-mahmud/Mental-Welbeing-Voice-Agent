@@ -4,7 +4,10 @@ from workflows.handoff import prepare_handoff
 
 from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
+from .language import LanguageAwareMixin
+from .voice_tags import VoiceTagMixin, emotion_tag_prompt
 from .tools import (
+    apply_session_language,
     apply_voice_override,
     LOCATION_GUIDANCE,
     current_time,
@@ -75,10 +78,16 @@ Warm, calm, deliberate. Use natural pauses. A caller's silence is permission to 
 """.strip()
 
 
-class TherapistAgent(EmotionAwareMixin, Agent):
+class TherapistAgent(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Agent):
+    voice_role = "therapist"
+
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
-            instructions=THERAPIST_INSTRUCTIONS + LOCATION_GUIDANCE,
+            instructions=(
+                THERAPIST_INSTRUCTIONS
+                + LOCATION_GUIDANCE
+                + emotion_tag_prompt("therapist")
+            ),
             tools=[
                 current_time,
                 switch_language,
@@ -99,6 +108,10 @@ class TherapistAgent(EmotionAwareMixin, Agent):
         note_agent_entry(userdata, "therapist")
         await publish_agent_identity("therapist")
         apply_voice_override(self.session, "therapist")
+        # Was missing here — the Therapist is the ENTRY agent, so without this a
+        # returning caller whose profile says Bangla was greeted in English and
+        # recognised as English. The other three agents already did this.
+        apply_session_language(self.session)
 
         is_returning = bool(
             userdata.case_formulation

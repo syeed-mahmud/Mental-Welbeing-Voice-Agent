@@ -8,6 +8,8 @@ from workflows.handoff import prepare_handoff
 
 from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
+from .language import LanguageAwareMixin
+from .voice_tags import VoiceTagMixin, emotion_tag_prompt
 from .tasks import GAD7Task, PHQ9Task
 from .tools import (
     apply_session_language,
@@ -95,16 +97,23 @@ Clear, calm, professional. A bit more structured than the main therapist — you
 """.strip()
 
 
-class PsychologistAgent(EmotionAwareMixin, Agent):
+class PsychologistAgent(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Agent):
+    voice_role = "psychologist"
+
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
-            instructions=PSYCHOLOGIST_INSTRUCTIONS + LOCATION_GUIDANCE,
+            instructions=(
+                PSYCHOLOGIST_INSTRUCTIONS
+                + LOCATION_GUIDANCE
+                + emotion_tag_prompt("psychologist")
+            ),
             tts=cartesia.TTS(
                 model=TTS_PROVIDER_MODEL,
                 voice=TTS_VOICE_PSYCHOLOGIST,
                 language="en",
                 speed=1.0,
                 emotion=["content"],  # Sonic-3 vocab; old "positivity:low" was ignored
+                word_timestamps=False,  # multilingual: keeps transcription sync from breaking
             ),
             tools=[
                 current_time,

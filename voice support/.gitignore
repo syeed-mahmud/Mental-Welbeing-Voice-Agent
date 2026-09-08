@@ -1,5 +1,10 @@
 # Environments
+# Note: a bare `.env` pattern does NOT match `.env.local`, so cover the
+# whole family — .env.local holds the production secrets pushed with
+# `lk agent update-secrets --secrets-file=.env.local`.
 .env
+.env.*
+!.env.example
 .venv
 env/
 venv/

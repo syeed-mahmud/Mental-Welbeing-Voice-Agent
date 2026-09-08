@@ -28,12 +28,14 @@ import {
   type SafetyPlanRow,
   type ScreenerRow,
 } from '@/lib/profile';
+import { SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE, normalizeLanguage, setLanguageLocal } from '@/lib/language';
 import '@/styles/auth.css';
 
 interface SettingsDraft {
   firstName: string;
   lastName: string;
   phone: string;
+  preferred_language: string;
   consent_recording: boolean;
 }
 
@@ -159,6 +161,7 @@ export default function ProfilePage() {
         firstName,
         lastName,
         phone: prof?.phone ?? '',
+        preferred_language: normalizeLanguage(prof?.preferred_language) ?? DEFAULT_LANGUAGE,
         consent_recording: prof?.consent_recording ?? false,
       });
       const vp = prof?.voice_preferences ?? {};
@@ -203,8 +206,12 @@ export default function ProfilePage() {
     const result = await updateProfile(authUser.id, {
       full_name: joinName(draft.firstName, draft.lastName) || null,
       phone: draft.phone.trim() || null,
+      preferred_language: draft.preferred_language || DEFAULT_LANGUAGE,
       consent_recording: draft.consent_recording,
     });
+    // Mirror locally so the session page can pass it to the agent as a
+    // participant attribute before the profile query resolves.
+    setLanguageLocal(draft.preferred_language || DEFAULT_LANGUAGE);
     setSaving(false);
     if (!result.ok) {
       setSaveMsg({ kind: 'err', text: result.error || 'Save failed' });
@@ -509,7 +516,7 @@ export default function ProfilePage() {
                   <input className="k-input" value={email} readOnly />
                   <div style={{ marginTop: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>Email is managed by your sign-in provider.</div>
                 </div>
-                <div className="k-field" style={{ marginBottom: 0 }}>
+                <div className="k-field">
                   <label style={{ fontSize: '11px', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '8px' }}>Phone</label>
                   <input
                     className="k-input"
@@ -517,6 +524,21 @@ export default function ProfilePage() {
                     value={draft.phone}
                     onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
                   />
+                </div>
+                <div className="k-field" style={{ marginBottom: 0 }}>
+                  <label style={{ fontSize: '11px', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '8px' }}>Spoken language</label>
+                  <select
+                    className="k-input"
+                    value={draft.preferred_language}
+                    onChange={(e) => setDraft({ ...draft, preferred_language: e.target.value })}
+                  >
+                    {SUPPORTED_LANGUAGES.map((l) => (
+                      <option key={l.code} value={l.code}>{l.label}</option>
+                    ))}
+                  </select>
+                  <div style={{ marginTop: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>
+                    Sets the language your sessions start in. You can still switch mid-conversation just by speaking.
+                  </div>
                 </div>
               </section>
 

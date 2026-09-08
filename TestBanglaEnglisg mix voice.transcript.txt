@@ -1,0 +1,118 @@
+STT LANGUAGE TEST — Bangla/English code-switched recording
+==========================================================
+
+Source file : TestBanglaEnglisg mix voice.wav
+Format      : WAV, PCM 16-bit, stereo, 44100 Hz, 22.23 s
+Tested      : 2026-09-08
+STT model   : Deepgram nova-3 (batch /v1/listen, smart_format + punctuate)
+
+
+----------------------------------------------------------
+1. TRANSCRIPT — language="multi"   (what the agent ships today)
+----------------------------------------------------------
+Confidence reported by Deepgram: 0.8269
+
+So, आज के अमीर शरादीन campus है शिलाम, उन्हें catch करा हुई से, but it's
+kind of feel me depressed because अमीर शरादीन चेपुरेमान catch कर रही
+student विपूर्णिमान काचकोर है नायक. एकार एकार उन्हें उन्हें अमीर अमित
+too deepest रोबोस्ता है हर सियार की बुद्ध छोड़.
+
+Assessment: unusable. The Bangla is forced into Devanagari (Hindi) script
+and is nonsense. Only the standalone English words survive ("campus",
+"but it's kind of", "depressed", "student"). The reported confidence of
+0.83 is high enough that nothing downstream flags it as a failure.
+
+
+----------------------------------------------------------
+2. TRANSCRIPT — language="bn"      (after the fix)
+----------------------------------------------------------
+Confidence reported by Deepgram: 0.9727
+
+সো আজকে আমি সারাদিন ক্যাম্পাসে ছিলাম অনেক কাজ করা হইছে বাট ইটস কাইন্ড
+অফ ফিল্মি ডিপ্রেসড বিকজ আমি সারাদিন যে পরিমাণ কাজ করছি আমার পাশের
+স্টুডেন্ট ওই পরিমাণ কাজ করে নাই এ কারণে আমি একটু ডিপ্রেসড অবস্থায় আছি
+আর কি বুঝছো
+
+English gloss (for reference, not produced by the STT):
+  "So today I was on campus all day, got a lot of work done, but it's
+   kind of [making] me depressed because the amount of work I did all
+   day, the student next to me didn't do that much work — that's why
+   I'm in a bit of a depressed state, you know?"
+
+Assessment: accurate and complete. Embedded English words are
+transliterated into Bengali script (ক্যাম্পাস = campus, বাট = but,
+ইটস কাইন্ড অফ = it's kind of, ডিপ্রেসড = depressed, বিকজ = because,
+স্টুডেন্ট = student) with the meaning fully preserved. The LLM reads
+this without difficulty.
+
+
+----------------------------------------------------------
+3. AUTOMATIC LANGUAGE DETECTION  (src/agents/language.py)
+----------------------------------------------------------
+Candidates probed: bn, en, hi, ur, ar, ta
+Score = confidence x coverage; ties inside a 0.05 margin broken by
+candidate priority.
+
+  Window                        Winner   Scores
+  ----------------------------  ------   --------------------------------
+  Full 22 s                     bn       bn 0.973 | ur 0.610 | ta 0.504
+                                         hi 0.307 | en 0.230
+  Last 5 s (live detector)      bn       bn 0.976 | ur 0.676 | ta 0.573
+  First 5 s (fires early)       bn       bn 0.889 | ta 0.678 | en 0.656
+                                         ur 0.642
+
+Result: bn in all three windows, by a 0.36 margin over the runner-up on
+the full clip — no tiebreak required. Resolved STT language: "bn".
+
+
+----------------------------------------------------------
+4. DOWNSTREAM EFFECT — same audio, both transcripts, through the
+   real THERAPIST_INSTRUCTIONS prompt (gemini-3.7-flash)
+----------------------------------------------------------
+Both transcripts caused the LLM to correctly call
+switch_language("bn") and to emit a valid [sympathetic] voice tag.
+Both replies are fluent Bangla. The CONTENT is where they diverge.
+
+From the garbled ("multi") transcript:
+  সারাদিন ক্যাম্পাসে একা এত পরিশ্রম করা আর অন্যদের সেভাবে পাশে না
+  পাওয়া সত্যিই খুব ক্লান্তিকর আর নিঃসঙ্গতার। এই পুরো চাপের মধ্যে কোন
+  দিকটা আপনার কাছে সবচেয়ে বেশি ভারী লাগছে?
+
+  Gloss: "Working so hard alone on campus all day and NOT HAVING
+  OTHERS BY YOUR SIDE is really exhausting and lonely. Which part of
+  all this pressure feels heaviest to you?"
+
+  -> Invents a loneliness / lack-of-support theme. The speaker never
+     said that.
+
+From the correct ("bn") transcript:
+  সারাদিন এত পরিশ্রম করার পর যখন দেখলেন পাশের জন তেমন কিছুই করল না,
+  তখন মন খারাপ হওয়া বা নিজেকে নিঃস্ব লাগা খুবই স্বাভাবিক। এই বিষয়টা
+  কি আপনার মধ্যে এক ধরনের অন্যায্যতার অনুভূতি তৈরি করছে, নাকি একা এত
+  চাপ নেওয়ার ক্লান্তিটা বেশি লাগছে?
+
+  Gloss: "After working so hard all day, when you saw THE PERSON NEXT
+  TO YOU DIDN'T DO MUCH, it's completely natural to feel low. Is this
+  creating a sense of UNFAIRNESS in you, or is it more the exhaustion
+  of carrying so much alone?"
+
+  -> Correctly identifies the actual material: social comparison and
+     unfairness. Asks an apt follow-up.
+
+
+----------------------------------------------------------
+5. WHY THIS FAILURE MODE IS EASY TO MISS
+----------------------------------------------------------
+The broken path does not produce visibly broken output. It produces
+confident, well-formed, empathic-sounding Bangla about the wrong
+subject. The agent's own first instruction is "Reflective listening
+before any question. Mirror back what you heard in your own words" —
+and on the garbled transcript it mirrors back something the caller
+never said.
+
+Testing guidance: do NOT judge by the agent's reply, which sounds
+correct either way. Judge by the transcript of the CALLER's own words
+(role='user' in public.messages, or the transcript panel):
+
+  Bengali script   আজকে ...   (U+0980-U+09FF)  -> working correctly
+  Devanagari       आज के ...   (U+0900-U+097F)  -> still broken

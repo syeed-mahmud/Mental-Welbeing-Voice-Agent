@@ -8,6 +8,8 @@ from config import TTS_PROVIDER_MODEL, TTS_VOICE_CRISIS
 from workflows.handoff import prepare_handoff
 
 from .hydration import note_agent_entry
+from .language import LanguageAwareMixin
+from .voice_tags import VoiceTagMixin, emotion_tag_prompt
 from .tasks import SafetyPlanTask
 from .tools import (
     apply_session_language,
@@ -97,16 +99,24 @@ Slow, warm, grounded. Your voice is their anchor. Silence is fine — let it bre
 """.strip()
 
 
-class CrisisAgent(Agent):
+class CrisisAgent(VoiceTagMixin, LanguageAwareMixin, Agent):
+    voice_role = "crisis"
+
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
         super().__init__(
-            instructions=CRISIS_INSTRUCTIONS + LOCATION_GUIDANCE + CRISIS_LOCATION_GUIDANCE,
+            instructions=(
+                CRISIS_INSTRUCTIONS
+                + LOCATION_GUIDANCE
+                + CRISIS_LOCATION_GUIDANCE
+                + emotion_tag_prompt("crisis")
+            ),
             tts=cartesia.TTS(
                 model=TTS_PROVIDER_MODEL,
                 voice=TTS_VOICE_CRISIS,
                 language="en",
                 speed=0.75,
                 emotion=["calm"],  # Sonic-3 vocab; old "positivity:low" was ignored
+                word_timestamps=False,  # multilingual: keeps transcription sync from breaking
             ),
             tools=[current_time, switch_language, web_search, find_nearby_places, get_travel_estimate, where_am_i, request_appointment],
             chat_ctx=chat_ctx,

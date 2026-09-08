@@ -18,7 +18,7 @@ export default function CapabilitiesSection() {
   const items = [
     { icon: 'solar:magnifer-linear', name: 'Real-time web search', text: 'Looks things up live — a therapist in your city, a current helpline number, an evidence-based technique — instead of guessing.' },
     { icon: 'solar:calendar-mark-linear', name: 'Book a real appointment', text: 'Found a provider you like? It sends a Google Calendar invite to your email, date and time confirmed out loud first.' },
-    { icon: 'solar:global-linear', name: 'Speaks your language', text: 'English and Bangla today, and it can switch mid-conversation — each specialist keeps its own natural voice.' },
+    { icon: 'solar:global-linear', name: 'Multilingual support', text: 'Speak whichever language comes naturally — it works out which one you are using and can switch mid-conversation, while each specialist keeps its own natural voice.' },
     { icon: 'solar:heart-pulse-linear', name: 'Hears how you feel', text: 'Senses tone and distress in your voice in real time, so it can slow down and soften when you need it.' },
     { icon: 'solar:notebook-bookmark-linear', name: 'Remembers you', text: 'Opt in and it carries your history forward — the people you mention, what you worked on — so you never start from scratch.' },
     { icon: 'solar:map-point-wave-linear', name: 'Finds help nearby', text: 'From your location: the closest clinic, pharmacy, or a quiet green space — with real travel time and directions.' },

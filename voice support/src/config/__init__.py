@@ -1,7 +1,9 @@
 from .models import (
     JUDGE_MODEL,
     STT_MODEL,
+    STT_MULTI_LANGUAGES,
     STT_PROVIDER_MODEL,
+    STT_SUPPORTED_LANGUAGES,
     TTS_MODEL,
     TTS_MODEL_NAME,
     TTS_PROVIDER_MODEL,
@@ -18,7 +20,9 @@ from .userdata import ScreenerSnapshot, SessionUserData
 __all__ = [
     "JUDGE_MODEL",
     "STT_MODEL",
+    "STT_MULTI_LANGUAGES",
     "STT_PROVIDER_MODEL",
+    "STT_SUPPORTED_LANGUAGES",
     "TTS_MODEL",
     "TTS_MODEL_NAME",
     "TTS_PROVIDER_MODEL",

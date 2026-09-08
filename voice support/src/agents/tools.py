@@ -151,17 +151,99 @@ def apply_voice_override(session, role: str) -> None:
         logger.warning("apply_voice_override TTS failed (role=%s): %s", role, exc)
 
 
+def _effective_stt(session):
+    """The STT instance the session is actually recognising with.
+
+    Mirrors _effective_tts. No agent sets its own stt= today, so this resolves
+    to the session-level instance, but the agent-level check keeps it correct if
+    one ever does.
+    """
+    try:
+        agent_stt = session.current_agent.stt
+        if not isinstance(agent_stt, NotGiven) and agent_stt is not None:
+            return agent_stt
+    except Exception:  # noqa: BLE001
+        pass
+    return getattr(session, "stt", None)
+
+
+def apply_stt_language(session, code: str | None) -> str | None:
+    """Point the STT at the language needed to recognise `code`.
+
+    Returns the value actually sent to Deepgram ("multi" or a base code), or
+    None if nothing was applied.
+
+    In-set languages resolve to "multi" so the multilingual model keeps
+    code-switching for them — that is the behaviour the comment in
+    switch_language protects. Out-of-set languages (bn, ar, ta, ur, …) are
+    named explicitly, because `multi` physically cannot emit their script and
+    silently mis-transcribes them into the nearest in-set language instead.
+    """
+    from .language import resolve_stt_language  # noqa: PLC0415 - avoids import cycle
+
+    target = resolve_stt_language(code)
+    try:
+        stt = _effective_stt(session)
+        if stt is None or not hasattr(stt, "update_options"):
+            return None
+        current = getattr(getattr(stt, "_opts", None), "language", None)
+        if current is not None and str(current) == target:
+            return target  # already there; don't churn the websocket
+        stt.update_options(language=target)
+        logger.info("STT language -> %r (requested %r)", target, code)
+        return target
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("apply_stt_language(%r) failed: %s", code, exc)
+        return None
+
+
+def apply_pending_stt_language(session) -> str | None:
+    """Apply a language the background detector resolved, if any.
+
+    Called from a turn hook rather than from the detector itself: Deepgram's
+    update_options() reconnects the websocket, and doing that mid-utterance can
+    drop the caller's audio. Returns the language applied, or None.
+    """
+    detector = getattr(session, "_language_detector", None)
+    if detector is None:
+        return None
+    try:
+        lang = detector.take_pending()
+        if not lang:
+            return None
+        userdata = getattr(session, "userdata", None)
+        if userdata is not None and hasattr(userdata, "detected_language"):
+            userdata.detected_language = lang
+        apply_stt_language(session, lang)
+        try:
+            tts = _effective_tts(session)
+            if tts is not None and hasattr(tts, "update_options"):
+                tts.update_options(language=lang)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("pending language TTS update failed: %s", exc)
+        logger.info("auto-detected caller language: %s", lang)
+        return lang
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("apply_pending_stt_language failed: %s", exc)
+        return None
+
+
 def apply_session_language(session) -> None:
-    """Re-apply userdata.detected_language to the active TTS/STT.
+    """Re-apply userdata.detected_language to the active TTS and STT.
 
     Per-agent TTS overrides create fresh TTS instances on handoff — they
     default to English. If the caller switched language earlier, call this
     from the new agent's on_enter to restore the spoken language without
     requiring the LLM to invoke switch_language all over again.
+
+    Unlike the previous version this does NOT skip "en": skipping it meant the
+    spoken language could never be restored *to* English after a switch away
+    from it. It also now restores the STT language, so a Bangla caller stays
+    understood across a handoff and not just spoken to.
     """
     userdata = getattr(session, "userdata", None)
     code = getattr(userdata, "detected_language", "en") if userdata else "en"
-    if not code or code == "en":
+    if not code:
         return
     try:
         tts = _effective_tts(session)
@@ -169,8 +251,7 @@ def apply_session_language(session) -> None:
             tts.update_options(language=code)
     except Exception as exc:  # noqa: BLE001
         logger.warning("apply_session_language TTS failed: %s", exc)
-    # STT stays multilingual ("multi") on purpose — see switch_language. We only
-    # restore the spoken (TTS) language on handoff, never narrow recognition.
+    apply_stt_language(session, code)
 
 
 @function_tool()
@@ -183,7 +264,17 @@ async def switch_language(context: RunContext, language_code: str) -> str:
         language_code: BCP-47 code, e.g. "en", "es", "bn", "hi", "ar". Also
             accepts two-letter ISO codes and language names like "english".
     """
-    code = language_code.strip().lower()
+    from .language import is_supported, normalize_language  # noqa: PLC0415
+
+    code = normalize_language(language_code)
+    if code is None:
+        return "I couldn't read that language code. Continuing in the current language."
+    if not is_supported(code):
+        logger.warning("switch_language: %r is not a supported language", language_code)
+        return (
+            f"I can't switch to {language_code!r} — it isn't supported on this line. "
+            "Continue in the current language."
+        )
 
     session = context.session
     userdata = getattr(session, "userdata", None)
@@ -197,12 +288,37 @@ async def switch_language(context: RunContext, language_code: str) -> str:
     except Exception as exc:  # noqa: BLE001
         logger.warning("TTS update_options(language=%r) failed: %s", code, exc)
 
-    # Deliberately DO NOT narrow the STT to `code`. It runs in multilingual
-    # mode ("multi") so it keeps recognising whatever the caller speaks next,
-    # including switching back. Locking STT to one language was the bug that
-    # left the agent deaf to other languages after a switch (voice only —
-    # typed text bypasses STT, which is why text kept working).
-    return f"Now speaking {code}. Keep following the caller if they change language again."
+    # Narrow the STT only when the language is OUTSIDE Deepgram's 10-language
+    # multi set. For in-set languages this resolves back to "multi", so they
+    # keep code-switching — that is the original fix this comment used to
+    # describe ("locking STT to one language was the bug that left the agent
+    # deaf to other languages after a switch"). That reasoning holds for the
+    # ten languages `multi` actually covers, and is inverted for the rest:
+    # `multi` cannot emit Bengali/Arabic/Tamil script at all, so leaving it on
+    # multi is exactly what made the agent deaf to Bangla. Verified: Bangla via
+    # multi returns Devanagari nonsense at 0.73 confidence; via language="bn"
+    # it returns the exact sentence at 0.994.
+    applied = apply_stt_language(session, code)
+
+    # Persist so the NEXT session starts in the right language instead of
+    # needing another mid-call switch. Best-effort; anonymous callers no-op.
+    if userdata is not None and getattr(userdata, "user_id", None) and storage.is_enabled():
+        try:
+            await storage.upsert_profile_fields(
+                userdata.user_id, {"preferred_language": code}
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("persisting preferred_language=%r failed: %s", code, exc)
+
+    if applied == "multi":
+        return (
+            f"Now speaking {code}. Recognition stays multilingual, so keep "
+            "following the caller if they change language again."
+        )
+    return (
+        f"Now speaking and listening in {code}. If the caller switches to a "
+        "different language, invoke this again with the new code."
+    )
 
 
 # tone name → (Sonic-3 emotion, speed). All safe for a support agent.
