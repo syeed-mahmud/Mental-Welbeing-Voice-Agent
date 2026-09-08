@@ -20,7 +20,6 @@ import {
   screenerItems,
   severityTone,
   exportScreenerPdf,
-  exportScreenerJson,
   RESPONSE_LABELS,
   AGENT_VOICES,
   type ProfileRow,
@@ -590,7 +589,7 @@ export default function ProfilePage() {
 
                 <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '14px', lineHeight: 1.7, maxWidth: '600px', marginBottom: '20px' }}>
                   Results from PHQ-9 (depression) and GAD-7 (anxiety) screeners taken with Kensho.
-                  Tap a row for the full breakdown, or export as PDF / JSON to share with a clinician.
+                  Tap a row for the full breakdown, or export as PDF to share with a clinician.
                 </p>
 
                 {screenerHistory.length === 0 ? (
@@ -673,15 +672,6 @@ export default function ProfilePage() {
                                 >
                                   <iconify-icon icon="solar:printer-linear" style={{ fontSize: '15px' }} />
                                   <span>Export PDF</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="k-btn-ghost cursor-pointer"
-                                  onClick={() => exportScreenerJson(s)}
-                                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                                >
-                                  <iconify-icon icon="solar:download-linear" style={{ fontSize: '15px' }} />
-                                  <span>Export JSON</span>
                                 </button>
                               </div>
                             </div>

@@ -294,20 +294,6 @@ export function exportScreenerPdf(s: ScreenerRow, callerName: string): void {
   }, 200);
 }
 
-/** Download a single screener as JSON. */
-export function exportScreenerJson(s: ScreenerRow): void {
-  const fileName = `${s.screener_type}-${s.administered_at.slice(0, 10)}.json`;
-  const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
 export interface ProfileUpdate {
   full_name?: string | null;
   phone?: string | null;
