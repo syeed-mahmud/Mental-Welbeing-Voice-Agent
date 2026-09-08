@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 
 from livekit.agents import AgentTask, RunContext, function_tool
 
+from ..identity import CONFIDENTIALITY_GUIDANCE_TASK
+
 SAFETY_PLAN_INSTRUCTIONS = """
 You are running a brief, structured safety plan with a caller who has just been supported through a crisis. Your job is to collect four pieces of information in any order, one at a time, and confirm them back.
 
@@ -51,7 +53,7 @@ class SafetyPlanTask(AgentTask[SafetyPlanResult]):
 
     def __init__(self, chat_ctx=None) -> None:
         super().__init__(
-            instructions=SAFETY_PLAN_INSTRUCTIONS,
+            instructions=SAFETY_PLAN_INSTRUCTIONS + CONFIDENTIALITY_GUIDANCE_TASK,
             chat_ctx=chat_ctx,
         )
         self._collected: dict[str, list[str]] = {}

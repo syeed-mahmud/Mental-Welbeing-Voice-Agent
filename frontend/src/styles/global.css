@@ -26,11 +26,16 @@ body { font-feature-settings: "ss01", "cv11"; }
 @keyframes ring-pulse { 0%{transform:scale(.85);opacity:.55} 100%{transform:scale(1.6);opacity:0} }
 .ring-pulse { animation:ring-pulse 3.2s ease-out infinite; }
 
+/* Auth card mode switch (sign in → forgot → sent → set password): a short
+   rise-and-fade so the change reads as a state change, not a reload. */
+@keyframes auth-mode-in { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.auth-mode-in { animation:auth-mode-in .22s ease-out both; }
 @keyframes dot-blink { 0%,100%{opacity:.35} 50%{opacity:1} }
 .dot-blink { animation:dot-blink 1.4s ease-in-out infinite; }
 
 @media(prefers-reduced-motion:reduce){
   .bar,.orb-breathe,.ring-pulse,.dot-blink{animation:none!important}
+  .auth-mode-in{animation:none!important}
   html{scroll-behavior:auto}
 }
 
@@ -107,6 +112,22 @@ body { font-feature-settings: "ss01", "cv11"; }
 .voice-popup-root[data-state="speaking"] .voice-agent-status { color:#67E8F9;text-shadow:0 0 16px rgba(6,182,212,.6) }
 .voice-agent-title { color:#fff;font-family:'Lora',serif;font-size:clamp(36px,5vw,56px);font-weight:400;letter-spacing:-.02em;line-height:1.05;margin:0 0 12px;text-shadow:0 2px 32px rgba(5,5,7,.85),0 1px 4px rgba(5,5,7,.6) }
 .voice-agent-subtitle { color:rgba(255,255,255,.5);font-size:15px;max-width:480px;line-height:1.6;margin:0;text-shadow:0 1px 24px rgba(5,5,7,.9),0 1px 4px rgba(5,5,7,.7) }
+/* Multilingual guide line under the session subtitle. Piggybacks on
+   .voice-agent-subtitle so it inherits the same show/hide transition tied to
+   data-session, then overrides colour/size to read as a brighter hint. */
+.voice-agent-hint {
+    display: flex; align-items: flex-start; gap: 8px;
+    justify-content: center;
+    color: rgba(255,255,255,0.82);
+    font-size: 13.5px; line-height: 1.55;
+    max-width: 460px;
+    margin-top: 14px;
+}
+.voice-agent-hint iconify-icon { font-size: 15px; flex: 0 0 auto; margin-top: 2px; opacity: 0.7; }
+.voice-agent-hint strong { color: #fff; font-weight: 600; }
+@media (max-width: 640px) {
+    .voice-agent-hint { font-size: 12.5px; max-width: 88%; text-align: left; }
+}
 
 /* Composer */
 .voice-composer { display:flex;align-items:center;gap:10px;width:min(720px,100%);padding:8px 8px 8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(20,20,26,.6);backdrop-filter:blur(16px);box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.04) }

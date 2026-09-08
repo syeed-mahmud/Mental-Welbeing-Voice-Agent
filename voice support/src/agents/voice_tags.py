@@ -278,22 +278,47 @@ class VoiceTagMixin:
     async def transcription_node(  # type: ignore[override]
         self, text: AsyncIterable[Any], model_settings: "ModelSettings"
     ):
-        stripped = False
+        """Strip the leading tag from the transcript stream.
+
+        Buffers — never drops — while the head of the stream is undecided. The
+        previous version discarded a delta that opened a tag without closing it
+        (e.g. "[s"), then let the next delta ("ympathetic] Thank you…") through
+        untouched, so half a tag reached the frontend transcript, the chat
+        history, and the messages table — and strip_emotion_tag() could not
+        catch it because it was no longer a well-formed tag. Same buffering
+        rule as tts_node above. The first emitted segment may lose TimedString
+        timing; word timestamps are disabled in this project anyway.
+        """
+        buf = ""
+        decided = False
         async for delta in text:
-            if not stripped and delta:
-                candidate = str(delta)
-                head = candidate.lstrip()
-                if head.startswith("["):
-                    if "]" not in head:
-                        continue               # tag split across deltas; drop
-                    _, rest = split_leading_tag(candidate)
-                    stripped = True
-                    if not rest:
-                        continue
+            if decided:
+                yield delta
+                continue
+            if not delta:
+                continue
+            buf += str(delta)
+            head = buf.lstrip()
+            if not head:
+                continue                       # whitespace only so far
+            if not head.startswith("["):
+                decided = True                 # untagged — flush as-is
+                yield buf
+                buf = ""
+                continue
+            if "]" in head:
+                _, rest = split_leading_tag(buf)
+                decided = True
+                buf = ""
+                if rest:
                     yield rest
-                    continue
-                stripped = True
-            yield delta
+                continue
+            if len(head) > _MAX_TAG_CHARS:
+                decided = True                 # unclosed '[' — treat as prose
+                yield buf
+                buf = ""
+        if not decided and buf:
+            yield buf                          # stream ended mid-buffer
 
 
 # ---------------------------------------------------------------------------

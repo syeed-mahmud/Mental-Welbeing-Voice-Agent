@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 
 from livekit.agents import AgentTask, RunContext, function_tool
 
+from ..identity import CONFIDENTIALITY_GUIDANCE_TASK
+
 PHQ9_INSTRUCTIONS = """
 You are administering the PHQ-9 depression screener, one question at a time.
 
@@ -83,7 +85,7 @@ class PHQ9Task(AgentTask[PHQ9Result]):
     """Nine-question PHQ-9. Returns a typed PHQ9Result."""
 
     def __init__(self, chat_ctx=None) -> None:
-        super().__init__(instructions=PHQ9_INSTRUCTIONS, chat_ctx=chat_ctx)
+        super().__init__(instructions=PHQ9_INSTRUCTIONS + CONFIDENTIALITY_GUIDANCE_TASK, chat_ctx=chat_ctx)
         self._responses: dict[int, int] = {}
 
     async def on_enter(self) -> None:

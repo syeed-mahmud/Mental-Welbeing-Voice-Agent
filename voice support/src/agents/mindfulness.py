@@ -7,6 +7,7 @@ from workflows.handoff import prepare_handoff
 from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
 from .language import LanguageAwareMixin
+from .identity import CONFIDENTIALITY_GUIDANCE, maker_guidance
 from .voice_tags import VoiceTagMixin, emotion_tag_prompt
 from .tools import (
     apply_session_language,
@@ -92,6 +93,8 @@ class MindfulnessCoach(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Age
                 MINDFULNESS_INSTRUCTIONS
                 + LOCATION_GUIDANCE
                 + emotion_tag_prompt("mindfulness")
+                + maker_guidance("mindfulness")
+                + CONFIDENTIALITY_GUIDANCE
             ),
             tts=cartesia.TTS(
                 model=TTS_PROVIDER_MODEL,

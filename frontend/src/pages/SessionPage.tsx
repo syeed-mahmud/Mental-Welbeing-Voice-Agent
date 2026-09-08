@@ -609,6 +609,10 @@ export default function SessionPage() {
                     <p className="voice-agent-subtitle">
                         A calm voice for the hard moments. Sessions are private — recordings are off by default.
                     </p>
+                    <p className="voice-agent-subtitle voice-agent-hint">
+                        <iconify-icon icon="solar:lightbulb-linear" aria-hidden="true" />
+                        <span><strong>Tips.</strong> To speak another language, just ask the agent to switch at the start — or say it in your own language and it will follow.</span>
+                    </p>
                     {sessionState === 'off' && (
                         <button
                             type="button"

@@ -9,6 +9,7 @@ from workflows.handoff import prepare_handoff
 
 from .hydration import note_agent_entry
 from .language import LanguageAwareMixin
+from .identity import CONFIDENTIALITY_GUIDANCE, maker_guidance
 from .voice_tags import VoiceTagMixin, emotion_tag_prompt
 from .tasks import SafetyPlanTask
 from .tools import (
@@ -109,6 +110,8 @@ class CrisisAgent(VoiceTagMixin, LanguageAwareMixin, Agent):
                 + LOCATION_GUIDANCE
                 + CRISIS_LOCATION_GUIDANCE
                 + emotion_tag_prompt("crisis")
+                + maker_guidance("crisis")
+                + CONFIDENTIALITY_GUIDANCE
             ),
             tts=cartesia.TTS(
                 model=TTS_PROVIDER_MODEL,

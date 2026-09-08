@@ -1,5 +1,6 @@
 """Scheduling tool tests — behavior of request_appointment without having to
-spin up a full agent session. Stubs RunContext enough to exercise:
+spin up a full agent session. Calls the pure `_request_appointment` directly
+(the @function_tool wrapper is one line of glue) to exercise:
   1) no-webhook polite fallback,
   2) invalid email rejection,
   3) invalid ISO datetime rejection,
@@ -8,19 +9,12 @@ spin up a full agent session. Stubs RunContext enough to exercise:
 
 import sys
 from pathlib import Path
-from types import SimpleNamespace
-
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from agents import tools as tools_module  # noqa: E402
 from config import SessionUserData  # noqa: E402
-
-
-def _fake_run_context(userdata: SessionUserData) -> SimpleNamespace:
-    session = SimpleNamespace(userdata=userdata)
-    return SimpleNamespace(session=session)
 
 
 @pytest.mark.asyncio
@@ -35,11 +29,9 @@ async def test_request_appointment_rejects_invalid_email(monkeypatch) -> None:
     monkeypatch.setattr(tools_module, "_post_json", fake_post)
 
     userdata = SessionUserData()
-    ctx = _fake_run_context(userdata)
 
-    raw = tools_module.request_appointment.fnc
-    message = await raw(
-        ctx,
+    message = await tools_module._request_appointment(
+        userdata,
         caller_name="Amir",
         caller_email="not-an-email",
         provider_name="Lifespring",
@@ -63,11 +55,9 @@ async def test_request_appointment_rejects_unparseable_start(monkeypatch) -> Non
     monkeypatch.setattr(tools_module, "_post_json", fake_post)
 
     userdata = SessionUserData()
-    ctx = _fake_run_context(userdata)
 
-    raw = tools_module.request_appointment.fnc
-    message = await raw(
-        ctx,
+    message = await tools_module._request_appointment(
+        userdata,
         caller_name="Amir",
         caller_email="amir@example.com",
         provider_name="Lifespring",
@@ -83,11 +73,9 @@ async def test_request_appointment_no_webhook_returns_polite_fallback(monkeypatc
     monkeypatch.delenv("APPOINTMENT_WEBHOOK_URL", raising=False)
 
     userdata = SessionUserData(top_concern="anxiety")
-    ctx = _fake_run_context(userdata)
 
-    raw = tools_module.request_appointment.fnc
-    message = await raw(
-        ctx,
+    message = await tools_module._request_appointment(
+        userdata,
         caller_name="Amir",
         caller_email="amir@example.com",
         provider_name="Lifespring",
@@ -117,11 +105,9 @@ async def test_request_appointment_posts_expected_payload(monkeypatch) -> None:
     monkeypatch.setattr(tools_module, "_post_json", fake_post)
 
     userdata = SessionUserData(top_concern="anxiety")
-    ctx = _fake_run_context(userdata)
 
-    raw = tools_module.request_appointment.fnc
-    message = await raw(
-        ctx,
+    message = await tools_module._request_appointment(
+        userdata,
         caller_name="Amir Rahman",
         caller_email="amir@example.com",
         provider_name="Lifespring",

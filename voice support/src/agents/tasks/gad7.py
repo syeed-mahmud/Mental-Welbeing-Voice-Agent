@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 
 from livekit.agents import AgentTask, RunContext, function_tool
 
+from ..identity import CONFIDENTIALITY_GUIDANCE_TASK
+
 GAD7_INSTRUCTIONS = """
 You are administering the GAD-7 anxiety screener, one question at a time.
 
@@ -67,7 +69,7 @@ class GAD7Task(AgentTask[GAD7Result]):
     """Seven-question GAD-7. Returns a typed GAD7Result."""
 
     def __init__(self, chat_ctx=None) -> None:
-        super().__init__(instructions=GAD7_INSTRUCTIONS, chat_ctx=chat_ctx)
+        super().__init__(instructions=GAD7_INSTRUCTIONS + CONFIDENTIALITY_GUIDANCE_TASK, chat_ctx=chat_ctx)
         self._responses: dict[int, int] = {}
 
     async def on_enter(self) -> None:

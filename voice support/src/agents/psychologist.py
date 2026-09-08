@@ -9,6 +9,7 @@ from workflows.handoff import prepare_handoff
 from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
 from .language import LanguageAwareMixin
+from .identity import CONFIDENTIALITY_GUIDANCE, maker_guidance
 from .voice_tags import VoiceTagMixin, emotion_tag_prompt
 from .tasks import GAD7Task, PHQ9Task
 from .tools import (
@@ -106,6 +107,8 @@ class PsychologistAgent(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Ag
                 PSYCHOLOGIST_INSTRUCTIONS
                 + LOCATION_GUIDANCE
                 + emotion_tag_prompt("psychologist")
+                + maker_guidance("psychologist")
+                + CONFIDENTIALITY_GUIDANCE
             ),
             tts=cartesia.TTS(
                 model=TTS_PROVIDER_MODEL,

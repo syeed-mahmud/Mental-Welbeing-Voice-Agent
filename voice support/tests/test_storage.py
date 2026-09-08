@@ -303,7 +303,7 @@ def test_case_formulation_from_row_defaults_jsonb() -> None:
     )
     assert cf.is_active is True
     assert cf.text.startswith("Returning")
-    assert cf.family_members == []
+    assert cf.known_people == []  # DB column is still family_members; attribute was renamed
     assert cf.trauma_timeline == []
     assert cf.treatment_goals == []
 

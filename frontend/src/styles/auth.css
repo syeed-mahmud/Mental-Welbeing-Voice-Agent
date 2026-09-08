@@ -1324,6 +1324,24 @@ body {
     text-shadow: 0 2px 32px rgba(5,5,7,0.85), 0 1px 4px rgba(5,5,7,0.6);
 }
 
+/* Multilingual guide line under the session subtitle. Piggybacks on
+   .voice-agent-subtitle so it inherits the same show/hide transition tied to
+   data-session, then overrides colour/size to read as a brighter hint. */
+.voice-agent-hint {
+    display: flex; align-items: flex-start; gap: 8px;
+    justify-content: center;
+    color: rgba(255,255,255,0.82);
+    font-size: 13.5px; line-height: 1.55;
+    max-width: 460px;
+    margin-top: 14px;
+}
+.voice-agent-hint iconify-icon { font-size: 15px; flex: 0 0 auto; margin-top: 2px; opacity: 0.7; }
+.voice-agent-hint strong { color: #fff; font-weight: 600; }
+@media (max-width: 640px) {
+    .voice-agent-hint { font-size: 12.5px; max-width: 88%; text-align: left; }
+}
+
+
 .voice-hud-bottom {
     display: flex; flex-direction: column; align-items: center; gap: 16px;
 }

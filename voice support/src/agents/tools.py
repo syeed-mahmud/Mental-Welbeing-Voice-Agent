@@ -976,9 +976,9 @@ def _brave_web_search(
     return "\n\n".join(formatted)
 
 
-@function_tool()
-async def request_appointment(
-    context: RunContext,
+async def _request_appointment(
+    userdata,
+    *,
     caller_name: str,
     caller_email: str,
     provider_name: str,
@@ -986,36 +986,11 @@ async def request_appointment(
     duration_minutes: int = 30,
     concern_summary: str = "",
 ) -> str:
-    """Request a tentative appointment for the caller with a mental-health
-    provider. Posts a JSON payload to APPOINTMENT_WEBHOOK_URL so an external
-    automation (typically a Zapier Zap) can create a Google Calendar event
-    with the caller added as an attendee. Google Calendar then emails the
-    invite to the caller automatically — no separate mail step needed.
-
-    Call this ONLY after you have collected all four of these from the caller,
-    spoken back to them, and they have confirmed:
-      - their full name (even if userdata already has it, re-confirm)
-      - their email address (spelled out letter-by-letter)
-      - the provider they want to book with
-      - their preferred start time, as an absolute date and time
-
-    If anything is ambiguous or malformed, do NOT invoke this tool — ask the
-    caller again first.
-
-    Args:
-        caller_name: The caller's first and last name.
-        caller_email: The caller's email address. Must be a valid email — this
-            is where Google Calendar will send the invite. Do not invent one.
-        provider_name: Name of the therapist, clinic, or psychologist (for
-            example "Lifespring", "Dr. Rahim Khan").
-        preferred_start_iso: The caller's preferred start time in ISO 8601
-            format, including timezone offset if known. Examples:
-            "2026-04-29T10:00:00+06:00", "2026-05-02T14:30:00-04:00". Use the
-            current_time tool first if you need to resolve a relative date.
-        duration_minutes: Length of the requested slot in minutes. Default 30.
-        concern_summary: Short free-text summary of why they are reaching out.
-            One or two sentences, omit personal identifiers.
-    """
+    """Pure logic for the request_appointment tool — testable without an
+    Agent or RunContext. Same split as _update_profile / _recall_memory: the
+    @function_tool wrapper below is one line of glue, so tests never reach
+    inside the FunctionTool object (whose attributes changed across SDK
+    versions and broke the old `.fnc` access)."""
     caller_email = caller_email.strip()
     if not EMAIL_RE.match(caller_email):
         return (
@@ -1034,7 +1009,6 @@ async def request_appointment(
     if duration_minutes <= 0 or duration_minutes > 240:
         duration_minutes = 30
 
-    userdata = getattr(context.session, "userdata", None)
     if userdata is not None:
         if hasattr(userdata, "caller_name") and caller_name:
             userdata.caller_name = caller_name
@@ -1126,6 +1100,56 @@ async def request_appointment(
         "Is there anything else I can help with?"
     )
 
+
+@function_tool()
+async def request_appointment(
+    context: RunContext,
+    caller_name: str,
+    caller_email: str,
+    provider_name: str,
+    preferred_start_iso: str,
+    duration_minutes: int = 30,
+    concern_summary: str = "",
+) -> str:
+    """Request a tentative appointment for the caller with a mental-health
+    provider. Posts a JSON payload to APPOINTMENT_WEBHOOK_URL so an external
+    automation (typically a Zapier Zap) can create a Google Calendar event
+    with the caller added as an attendee. Google Calendar then emails the
+    invite to the caller automatically — no separate mail step needed.
+
+    Call this ONLY after you have collected all four of these from the caller,
+    spoken back to them, and they have confirmed:
+      - their full name (even if userdata already has it, re-confirm)
+      - their email address (spelled out letter-by-letter)
+      - the provider they want to book with
+      - their preferred start time, as an absolute date and time
+
+    If anything is ambiguous or malformed, do NOT invoke this tool — ask the
+    caller again first.
+
+    Args:
+        caller_name: The caller's first and last name.
+        caller_email: The caller's email address. Must be a valid email — this
+            is where Google Calendar will send the invite. Do not invent one.
+        provider_name: Name of the therapist, clinic, or psychologist (for
+            example "Lifespring", "Dr. Rahim Khan").
+        preferred_start_iso: The caller's preferred start time in ISO 8601
+            format, including timezone offset if known. Examples:
+            "2026-04-29T10:00:00+06:00", "2026-05-02T14:30:00-04:00". Use the
+            current_time tool first if you need to resolve a relative date.
+        duration_minutes: Length of the requested slot in minutes. Default 30.
+        concern_summary: Short free-text summary of why they are reaching out.
+            One or two sentences, omit personal identifiers.
+    """
+    return await _request_appointment(
+        getattr(context.session, "userdata", None),
+        caller_name=caller_name,
+        caller_email=caller_email,
+        provider_name=provider_name,
+        preferred_start_iso=preferred_start_iso,
+        duration_minutes=duration_minutes,
+        concern_summary=concern_summary,
+    )
 
 def _post_json(url: str, payload: dict, timeout: float = 10.0) -> int:
     data = json.dumps(payload).encode("utf-8")

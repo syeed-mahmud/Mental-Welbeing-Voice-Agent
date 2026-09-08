@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import ProfilePage from './pages/ProfilePage';
 import SessionPage from './pages/SessionPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import { getSupabase, initSupabase } from './lib/supabase';
 import { safeInternalPath } from './lib/safePath';
 
@@ -96,6 +97,10 @@ export default function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<AuthGate requireAuth={false}><LoginPage /></AuthGate>} />
       <Route path="/signup" element={<AuthGate requireAuth={false}><SignupPage /></AuthGate>} />
+      {/* No AuthGate on purpose: the recovery link creates a session, and
+          AuthGate(requireAuth=false) would redirect the user away before they
+          could set a new password. The page handles both states itself. */}
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/profile" element={<AuthGate requireAuth={true}><ProfilePage /></AuthGate>} />
       <Route path="/session" element={<AuthGate requireAuth={true}><SessionPage /></AuthGate>} />
     </Routes>

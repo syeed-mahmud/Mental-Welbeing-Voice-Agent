@@ -52,6 +52,67 @@ export async function signInWithGoogle() {
   return { ok: true, url: data.url };
 }
 
+/** Start the Supabase password-recovery flow.
+ *
+ *  Supabase emails a link that returns to `redirectTo` with a one-time code;
+ *  /reset-password exchanges it for a recovery session and lets the user set a
+ *  new password via updatePassword(). Two things to know:
+ *   - `redirectTo` MUST be on the project's allow-list (Supabase dashboard →
+ *     Auth → URL Configuration → Redirect URLs), or Supabase silently falls
+ *     back to the Site URL and the link lands on "/" with no handler.
+ *   - The client uses flowType 'pkce', so the link only completes in the SAME
+ *     browser that requested it (the code verifier lives in that browser's
+ *     storage). /reset-password explains this when the exchange fails.
+ *  Supabase returns success whether or not the email exists — do not tell the
+ *  user otherwise (prevents account enumeration). */
+/** Turn Supabase's raw error strings into something a person can act on.
+ *
+ *  Two cases matter most here:
+ *   - "email rate limit exceeded" — Supabase's built-in mailer allows only a
+ *     couple of emails an hour across ALL auth mail. Shown raw, users assume
+ *     the app is broken and retry, which burns the next hour too.
+ *   - "Failed to fetch" — the network dropped the RESPONSE after the server
+ *     had already acted. For sign-up that means the account may well exist
+ *     and a confirmation email may already be on its way. */
+export function friendlyAuthError(raw: string | undefined | null, context: 'signin' | 'signup' | 'reset' | 'update' = 'signin'): string {
+  const m = (raw || '').toLowerCase();
+  if (m.includes('rate limit')) {
+    return 'Too many emails were sent in the last hour. Please wait a little while and try again.';
+  }
+  if (m.includes('failed to fetch') || m.includes('networkerror') || m.includes('load failed')) {
+    if (context === 'signup') {
+      return "The connection dropped before we got a reply. If a confirmation email arrives, your account was created — open the link and sign in. Otherwise, try again.";
+    }
+    if (context === 'reset') {
+      return "The connection dropped before we got a reply. If a reset email arrives, it's valid — otherwise try again.";
+    }
+    return 'The connection dropped. Check your network and try again.';
+  }
+  if (m.includes('invalid login credentials')) return 'That email and password don\'t match. Try again, or reset your password.';
+  if (m.includes('email not confirmed')) return 'Your email isn\'t confirmed yet. Open the confirmation link we sent you, then sign in.';
+  if (m.includes('same password') || m.includes('different from the old')) return 'Choose a password you haven\'t used here before.';
+  if (m.includes('password') && m.includes('at least')) return raw as string; // Supabase's own length message is fine
+  return raw || 'Something went wrong. Please try again.';
+}
+
+export async function requestPasswordReset(email: string) {
+  const sb = await getSupabaseOrInit();
+  if (!sb) return { ok: false, error: 'auth not configured' };
+  const redirectTo = `${window.location.origin}/reset-password`;
+  const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
+/** Set a new password for the currently signed-in (recovery) session. */
+export async function updatePassword(password: string) {
+  const sb = await getSupabaseOrInit();
+  if (!sb) return { ok: false, error: 'auth not configured' };
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
 export async function signOut() {
   const sb = await getSupabaseOrInit();
   if (!sb) return;
