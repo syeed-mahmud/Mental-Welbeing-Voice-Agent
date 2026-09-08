@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation, Navigate, useSearchParams } from 'react-router-dom';
+import { Routes, Route, useLocation, Navigate, useSearchParams, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
@@ -71,6 +71,50 @@ function AuthGate({
   return children;
 }
 
+/** Route password-recovery arrivals to /reset-password no matter where
+ *  Supabase dropped them.
+ *
+ *  Supabase only honours our `redirectTo` when it is on the project's
+ *  Redirect URL allow-list; otherwise it falls back to the Site URL, which is
+ *  "/". Observed in production: a recovery link landed on
+ *  "/?error=access_denied&error_code=otp_expired…" and the landing page
+ *  silently showed the dashboard. Two cases, both handled here:
+ *    - error params on "/"  → /reset-password shows "this link can't be used"
+ *    - a valid ?code= on "/" → the SDK exchanges it and fires PASSWORD_RECOVERY;
+ *      we move to /reset-password so the user is actually asked for a password
+ *  Belt-and-braces against the dashboard setting; the allow-list fix is still
+ *  the right thing. */
+function RecoveryRedirect() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (location.pathname === '/reset-password') return;
+
+    const q = new URLSearchParams(location.search);
+    const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const hasError = q.has('error_code') || h.has('error_code') || q.has('error_description') || h.has('error_description');
+    const isRecoveryHash = h.get('type') === 'recovery';
+    if (hasError || isRecoveryHash) {
+      navigate({ pathname: '/reset-password', search: location.search, hash: location.hash }, { replace: true });
+      return;
+    }
+
+    let unsubscribe: (() => void) | undefined;
+    (async () => {
+      const sb = getSupabase() ?? (await initSupabase());
+      if (!sb) return;
+      const { data } = sb.auth.onAuthStateChange((event) => {
+        if (event === 'PASSWORD_RECOVERY') navigate('/reset-password', { replace: true });
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+    })();
+    return () => unsubscribe?.();
+  }, [location.pathname, location.search, location.hash, navigate]);
+
+  return null;
+}
+
 export default function App() {
   const location = useLocation();
 
@@ -93,6 +137,8 @@ export default function App() {
   }, [location.pathname]); // Re-run when route changes
 
   return (
+    <>
+    <RecoveryRedirect />
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<AuthGate requireAuth={false}><LoginPage /></AuthGate>} />
@@ -104,5 +150,6 @@ export default function App() {
       <Route path="/profile" element={<AuthGate requireAuth={true}><ProfilePage /></AuthGate>} />
       <Route path="/session" element={<AuthGate requireAuth={true}><SessionPage /></AuthGate>} />
     </Routes>
+    </>
   );
 }
