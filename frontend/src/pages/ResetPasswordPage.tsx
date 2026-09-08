@@ -14,8 +14,8 @@ const STATUS: Partial<Record<AuthMode, string>> = {
  *
  *  Renders the SAME card as the sign-in page, in recovery mode: it shows the
  *  account email read off the recovery session, plus new-password and confirm
- *  fields. The SDK (detectSessionInUrl + pkce) exchanges the `?code=` in the
- *  URL for a session on its own; AuthFlow waits for it.
+ *  fields. The SDK (detectSessionInUrl) reads the session from the URL
+ *  fragment (#access_token=…&type=recovery) on its own; AuthFlow waits for it.
  *
  *  Deliberately mounted WITHOUT AuthGate in App.tsx: AuthGate(requireAuth=false)
  *  redirects signed-in users away, and a recovery session IS a session — the

@@ -60,9 +60,9 @@ export async function signInWithGoogle() {
  *   - `redirectTo` MUST be on the project's allow-list (Supabase dashboard →
  *     Auth → URL Configuration → Redirect URLs), or Supabase silently falls
  *     back to the Site URL and the link lands on "/" with no handler.
- *   - The client uses flowType 'pkce', so the link only completes in the SAME
- *     browser that requested it (the code verifier lives in that browser's
- *     storage). /reset-password explains this when the exchange fails.
+ *   - The client uses flowType 'implicit', so the link works from any device
+ *     (the session travels in the URL fragment). Each new request invalidates
+ *     the previous link — users with several emails must open the newest.
  *  Supabase returns success whether or not the email exists — do not tell the
  *  user otherwise (prevents account enumeration). */
 /** Turn Supabase's raw error strings into something a person can act on.

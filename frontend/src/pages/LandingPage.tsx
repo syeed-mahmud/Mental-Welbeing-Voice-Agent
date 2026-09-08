@@ -39,7 +39,7 @@ export default function LandingPage() {
         return;
       }
 
-      // Slow path: wait for OAuth code exchange via auth state change
+      // Slow path: wait for the SDK to parse the returned session (URL fragment) via auth state change
       const { data } = sb.auth.onAuthStateChange((event, newSession) => {
         if (event === 'SIGNED_IN' && newSession) {
           const target = sessionStorage.getItem('auth_return_to');

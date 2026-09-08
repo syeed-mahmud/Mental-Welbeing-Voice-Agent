@@ -154,9 +154,10 @@ export default function AuthFlow({
     loadConfig().then(() => initSupabase());
   }, [initialMode]);
 
-  // Recovery landing: the SDK (detectSessionInUrl + pkce) exchanges the code
-  // in the URL for a recovery session on its own. Wait for it, read the email
-  // off it, then show the form. No session within 8s → the link is unusable.
+  // Recovery landing: the SDK (detectSessionInUrl) reads the session out of
+  // the URL fragment (#access_token=…&type=recovery) on its own and fires
+  // PASSWORD_RECOVERY. Wait for it, read the email off it, then show the
+  // form. No session within 8s → the link is unusable.
   useEffect(() => {
     if (initialMode !== 'recovery') return;
     let mounted = true;
@@ -359,7 +360,7 @@ export default function AuthFlow({
           </form>
 
           <p className="mt-8 text-center text-[11px] tracking-[0.18em] uppercase text-white/25">
-            The link works for one hour · in this browser
+            The link works once · for one hour · on any device
           </p>
         </>
       )}
@@ -376,7 +377,7 @@ export default function AuthFlow({
             If there's an account for <span className="text-white/90">{email.trim()}</span>, a reset link is on its way.
           </p>
           <p className="text-white/40 text-xs mb-8">
-            Not there in a minute? Check spam. Open the link in <em>this</em> browser — it won't work from another device.
+            Not there in a minute? Check spam. Open the link on any device — and make sure it's the <em>newest</em> email; each new request replaces the last link.
           </p>
 
           {info && <Notice kind="info">{info}</Notice>}
@@ -454,7 +455,7 @@ export default function AuthFlow({
           <Title>This link can't be <span className="italic">used</span></Title>
           <p className="text-white/50 text-sm mb-3">{error || 'The reset link is invalid, has expired, or was already used.'}</p>
           <p className="text-white/40 text-xs mb-8">
-            Reset links only work in the browser that requested them. If you opened this on another device, request it again there.
+            Each link works once and for one hour, and requesting a new one replaces the old. If you have several reset emails, open the <em>newest</em>.
           </p>
           <button type="button" onClick={() => { setError(''); go('forgot'); }} className={PRIMARY}>
             Request a new link
