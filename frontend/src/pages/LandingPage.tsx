@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { initSupabase } from '@/lib/supabase';
 import { loadConfig } from '@/lib/config';
@@ -17,11 +17,19 @@ import CrisisSection from '@/components/landing/CrisisSection';
 import MakerSection from '@/components/landing/MakerSection';
 import FAQSection from '@/components/landing/FAQSection';
 import CTASection from '@/components/landing/CTASection';
-import VoiceModal from '@/components/voice/VoiceModal';
+
+// The call modal drags in livekit-client and three. Nobody needs either to read
+// the page, so the chunk is fetched the first time the modal opens. After that
+// it stays mounted exactly as it always did (its effects key off isOpen).
+const VoiceModal = lazy(() => import('@/components/voice/VoiceModal'));
+import { usePageMeta } from '@/lib/pageMeta';
 
 export default function LandingPage() {
+  usePageMeta({ robots: 'index' });
   const navigate = useNavigate();
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [voiceLoaded, setVoiceLoaded] = useState(false);
+  useEffect(() => { if (voiceOpen) setVoiceLoaded(true); }, [voiceOpen]);
 
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
@@ -89,7 +97,7 @@ export default function LandingPage() {
       {/* Main Content Application */}
       <main className="relative min-h-screen flex flex-col justify-between px-6 py-10 md:px-16 md:py-16 z-10 max-w-[1920px] mx-auto w-full">
         <Navbar onOpenAuth={handleOpenAuth} />
-        <HeroSection onOpenAuth={handleOpenAuth} />
+        <HeroSection />
       </main>
 
       {/* Light sections */}
@@ -111,7 +119,11 @@ export default function LandingPage() {
       </div>
 
       {/* Voice modal */}
-      <VoiceModal isOpen={voiceOpen} onClose={() => setVoiceOpen(false)} />
+      {voiceLoaded && (
+        <Suspense fallback={null}>
+          <VoiceModal isOpen={voiceOpen} onClose={() => setVoiceOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 }

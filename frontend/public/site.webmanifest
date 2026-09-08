@@ -1,0 +1,13 @@
+{
+  "name": "Kensho",
+  "short_name": "Kensho",
+  "description": "A calm voice for hard moments. Voice agents for intake, talk therapy, mindfulness, and crisis support.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050507",
+  "theme_color": "#050507",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

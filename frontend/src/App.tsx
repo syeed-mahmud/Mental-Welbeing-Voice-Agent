@@ -1,11 +1,34 @@
 import { Routes, Route, useLocation, Navigate, useSearchParams, useNavigate } from 'react-router-dom';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import LandingPage from './pages/LandingPage';
-import LoginPage from './pages/LoginPage';
-import SignupPage from './pages/SignupPage';
-import ProfilePage from './pages/ProfilePage';
-import SessionPage from './pages/SessionPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
+
+/**
+ * Every route except "/" is code-split. "/" stays a static import because it is
+ * the one route rendered at build time (entry-server.tsx) and renderToString
+ * does not resolve React.lazy.
+ *
+ * Each loader is kept next to its lazy component so the route can *preload* it:
+ * AuthGate shows a spinner while it checks the session, and without preloading
+ * the page chunk would only start downloading after that check finished — a
+ * waterfall. Kicking off the import when the route matches overlaps the two.
+ */
+const loaders = {
+  '/login': () => import('./pages/LoginPage'),
+  '/signup': () => import('./pages/SignupPage'),
+  '/profile': () => import('./pages/ProfilePage'),
+  '/session': () => import('./pages/SessionPage'),
+  '/reset-password': () => import('./pages/ResetPasswordPage'),
+} as const;
+const LoginPage = lazy(loaders['/login']);
+const SignupPage = lazy(loaders['/signup']);
+const ProfilePage = lazy(loaders['/profile']);
+const SessionPage = lazy(loaders['/session']);
+const ResetPasswordPage = lazy(loaders['/reset-password']);
+
+/** Same dark canvas AuthGate paints, minus the text, so nothing flashes twice. */
+function RouteFallback() {
+  return <div style={{ minHeight: '100vh', background: '#050507' }} />;
+}
 import { getSupabase, initSupabase } from './lib/supabase';
 import { safeInternalPath } from './lib/safePath';
 
@@ -118,6 +141,11 @@ function RecoveryRedirect() {
 export default function App() {
   const location = useLocation();
 
+  // Start fetching the matched route's chunk immediately (see `loaders`).
+  useEffect(() => {
+    loaders[location.pathname as keyof typeof loaders]?.();
+  }, [location.pathname]);
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -139,17 +167,19 @@ export default function App() {
   return (
     <>
     <RecoveryRedirect />
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<AuthGate requireAuth={false}><LoginPage /></AuthGate>} />
-      <Route path="/signup" element={<AuthGate requireAuth={false}><SignupPage /></AuthGate>} />
-      {/* No AuthGate on purpose: the recovery link creates a session, and
-          AuthGate(requireAuth=false) would redirect the user away before they
-          could set a new password. The page handles both states itself. */}
-      <Route path="/reset-password" element={<ResetPasswordPage />} />
-      <Route path="/profile" element={<AuthGate requireAuth={true}><ProfilePage /></AuthGate>} />
-      <Route path="/session" element={<AuthGate requireAuth={true}><SessionPage /></AuthGate>} />
-    </Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<AuthGate requireAuth={false}><LoginPage /></AuthGate>} />
+        <Route path="/signup" element={<AuthGate requireAuth={false}><SignupPage /></AuthGate>} />
+        {/* No AuthGate on purpose: the recovery link creates a session, and
+            AuthGate(requireAuth=false) would redirect the user away before they
+            could set a new password. The page handles both states itself. */}
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/profile" element={<AuthGate requireAuth={true}><ProfilePage /></AuthGate>} />
+        <Route path="/session" element={<AuthGate requireAuth={true}><SessionPage /></AuthGate>} />
+      </Routes>
+    </Suspense>
     </>
   );
 }

@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Paints native controls dark before CSS arrives; mirrors :root color-scheme -->
   <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#050507" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
   <title>Kensho — A calm voice for hard moments</title>
   <meta name="description" content="Kensho listens, reflects, and stays with you. Speak freely with specialised voice agents for intake, talk therapy, mindfulness, and crisis support." />
   <!-- Fonts -->
@@ -13,9 +18,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
   <!-- Iconify (web component, works in React) -->
   <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js" integrity="sha384-ZBvlAMcOinSpqbKp+h0PpJxrDWCO8veRjvEhIc+Wg2Um8ZUKrbyNtJChA7FhNtCF" crossorigin="anonymous"></script>
+  <!-- The maker section fades its text in from opacity:0 via IntersectionObserver.
+       Without JavaScript that never fires, so force it visible for no-JS readers
+       and crawlers. Mirrors the prefers-reduced-motion rule in global.css. -->
+  <noscript>
+    <style>
+      #maker [data-reveal], #maker [data-reveal-x], #maker .qword { opacity: 1 !important; transform: none !important; }
+    </style>
+  </noscript>
+  <!--app-head-->
 </head>
 <body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
+  <!-- "/" gets the prerendered landing markup spliced in here at build time
+       (scripts/prerender.mjs); other routes ship an empty root. -->
+  <div id="root"><!--app-html--></div>
+  <script type="module" src="/src/entry-client.tsx"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import AuthShell from '@/components/auth/AuthShell';
 import AuthFlow, { type AuthMode } from '@/components/auth/AuthFlow';
+import { usePageMeta } from '@/lib/pageMeta';
 
 const STATUS: Partial<Record<AuthMode, string>> = {
   recovery: 'New password',
@@ -21,6 +22,7 @@ const STATUS: Partial<Record<AuthMode, string>> = {
  *  redirects signed-in users away, and a recovery session IS a session — the
  *  gate would bounce the user before they could set a password. */
 export default function ResetPasswordPage() {
+  usePageMeta({ title: 'New password' });
   const [mode, setMode] = useState<AuthMode>('recovery');
 
   return (

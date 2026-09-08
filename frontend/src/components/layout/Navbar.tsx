@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getSession } from '@/lib/auth';
-import { SUPPORTED_LANGUAGES, getLanguage, languageMeta, setLanguage } from '@/lib/language';
+import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, getLanguage, languageMeta, setLanguage } from '@/lib/language';
 import { getSupabase, initSupabase } from '@/lib/supabase';
 import KenshoLogo from '@/components/KenshoLogo';
 
@@ -21,8 +21,16 @@ const NAV_LINKS = [
 export default function Navbar({ variant = 'dark', onOpenAuth }: NavbarProps) {
   const [loggedIn, setLoggedIn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [lang, setLang] = useState(getLanguage);
+  // Start from the default, not getLanguage(): that reads localStorage and
+  // navigator, and "/" is prerendered at build time where neither exists. The
+  // server HTML and the first client render must agree or hydration fails,
+  // so the stored/browser preference is applied one effect later.
+  const [lang, setLang] = useState(DEFAULT_LANGUAGE);
   const [langOpen, setLangOpen] = useState(false);
+
+  useEffect(() => {
+    setLang(getLanguage());
+  }, []);
 
   // Persist the pick to the profile when signed in, so the agent opens its STT
   // in the right language next session instead of needing a mid-call switch.

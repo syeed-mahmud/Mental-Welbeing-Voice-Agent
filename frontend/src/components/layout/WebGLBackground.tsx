@@ -1,6 +1,25 @@
 import { useEffect, useRef } from 'react';
-import * as THREE from 'three';
 
+/** Runs `fn` once the browser is idle (or after 200 ms, whichever first). Returns a cancel. */
+function whenIdle(fn: () => void): () => void {
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(fn, { timeout: 200 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(fn, 200);
+  return () => window.clearTimeout(id);
+}
+
+/**
+ * Decorative particle background for the landing page.
+ *
+ * `three` (~170 KB gzipped) is not imported statically: this is the one thing
+ * the landing route needs it for, and it is pure decoration. The container div
+ * renders immediately (identical on server and client, so hydration is clean),
+ * then the library loads in idle time after first paint and the canvas fades
+ * in. If the user navigates away before the import resolves, `cancelled` stops
+ * the scene from ever being created.
+ */
 export default function WebGLBackground() {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -8,6 +27,36 @@ export default function WebGLBackground() {
     const el = containerRef.current;
     if (!el) return;
 
+    let cancelled = false;
+    let teardown: (() => void) | undefined;
+
+    const cancelIdle = whenIdle(() => {
+      import('three').then((THREE) => {
+        if (cancelled) return;
+        teardown = mount(THREE, el);
+        el.style.opacity = '';
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      cancelIdle();
+      teardown?.();
+    };
+  }, []);
+
+  // opacity-0 → 0.9 is animated by the transition class once three has mounted.
+  return (
+    <div
+      ref={containerRef}
+      className="fixed inset-0 z-[-20] opacity-90 mix-blend-screen pointer-events-none transition-opacity duration-1000"
+      style={{ opacity: 0 }}
+    />
+  );
+}
+
+/** Builds the scene into `el`. Returns the cleanup. Body unchanged from the original effect. */
+function mount(THREE: typeof import('three'), el: HTMLDivElement): () => void {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(60, el.clientWidth / el.clientHeight, 0.1, 1000);
     camera.position.set(0, 4, 12);
@@ -111,7 +160,4 @@ export default function WebGLBackground() {
         el.removeChild(renderer.domElement);
       }
     };
-  }, []);
-
-  return <div ref={containerRef} className="fixed inset-0 z-[-20] opacity-90 mix-blend-screen pointer-events-none" />;
 }

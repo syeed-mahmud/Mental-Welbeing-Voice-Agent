@@ -10,7 +10,7 @@ export default function PrivacySection() {
     <section id="privacy" className="relative px-6 md:px-16 py-20 md:py-28 border-t border-paper-200/70">
       <div className="max-w-[1280px] mx-auto">
         <div className="flex items-center gap-3 text-[11px] tracking-[0.18em] uppercase text-ink-400 mb-6">
-          <span className="w-6 h-[1px] bg-ink-300" /><span>How we protect you</span>
+          <span className="w-6 h-[1px] bg-ink-300" /><span>Is it private?</span>
         </div>
         <h2 className="font-serif text-3xl md:text-5xl text-ink-900 font-normal leading-[1.15] tracking-tight max-w-3xl">
           Privacy is not a feature. It's a prerequisite.

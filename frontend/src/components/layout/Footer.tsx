@@ -1,6 +1,25 @@
-import { Link } from 'react-router-dom';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+
+const TermsModal = lazy(() => import('@/components/legal/TermsModal'));
 
 export default function Footer() {
+  const [termsOpen, setTermsOpen] = useState(false);
+  const { hash } = useLocation();
+
+  // /#terms opens the dialog, so the Terms have a linkable URL (OAuth consent
+  // screens and support replies need one). Read in an effect: the landing page
+  // is prerendered, and the hash only exists in the browser.
+  useEffect(() => {
+    if (hash === '#terms') setTermsOpen(true);
+  }, [hash]);
+
+  const openTerms = (e: React.MouseEvent) => { e.preventDefault(); setTermsOpen(true); };
+  const closeTerms = useCallback(() => {
+    setTermsOpen(false);
+    if (window.location.hash === '#terms') history.replaceState(null, '', window.location.pathname + window.location.search);
+  }, []);
+
   return (
     <footer className="px-6 md:px-16 pt-12 pb-10 border-t border-paper-200/70">
       <div className="max-w-[1280px] mx-auto">
@@ -42,13 +61,18 @@ export default function Footer() {
         <div className="mt-12 pt-6 border-t border-paper-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-[12px] text-ink-400">
           <div>© 2026 Kensho · Built quietly</div>
           <div className="flex flex-wrap gap-6">
-            <a href="#" className="hover:text-ink-700 transition-colors">Privacy</a>
-            <a href="#" className="hover:text-ink-700 transition-colors">Terms</a>
-            <a href="#" className="hover:text-ink-700 transition-colors">Trust &amp; safety</a>
-            <a href="#" className="hover:text-ink-700 transition-colors">Contact</a>
+            <a href="#privacy" className="hover:text-ink-700 transition-colors">Privacy</a>
+            <a href="#terms" onClick={openTerms} className="hover:text-ink-700 transition-colors">Terms</a>
+            <a href="#privacy" className="hover:text-ink-700 transition-colors">Trust &amp; safety</a>
+            <a href="#maker" className="hover:text-ink-700 transition-colors">Contact</a>
           </div>
         </div>
       </div>
+      {termsOpen && (
+        <Suspense fallback={null}>
+          <TermsModal onClose={closeTerms} />
+        </Suspense>
+      )}
     </footer>
   );
 }

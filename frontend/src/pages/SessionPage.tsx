@@ -7,6 +7,7 @@ import { getSession } from '@/lib/auth';
 import { getLanguage } from '@/lib/language';
 import { getConfig } from '@/lib/config';
 import '@/styles/auth.css';
+import { usePageMeta } from '@/lib/pageMeta';
 
 interface Message {
     id: number;
@@ -66,6 +67,7 @@ function shareDeviceLocation(room: Room): number | null {
 }
 
 export default function SessionPage() {
+  usePageMeta({ title: 'Session' });
     const navigate = useNavigate();
 
     // ── DOM refs ────────────────────────────────────────────────

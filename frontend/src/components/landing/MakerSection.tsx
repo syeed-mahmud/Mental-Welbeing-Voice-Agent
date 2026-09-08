@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
-import syeedImg from '@/assets/syeed.png';
+// Encoded from assets/syeed.png by scripts/assets/render.sh (4.4 MB PNG → 49 KB + 137 KB WebP).
+import syeed520 from '@/assets/syeed-520.webp';
+import syeed1040 from '@/assets/syeed-1040.webp';
 
 export default function MakerSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -42,7 +44,17 @@ export default function MakerSection() {
                 <div>SM_01</div>
                 <div className="text-white/25 mt-1">Bangladesh · '26</div>
               </div>
-              <img src={syeedImg} alt="Syeed Mahmud, AI Engineer" className="relative z-[1] w-full h-full object-contain object-bottom" />
+              <img
+                src={syeed1040}
+                srcSet={`${syeed520} 520w, ${syeed1040} 1040w`}
+                sizes="(max-width: 520px) 100vw, 520px"
+                width={1040}
+                height={1387}
+                loading="lazy"
+                decoding="async"
+                alt="Syeed Mahmud, AI Engineer"
+                className="relative z-[1] w-full h-full object-contain object-bottom"
+              />
             </div>
           </div>
 
@@ -50,7 +62,7 @@ export default function MakerSection() {
           <div className="lg:col-span-7 lg:order-1">
             <p data-reveal style={{ '--rd': '100ms' } as React.CSSProperties} className="text-[11px] tracking-[0.22em] uppercase text-cyan-300/70 mb-5">AI Engineer</p>
             <h2 data-reveal style={{ '--rd': '200ms' } as React.CSSProperties} className="font-serif font-normal leading-[0.95] tracking-[-0.02em] text-[clamp(48px,7vw,104px)]">
-              Syeed<br /><span className="italic name-shimmer">Mahmud</span>
+              Syeed <br /><span className="italic name-shimmer">Mahmud</span>
             </h2>
 
             <figure data-reveal style={{ '--rd': '600ms' } as React.CSSProperties} className="mt-10 max-w-[540px] relative">

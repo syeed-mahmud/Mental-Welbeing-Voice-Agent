@@ -109,11 +109,16 @@ app.use(
 // since Vite puts its compiled JS/CSS in dist/assets. 
 app.use('/legacy-assets', express.static(path.join(__dirname, 'assets')));
 
-// ─── 6. SPA fallback — serve dist/index.html for all client routes ───────────
+// ─── 6. HTML routes — mirrors the rewrite in vercel.json ─────────────────────
+// "/" is prerendered at build time (scripts/prerender.mjs) so its index.html
+// already contains the landing markup. Every other client route gets app.html,
+// the same template with an empty root: serving the landing markup there would
+// make React hydrate e.g. the login page against the wrong DOM.
+app.get('/', (req, res) => res.sendFile(path.join(distDir, 'index.html')));
 app.get('*', (req, res, next) => {
   const accept = req.headers.accept || '';
   if (accept.includes('text/html')) {
-    return res.sendFile(path.join(distDir, 'index.html'));
+    return res.sendFile(path.join(distDir, 'app.html'));
   }
   next();
 });

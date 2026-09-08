@@ -20,7 +20,7 @@ export default function PhoneMockSection() {
           <div className="lg:col-span-7">
             <div className="flex items-center gap-3 text-[11px] tracking-[0.18em] uppercase text-ink-400 mb-6">
               <span className="w-6 h-[1px] bg-ink-300" />
-              <span>During a session</span>
+              <span>What does a session look like?</span>
             </div>
             <h2 className="font-serif text-3xl md:text-5xl text-ink-900 font-normal leading-[1.15] tracking-tight">
               What you see while talking.

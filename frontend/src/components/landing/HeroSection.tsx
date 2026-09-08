@@ -1,23 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { HERO_DESCRIPTION, HERO_EYEBROW, HERO_HEADLINE } from '@/content/site';
+import { useBeginSession } from '@/lib/useBeginSession';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { getSession } from '@/lib/auth';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function HeroSection({ onOpenAuth }: { onOpenAuth?: (v: 'login' | 'signup') => void }) {
+export default function HeroSection() {
   const headerRef = useRef<HTMLHeadingElement>(null);
-  const navigate = useNavigate();
-
-  const handleBeginSession = async () => {
-    const session = await getSession();
-    if (session) {
-      navigate('/session');
-    } else {
-      onOpenAuth?.('login');
-    }
-  };
+  const handleBeginSession = useBeginSession();
 
   useEffect(() => {
     if (!headerRef.current) return;
@@ -66,7 +57,7 @@ export default function HeroSection({ onOpenAuth }: { onOpenAuth?: (v: 'login' |
         {/* Eyebrow label */}
         <div className="flex items-center gap-3 text-[11px] tracking-[0.18em] uppercase text-white/50">
           <span className="w-6 h-[1px] bg-white/30" />
-          <span>A multi-agent AI voice assistant for mental wellbeing</span>
+          <span>{HERO_EYEBROW}</span>
         </div>
 
         {/* Masked Reveal Header */}
@@ -74,12 +65,11 @@ export default function HeroSection({ onOpenAuth }: { onOpenAuth?: (v: 'login' |
           ref={headerRef}
           className="text-4xl md:text-5xl lg:text-[64px] leading-[1.05] text-white font-light tracking-tight"
         >
-          A calm voice that listens, and stays with you.
+          {HERO_HEADLINE}
         </h1>
 
         <p className="text-white/60 text-base max-w-md font-normal leading-[1.7]">
-          Kensho listens, reflects, and stays with you. Speak freely with a small team of specialised
-          agents — for intake, talk therapy, mindfulness, and crisis support — any time, any language.
+          {HERO_DESCRIPTION}
         </p>
 
         <div className="flex flex-wrap items-center gap-4 pt-2">

@@ -213,3 +213,12 @@ body { font-feature-settings: "ss01", "cv11"; }
 @media(prefers-reduced-motion:reduce){
   #maker [data-reveal],#maker [data-reveal-x],#maker .qword,#maker .portrait-float,#maker .halo-pulse,#maker .warm-drift,#maker .name-shimmer,#maker .marker-blink{animation:none!important;opacity:1!important;transform:none!important}
 }
+
+/* ── Text selection ──
+   index.html sets a global white/20 selection highlight for the dark hero. On
+   the light sections (paper background) 20% white over white is invisible, so
+   selected text looks unselected and people assume it cannot be copied.
+   `html` prefix: one specificity step above Tailwind's `.x *::selection`, so
+   this wins regardless of where the bundler places the utilities layer. */
+html .calm-bg *::selection,
+html .bg-paper-50 *::selection { background: rgba(123, 166, 140, 0.45); color: #1F2933; }

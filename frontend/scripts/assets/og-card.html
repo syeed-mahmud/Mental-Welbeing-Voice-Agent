@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Open Graph card, 1200×630. Rendered to public/og.png by scripts/assets/render.sh.
+     Copy mirrors src/content/site.ts (HERO_EYEBROW / HERO_HEADLINE) — re-render if those change. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#050507;font-family:Inter,system-ui,sans-serif;color:#fff}
+  .card{position:relative;width:1200px;height:630px;padding:72px 84px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
+  .glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+  .g1{width:560px;height:560px;right:-160px;top:-200px;background:radial-gradient(circle,rgba(45,168,157,.38),transparent 70%)}
+  .g2{width:520px;height:520px;left:-200px;bottom:-260px;background:radial-gradient(circle,rgba(157,186,156,.22),transparent 70%)}
+  .frame{position:absolute;inset:28px;border:1px solid rgba(255,255,255,.07)}
+  .frame i{position:absolute;width:16px;height:16px;border-color:rgba(255,255,255,.35);border-style:solid;border-width:0}
+  .frame .tl{top:-1px;left:-1px;border-top-width:1px;border-left-width:1px}
+  .frame .tr{top:-1px;right:-1px;border-top-width:1px;border-right-width:1px}
+  .frame .bl{bottom:-1px;left:-1px;border-bottom-width:1px;border-left-width:1px}
+  .frame .br{bottom:-1px;right:-1px;border-bottom-width:1px;border-right-width:1px}
+  .logo{display:flex;align-items:center;gap:14px;font-weight:500;font-size:26px;letter-spacing:.02em;color:rgba(255,255,255,.92)}
+  .logo svg{width:34px;height:34px}
+  .eyebrow{display:flex;align-items:center;gap:14px;font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:26px}
+  .eyebrow b{display:block;width:28px;height:1px;background:rgba(255,255,255,.3)}
+  h1{margin:0;font-weight:300;font-size:76px;line-height:1.05;letter-spacing:-.02em;max-width:900px}
+  .foot{display:flex;justify-content:space-between;align-items:flex-end}
+  .pills{display:flex;gap:10px}
+  .pill{font-size:15px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:rgba(255,255,255,.72)}
+  .pill.coral{border-color:rgba(224,122,95,.35);color:#E9A48F}
+  .url{font-size:17px;color:rgba(255,255,255,.45);letter-spacing:.02em}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="frame"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="1.5" stroke-linecap="round"><path d="M12 7v10M17 10v4M7 9v6"/><circle cx="12" cy="12" r="10"/></svg>
+    Kensho
+  </div>
+  <div>
+    <div class="eyebrow"><b></b>A multi-agent AI voice assistant for mental wellbeing</div>
+    <h1>A calm voice that listens, and stays with you.</h1>
+  </div>
+  <div class="foot">
+    <div class="pills">
+      <span class="pill">Therapist</span><span class="pill">Psychologist</span><span class="pill">Mindfulness</span><span class="pill coral">Crisis support</span>
+    </div>
+    <div class="url">www.webdemo.live</div>
+  </div>
+</div>
+</body>
+</html>

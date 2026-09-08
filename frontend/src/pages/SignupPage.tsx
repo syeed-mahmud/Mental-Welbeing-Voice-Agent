@@ -1,12 +1,17 @@
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, FormEvent, lazy, Suspense } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { initSupabase } from '@/lib/supabase';
 import { loadConfig } from '@/lib/config';
 import { signUp, signInWithGoogle } from '@/lib/auth';
 import { safeInternalPath } from '@/lib/safePath';
 import KenshoLogo from '@/components/KenshoLogo';
+import { usePageMeta } from '@/lib/pageMeta';
+
+const TermsModal = lazy(() => import('@/components/legal/TermsModal'));
 
 export default function SignupPage() {
+  const [termsOpen, setTermsOpen] = useState(false);
+  usePageMeta({ title: 'Create account' });
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const from = safeInternalPath(searchParams.get('from'));
@@ -228,7 +233,7 @@ export default function SignupPage() {
                 </span>
                 <span className="text-xs text-white/50 leading-relaxed">
                   I agree to the{' '}
-                  <a href="#" className="text-white/70 hover:text-white underline underline-offset-2 transition-colors">Terms of Service</a>
+                  <button type="button" onClick={() => setTermsOpen(true)} className="text-white/70 hover:text-white underline underline-offset-2 transition-colors cursor-pointer bg-transparent border-0 p-0 font-inherit">Terms &amp; Conditions</button>
                   {' '}and{' '}
                   <a href="#" className="text-white/70 hover:text-white underline underline-offset-2 transition-colors">Privacy Policy</a>
                 </span>
@@ -263,6 +268,11 @@ export default function SignupPage() {
           </section>
         </div>
       </main>
+      {termsOpen && (
+        <Suspense fallback={null}>
+          <TermsModal onClose={() => setTermsOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

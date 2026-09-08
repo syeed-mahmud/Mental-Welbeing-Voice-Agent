@@ -29,6 +29,7 @@ import {
 } from '@/lib/profile';
 import { SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE, normalizeLanguage, setLanguageLocal } from '@/lib/language';
 import '@/styles/auth.css';
+import { usePageMeta } from '@/lib/pageMeta';
 
 interface SettingsDraft {
   firstName: string;
@@ -108,6 +109,7 @@ function formatHour(h: number | null): string {
 }
 
 export default function ProfilePage() {
+  usePageMeta({ title: 'Your profile' });
   const navigate = useNavigate();
   const [authUser, setAuthUser] = useState<any>(null);
   const [profile, setProfile] = useState<ProfileRow | null>(null);
