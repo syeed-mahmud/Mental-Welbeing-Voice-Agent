@@ -33,6 +33,7 @@ from .types import (
     SafetyPlan,
     Screener,
     Session,
+    SessionNote,
 )
 
 logger = logging.getLogger("voice-support.storage")
@@ -664,6 +665,99 @@ async def insert_formulation(
     if not resp.data:
         return None
     return CaseFormulation.from_row(resp.data[0])
+
+
+async def set_formulation_if_current(
+    *,
+    user_id: str,
+    text: str | None,
+    known_people: list[dict[str, Any]] | None,
+    note_ids: list[str],
+) -> bool | None:
+    """Replace the caller's aggregate formulation, but only if their current
+    set of session_notes is exactly `note_ids` (the set it was built from).
+
+    Runs as one locked DB transaction (set_formulation_if_current RPC) that
+    also serializes with delete_session_cascade. A rebuild that started
+    before a deletion therefore cannot write deleted content back.
+
+    `text=None` with `note_ids=[]` clears the formulation when no notes
+    remain. Returns True on write, False when the note set changed (caller
+    should rebuild again), None when storage is disabled or the call failed.
+    Never raises."""
+    client = await _get_client()
+    if client is None:
+        return None
+    try:
+        resp = await client.rpc(
+            "set_formulation_if_current",
+            {
+                "p_user_id": user_id,
+                "p_text": text,
+                "p_people": known_people or [],
+                "p_note_ids": note_ids,
+            },
+        ).execute()
+    except Exception as exc:  # noqa: BLE001
+        logger.error("set_formulation_if_current(%s) failed: %s", user_id, exc)
+        return None
+    return bool(resp.data)
+
+
+# ---------------------------------------------------------------------------
+# session notes
+# ---------------------------------------------------------------------------
+
+
+async def insert_session_note(
+    *,
+    user_id: str,
+    session_id: str,
+    summary: str,
+    people: list[dict[str, Any]] | None = None,
+) -> SessionNote | None:
+    """Upsert the note for one session (one row per session)."""
+    client = await _get_client()
+    if client is None:
+        return None
+    payload = {
+        "user_id": user_id,
+        "session_id": session_id,
+        "summary": summary,
+        "people": people or [],
+    }
+    try:
+        resp = (
+            await client.table("session_notes")
+            .upsert(payload, on_conflict="session_id")
+            .execute()
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.error("insert_session_note(%s) failed: %s", session_id, exc)
+        return None
+    if not resp.data:
+        return None
+    return SessionNote.from_row(resp.data[0])
+
+
+async def list_session_notes(user_id: str) -> list[SessionNote]:
+    """All notes for a caller, oldest first. Input to the aggregate
+    formulation. Returns [] on failure or when storage is disabled."""
+    client = await _get_client()
+    if client is None:
+        return []
+    try:
+        resp = (
+            await client.table("session_notes")
+            .select("*")
+            .eq("user_id", user_id)
+            .order("created_at", desc=False)
+            .execute()
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("list_session_notes(%s) failed: %s", user_id, exc)
+        return []
+    return [SessionNote.from_row(r) for r in (resp.data or [])]
 
 
 # ---------------------------------------------------------------------------

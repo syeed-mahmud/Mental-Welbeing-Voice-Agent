@@ -15,6 +15,9 @@ from .supabase import (
     get_profile,
     insert_appointment,
     insert_formulation,
+    set_formulation_if_current,
+    insert_session_note,
+    list_session_notes,
     insert_messages,
     insert_safety_plan,
     insert_screener,
@@ -34,12 +37,14 @@ from .types import (
     SafetyPlan,
     Screener,
     Session,
+    SessionNote,
 )
 
 __all__ = [
     # types
     "Appointment",
     "CaseFormulation",
+    "SessionNote",
     "Message",
     "Profile",
     "SafetyPlan",
@@ -54,6 +59,9 @@ __all__ = [
     "get_profile",
     "insert_appointment",
     "insert_formulation",
+    "set_formulation_if_current",
+    "insert_session_note",
+    "list_session_notes",
     "insert_messages",
     "insert_safety_plan",
     "insert_screener",

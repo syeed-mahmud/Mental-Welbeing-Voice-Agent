@@ -176,3 +176,123 @@ async def test_persist_with_screener_and_safety_plan(disabled_env) -> None:
         duration_seconds=300,
         end_reason="completed",
     )
+
+
+# ---------------------------------------------------------------------------
+# rebuild_aggregate — stateless rebuild from surviving notes, guarded write
+# ---------------------------------------------------------------------------
+
+
+def _note(nid: str, summary: str, people=None):
+    from storage import SessionNote  # noqa: PLC0415
+
+    return SessionNote(id=nid, session_id="s-" + nid, user_id="u", summary=summary, people=people or [])
+
+
+@pytest.mark.asyncio
+async def test_rebuild_clears_when_no_notes(monkeypatch) -> None:
+    import storage  # noqa: PLC0415
+    from agents import persistence  # noqa: PLC0415
+
+    seen: dict = {}
+
+    async def no_notes(uid):
+        return []
+
+    async def set_if(**kw):
+        seen.update(kw)
+        return True
+
+    monkeypatch.setattr(storage, "list_session_notes", no_notes)
+    monkeypatch.setattr(storage, "set_formulation_if_current", set_if)
+    assert await persistence.rebuild_aggregate("u1") is True
+    assert seen["text"] is None and seen["note_ids"] == []
+
+
+@pytest.mark.asyncio
+async def test_rebuild_uses_only_surviving_notes(monkeypatch) -> None:
+    import storage  # noqa: PLC0415
+    from agents import formulation, persistence  # noqa: PLC0415
+
+    notes = [
+        _note("n1", "note one", [{"name": "Karim", "relation": "father"}]),
+        _note("n3", "note three", [{"name": "Rina", "relation": "partner"}]),
+    ]
+    seen: dict = {}
+
+    async def list_notes(uid):
+        return notes
+
+    async def agg(texts):
+        seen["texts"] = texts
+        return "REBUILT"
+
+    async def set_if(**kw):
+        seen["set"] = kw
+        return True
+
+    monkeypatch.setenv("FORMULATION_API_KEY", "sk-test")
+    monkeypatch.setattr(storage, "list_session_notes", list_notes)
+    monkeypatch.setattr(formulation, "generate_aggregate_formulation", agg)
+    monkeypatch.setattr(storage, "set_formulation_if_current", set_if)
+
+    assert await persistence.rebuild_aggregate("u") is True
+    assert seen["texts"] == ["note one", "note three"]
+    assert seen["set"]["text"] == "REBUILT"
+    assert seen["set"]["note_ids"] == ["n1", "n3"]
+    assert [p["name"] for p in seen["set"]["known_people"]] == ["Karim", "Rina"]
+
+
+@pytest.mark.asyncio
+async def test_rebuild_retries_when_note_set_changes(monkeypatch) -> None:
+    """A delete lands between read and write → guarded write refuses →
+    rebuild re-reads and writes from the surviving set only."""
+    import storage  # noqa: PLC0415
+    from agents import formulation, persistence  # noqa: PLC0415
+
+    reads = [
+        [_note("n1", "one"), _note("n2", "DELETED SESSION")],
+        [_note("n1", "one")],
+    ]
+    writes: list = []
+
+    async def list_notes(uid):
+        return reads.pop(0)
+
+    async def agg(texts):
+        return " | ".join(texts)
+
+    async def set_if(**kw):
+        writes.append(kw)
+        return len(writes) > 1  # first write is stale
+
+    monkeypatch.setenv("FORMULATION_API_KEY", "sk-test")
+    monkeypatch.setattr(storage, "list_session_notes", list_notes)
+    monkeypatch.setattr(formulation, "generate_aggregate_formulation", agg)
+    monkeypatch.setattr(storage, "set_formulation_if_current", set_if)
+
+    assert await persistence.rebuild_aggregate("u") is True
+    assert len(writes) == 2
+    assert writes[-1]["text"] == "one"
+    assert writes[-1]["note_ids"] == ["n1"]
+
+
+@pytest.mark.asyncio
+async def test_rebuild_leaves_storage_untouched_on_llm_failure(monkeypatch) -> None:
+    import storage  # noqa: PLC0415
+    from agents import formulation, persistence  # noqa: PLC0415
+
+    async def list_notes(uid):
+        return [_note("n", "x")]
+
+    async def agg(texts):
+        return None
+
+    async def set_if(**kw):
+        raise AssertionError("must not write on failure")
+
+    monkeypatch.setenv("FORMULATION_API_KEY", "sk-test")
+    monkeypatch.setattr(storage, "list_session_notes", list_notes)
+    monkeypatch.setattr(formulation, "generate_aggregate_formulation", agg)
+    monkeypatch.setattr(storage, "set_formulation_if_current", set_if)
+    assert await persistence.rebuild_aggregate("u") is False

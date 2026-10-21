@@ -143,6 +143,80 @@ export async function fetchAllScreeners(userId: string): Promise<ScreenerRow[]> 
   return (data ?? []) as ScreenerRow[];
 }
 
+// ── Per-session detail: transcript + agent notes ─────────────────────────────
+
+export interface MessageRow {
+  id: string;
+  role: 'user' | 'assistant' | 'system' | 'tool';
+  content: string;
+  seq: number | null;
+  created_at: string;
+}
+
+export interface KnownPerson {
+  name: string;
+  relation?: string;
+  notes?: string;
+}
+
+export interface SessionNoteRow {
+  id: string;
+  session_id: string;
+  summary: string;
+  people: KnownPerson[];
+  created_at: string;
+}
+
+/** Full user/assistant transcript for one session, in turn order. */
+export async function fetchSessionMessages(sessionId: string): Promise<MessageRow[]> {
+  const c = await sb();
+  if (!c) return [];
+  const { data, error } = await c
+    .from('messages')
+    .select('id, role, content, seq, created_at')
+    .eq('session_id', sessionId)
+    .in('role', ['user', 'assistant'])
+    .order('seq', { ascending: true, nullsFirst: false })
+    .order('created_at', { ascending: true });
+  if (error) {
+    console.warn('[kensho] fetchSessionMessages failed:', error.message);
+    return [];
+  }
+  return (data ?? []) as MessageRow[];
+}
+
+/** The note written from this session's transcript alone, or null. */
+export async function fetchSessionNote(sessionId: string): Promise<SessionNoteRow | null> {
+  const c = await sb();
+  if (!c) return null;
+  const { data, error } = await c
+    .from('session_notes')
+    .select('id, session_id, summary, people, created_at')
+    .eq('session_id', sessionId)
+    .maybeSingle();
+  if (error) {
+    console.warn('[kensho] fetchSessionNote failed:', error.message);
+    return null;
+  }
+  return data as SessionNoteRow | null;
+}
+
+/**
+ * Delete one session and everything derived from it: transcript, session
+ * note, screener results from that call. Runs as one transaction in the
+ * delete_session_cascade Postgres function, which checks ownership against
+ * the caller's own login and also wipes the overall case formulation. The
+ * voice agent rebuilds that from the remaining notes at the next call.
+ * Throws on failure.
+ */
+export async function deleteSession(sessionId: string): Promise<void> {
+  const c = await sb();
+  if (!c) throw new Error('Not connected');
+  const { data, error } = await c.rpc('delete_session_cascade', { p_session_id: sessionId });
+  if (error) throw new Error(error.message || 'Delete failed');
+  if (data !== true) throw new Error('Session not found');
+}
+
 // ── Screener metadata ────────────────────────────────────────────────────────
 
 export const PHQ9_ITEMS: string[] = [

@@ -127,6 +127,11 @@ async def hydrate_userdata(
     userdata.gender = profile.gender
     userdata.detected_language = profile.preferred_language or "en"
 
+    # No aggregate but notes exist → a session was deleted (the delete wipes
+    # the aggregate) or a past rebuild failed. Rebuild now.
+    if formulation is None:
+        formulation = await _recover_formulation(user_id, userdata)
+
     # Active case formulation — injected as system message later.
     if formulation is not None and formulation.text:
         userdata.case_formulation = formulation.text
@@ -169,6 +174,48 @@ async def hydrate_userdata(
     )
 
     return userdata
+
+
+# How long call start may wait for an aggregate rebuild before falling back
+# to raw recent notes. The rebuild keeps running in the background either way.
+_REBUILD_WAIT_SECONDS = 5.0
+_FALLBACK_NOTES = 5
+
+
+async def _recover_formulation(user_id: str, userdata: SessionUserData):
+    """Called when the caller has no active formulation. Returns the freshly
+    rebuilt CaseFormulation, or None. When the rebuild doesn't finish within
+    _REBUILD_WAIT_SECONDS, seeds userdata directly from the most recent
+    session notes so this call still has context. Never raises."""
+    from agents import formulation as formulation_mod  # noqa: PLC0415
+    from agents import persistence  # noqa: PLC0415
+
+    try:
+        notes = await storage.list_session_notes(user_id)
+        if not notes:
+            return None
+
+        task = asyncio.create_task(persistence.rebuild_aggregate(user_id))
+        done, _ = await asyncio.wait({task}, timeout=_REBUILD_WAIT_SECONDS)
+        if task in done and task.result():
+            rebuilt = await storage.get_active_formulation(user_id)
+            if rebuilt is not None:
+                return rebuilt
+
+        logger.info(
+            "formulation rebuild not ready; using recent session notes",
+            extra={"user_id": user_id, "notes": len(notes)},
+        )
+        recent = notes[-_FALLBACK_NOTES:]
+        userdata.case_formulation = (
+            "Notes from the caller's most recent sessions, oldest first:\n"
+            + "\n".join(f"- {n.summary}" for n in recent)
+        )
+        userdata.known_people = formulation_mod.merge_people([n.people for n in notes])
+        return None
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("_recover_formulation(%s) failed: %s", user_id, exc)
+        return None
 
 
 async def _latest_snapshot(user_id: str, screener_type: str) -> ScreenerSnapshot | None:

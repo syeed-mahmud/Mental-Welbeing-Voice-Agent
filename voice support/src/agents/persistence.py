@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 
 # Alias so call sites read clearly
@@ -63,14 +64,22 @@ def flatten_chat_history(
             text = strip_emotion_tag(text)
             if not text.strip():
                 continue
-        rows.append(
-            {
-                "session_id": session_id,
-                "user_id": user_id,
-                "role": role,
-                "content": text,
-            }
-        )
+        row: dict[str, Any] = {
+            "session_id": session_id,
+            "user_id": user_id,
+            "role": role,
+            "content": text,
+            # Turn index within the session. Bulk inserts share one
+            # created_at default, so this is the only stable ordering key
+            # for the profile-page transcript view.
+            "seq": len(rows),
+        }
+        # ChatMessage.created_at is an epoch float set when the turn was
+        # added; persist it so each row carries real turn time.
+        ts = getattr(item, "created_at", None)
+        if isinstance(ts, (int, float)) and ts > 0:
+            row["created_at"] = datetime.fromtimestamp(ts, tz=timezone.utc).isoformat()
+        rows.append(row)
     return rows
 
 
@@ -203,13 +212,13 @@ async def persist_session_end(
             )
             await _audit("safety_plan.persisted", "safety_plans")
 
-        # ---- case formulation -------------------------------------------
-        # Only attempt when there were real exchanges this session and the
-        # extraction provider is configured.
+        # ---- session note + aggregate formulation ------------------------
+        # The note is written from THIS session's transcript only. The
+        # aggregate is then rebuilt from all surviving notes, so it never
+        # depends on a prior aggregate (see formulation.py docstring).
         if rows and formulation.is_enabled():
-            new_text, new_known_people = await _asyncio_gather(
-                formulation.generate_case_formulation(
-                    prior_formulation=userdata.case_formulation,
+            note_text, people = await _asyncio_gather(
+                formulation.generate_session_note(
                     messages=rows,
                     phq9=userdata.phq9_result,
                     gad7=userdata.gad7_result,
@@ -217,25 +226,25 @@ async def persist_session_end(
                 ),
                 formulation.extract_personal_facts(
                     messages=rows,
-                    prior_known_people=userdata.known_people or [],
+                    prior_known_people=[],
                 ),
             )
-            if new_text:
-                await storage.insert_formulation(
+            if note_text:
+                note = await storage.insert_session_note(
                     user_id=userdata.user_id,
                     session_id=userdata.session_id,
-                    text=new_text,
-                    known_people=new_known_people or [],
+                    summary=note_text,
+                    people=people or [],
                 )
-                await _audit("case_formulation.persisted", "case_formulations")
-                logger.info(
-                    "case formulation updated",
-                    extra={
-                        "session_id": userdata.session_id,
-                        "user_id": userdata.user_id,
-                        "chars": len(new_text),
-                    },
-                )
+                if note is not None:
+                    await _audit("session_note.persisted", "session_notes", note.id)
+                    logger.info(
+                        "session note written",
+                        extra={"session_id": userdata.session_id, "chars": len(note_text)},
+                    )
+                    rebuilt = await rebuild_aggregate(userdata.user_id)
+                    if rebuilt:
+                        await _audit("case_formulation.rebuilt", "case_formulations")
 
         # ---- top_concern (session title) ----------------------------------
         # Generate a short human-readable label for the profile page when the
@@ -272,3 +281,65 @@ async def persist_session_end(
         )
     except Exception as exc:  # noqa: BLE001
         logger.error("persist_session_end failed: %s", exc, exc_info=True)
+
+
+_REBUILD_ATTEMPTS = 3
+
+
+async def rebuild_aggregate(user_id: str) -> bool:
+    """Recompute the caller's aggregate case formulation from their
+    surviving session notes and replace whatever is stored.
+
+    Called after every session end, and at call start when a deletion has
+    left the caller without one. Stateless: reads only session_notes,
+    never the previous aggregate.
+
+    The write is conditional on the note set being unchanged since it was
+    read (see storage.set_formulation_if_current). If a session was
+    deleted or added mid-rebuild, the write is refused and we rebuild from
+    the new set, up to _REBUILD_ATTEMPTS times.
+
+    - No notes left → formulation cleared.
+    - LLM disabled or call failed → storage untouched, returns False. After
+      a deletion the old aggregate is already gone, so a failed rebuild can
+      never leak deleted content.
+    Never raises."""
+    try:
+        for attempt in range(1, _REBUILD_ATTEMPTS + 1):
+            notes = await storage.list_session_notes(user_id)
+            note_ids = [n.id for n in notes]
+
+            if not notes:
+                text, people = None, []
+            else:
+                if not formulation.is_enabled():
+                    logger.info("rebuild_aggregate skipped — formulation disabled")
+                    return False
+                text = await formulation.generate_aggregate_formulation(
+                    [n.summary for n in notes]
+                )
+                if not text:
+                    logger.warning("rebuild_aggregate: no text produced for %s", user_id)
+                    return False
+                people = formulation.merge_people([n.people for n in notes])
+
+            written = await storage.set_formulation_if_current(
+                user_id=user_id, text=text, known_people=people, note_ids=note_ids
+            )
+            if written is True:
+                logger.info(
+                    "aggregate formulation rebuilt",
+                    extra={"user_id": user_id, "notes": len(notes), "attempt": attempt},
+                )
+                return True
+            if written is None:
+                return False
+            logger.info(
+                "rebuild_aggregate: note set changed mid-rebuild, retrying",
+                extra={"user_id": user_id, "attempt": attempt},
+            )
+        logger.warning("rebuild_aggregate gave up after %d attempts", _REBUILD_ATTEMPTS)
+        return False
+    except Exception as exc:  # noqa: BLE001
+        logger.error("rebuild_aggregate(%s) failed: %s", user_id, exc, exc_info=True)
+        return False

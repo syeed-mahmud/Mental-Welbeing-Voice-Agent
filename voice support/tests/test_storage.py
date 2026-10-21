@@ -321,3 +321,18 @@ def test_message_from_row_with_similarity_from_rpc() -> None:
     )
     assert m.similarity == 0.83
     assert m.content == "I've been anxious"
+
+
+@pytest.mark.asyncio
+async def test_session_note_and_formulation_paths_disabled(disabled_env) -> None:
+    import storage  # noqa: PLC0415
+
+    assert await storage.insert_session_note(user_id="u", session_id="s", summary="x") is None
+    assert await storage.list_session_notes("u") == []
+    assert (
+        await storage.set_formulation_if_current(
+            user_id="u", text="t", known_people=[], note_ids=[]
+        )
+        is None
+    )
+

@@ -327,3 +327,83 @@ def test_note_agent_entry_full_mesh_journey() -> None:
         "mindfulness",
         "therapist",
     ]
+
+
+# ---------------------------------------------------------------------------
+# _recover_formulation — call start after a session deletion
+# ---------------------------------------------------------------------------
+
+
+def _notes(*summaries):
+    from storage import SessionNote  # noqa: PLC0415
+
+    return [
+        SessionNote(id=f"n{i}", session_id=f"s{i}", user_id="u", summary=s,
+                    people=[{"name": f"P{i}", "relation": "friend"}])
+        for i, s in enumerate(summaries)
+    ]
+
+
+@pytest.mark.asyncio
+async def test_recover_returns_none_without_notes(monkeypatch) -> None:
+    import storage  # noqa: PLC0415
+    from agents import hydration  # noqa: PLC0415
+    from config import SessionUserData  # noqa: PLC0415
+
+    async def no_notes(uid):
+        return []
+
+    monkeypatch.setattr(storage, "list_session_notes", no_notes)
+    ud = SessionUserData()
+    assert await hydration._recover_formulation("u", ud) is None
+    assert ud.case_formulation is None
+
+
+@pytest.mark.asyncio
+async def test_recover_uses_rebuilt_formulation_when_fast(monkeypatch) -> None:
+    import storage  # noqa: PLC0415
+    from agents import hydration, persistence  # noqa: PLC0415
+    from config import SessionUserData  # noqa: PLC0415
+
+    sentinel = object()
+
+    async def notes(uid):
+        return _notes("a")
+
+    async def rebuild(uid):
+        return True
+
+    async def active(uid):
+        return sentinel
+
+    monkeypatch.setattr(storage, "list_session_notes", notes)
+    monkeypatch.setattr(persistence, "rebuild_aggregate", rebuild)
+    monkeypatch.setattr(storage, "get_active_formulation", active)
+    assert await hydration._recover_formulation("u", SessionUserData()) is sentinel
+
+
+@pytest.mark.asyncio
+async def test_recover_falls_back_to_recent_notes_when_slow(monkeypatch) -> None:
+    import asyncio  # noqa: PLC0415
+
+    import storage  # noqa: PLC0415
+    from agents import hydration, persistence  # noqa: PLC0415
+    from config import SessionUserData  # noqa: PLC0415
+
+    async def notes(uid):
+        return _notes(*[f"note {i}" for i in range(8)])
+
+    async def slow_rebuild(uid):
+        await asyncio.sleep(10)
+        return True
+
+    monkeypatch.setattr(storage, "list_session_notes", notes)
+    monkeypatch.setattr(persistence, "rebuild_aggregate", slow_rebuild)
+    monkeypatch.setattr(hydration, "_REBUILD_WAIT_SECONDS", 0.05)
+
+    ud = SessionUserData()
+    assert await hydration._recover_formulation("u", ud) is None
+    # Only the most recent _FALLBACK_NOTES notes, oldest first.
+    assert "note 3" in ud.case_formulation and "note 7" in ud.case_formulation
+    assert "note 2" not in ud.case_formulation
+    assert len(ud.known_people) == 8

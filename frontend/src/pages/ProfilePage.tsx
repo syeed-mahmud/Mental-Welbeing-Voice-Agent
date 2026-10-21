@@ -4,6 +4,7 @@ import { initSupabase } from '@/lib/supabase';
 import { loadConfig } from '@/lib/config';
 import { getSession, signOut } from '@/lib/auth';
 import KenshoLogo from '@/components/KenshoLogo';
+import SessionDetailModal from '@/components/profile/SessionDetailModal';
 import {
   fetchProfile,
   fetchSessions,
@@ -108,6 +109,50 @@ function formatHour(h: number | null): string {
   return `${h - 12}pm`;
 }
 
+// ── Session row: click opens SessionDetailModal (notes + transcript) ───────
+
+function SessionCard({ s, showTags, onOpen }: { s: SessionRow; showTags?: boolean; onOpen: (s: SessionRow) => void }) {
+  const dm = dayMonth(s.started_at);
+  const ag = primaryAgentLabel(s.agents_traversed);
+  return (
+    <div
+      className="k-session"
+      role="button"
+      tabIndex={0}
+      onClick={() => onOpen(s)}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(s); } }}
+    >
+      <div className="k-session-date">
+        <div className="day">{dm.day}</div>
+        <div className="month">{dm.mo}</div>
+      </div>
+      <div className="k-session-body">
+        <div className="title">{sessionTitle(s)}</div>
+        <div className="meta">
+          <span><iconify-icon icon="solar:clock-circle-linear" style={{ fontSize: '13px', verticalAlign: '-2px' }} /> {formatDuration(s.duration_seconds)}</span>
+          <span className="agent" style={{ color: ag.tone }}>
+            <span className="dot" style={{ background: ag.tone }} /> {ag.label}
+          </span>
+          <span>{s.detected_language}</span>
+        </div>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        {showTags && (
+          <div className="k-session-tags">
+            {s.agents_traversed.length > 1 && (
+              <span className="k-tag">{s.agents_traversed.length} specialists</span>
+            )}
+            {s.end_reason && s.end_reason !== 'completed' && (
+              <span className="k-tag coral">{s.end_reason}</span>
+            )}
+          </div>
+        )}
+        <iconify-icon icon="solar:alt-arrow-right-linear" className="k-session-chevron" />
+      </div>
+    </div>
+  );
+}
+
 export default function ProfilePage() {
   usePageMeta({ title: 'Your profile' });
   const navigate = useNavigate();
@@ -118,6 +163,17 @@ export default function ProfilePage() {
   const [screeners, setScreeners] = useState<{ phq9: ScreenerRow | null; gad7: ScreenerRow | null }>({ phq9: null, gad7: null });
   const [screenerHistory, setScreenerHistory] = useState<ScreenerRow[]>([]);
   const [expandedScreener, setExpandedScreener] = useState<string | null>(null);
+  const [openSession, setOpenSession] = useState<SessionRow | null>(null);
+  const closeSession = useCallback(() => setOpenSession(null), []);
+  const onSessionDeleted = useCallback((id: string) => {
+    setSessions((prev) => prev.filter((x) => x.id !== id));
+    // Screeners from that call are gone too; refetch so Medical reports stays accurate.
+    if (authUser?.id) {
+      fetchLatestScreeners(authUser.id).then(setScreeners);
+      fetchAllScreeners(authUser.id).then(setScreenerHistory);
+    }
+    setOpenSession(null);
+  }, [authUser]);
   const [loading, setLoading] = useState(true);
 
   const [activePane, setActivePane] = useState('overview');
@@ -398,28 +454,7 @@ export default function ProfilePage() {
                       No sessions yet. <Link to="/session" style={{ color: '#67e8f9', textDecoration: 'underline' }}>Start your first one.</Link>
                     </div>
                   ) : (
-                    sessions.slice(0, 3).map((s) => {
-                      const dm = dayMonth(s.started_at);
-                      const ag = primaryAgentLabel(s.agents_traversed);
-                      return (
-                        <div key={s.id} className="k-session">
-                          <div className="k-session-date">
-                            <div className="day">{dm.day}</div>
-                            <div className="month">{dm.mo}</div>
-                          </div>
-                          <div className="k-session-body">
-                            <div className="title">{sessionTitle(s)}</div>
-                            <div className="meta">
-                              <span><iconify-icon icon="solar:clock-circle-linear" style={{ fontSize: '13px', verticalAlign: '-2px' }} /> {formatDuration(s.duration_seconds)}</span>
-                              <span className="agent" style={{ color: ag.tone }}>
-                                <span className="dot" style={{ background: ag.tone }} /> {ag.label}
-                              </span>
-                              <span>{s.detected_language}</span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })
+                    sessions.slice(0, 3).map((s) => <SessionCard key={s.id} s={s} onOpen={setOpenSession} />)
                   )}
                 </div>
               </section>
@@ -441,36 +476,7 @@ export default function ProfilePage() {
                       Nothing here yet. Sessions will appear after your first call.
                     </div>
                   ) : (
-                    sessions.map((s) => {
-                      const dm = dayMonth(s.started_at);
-                      const ag = primaryAgentLabel(s.agents_traversed);
-                      return (
-                        <div key={s.id} className="k-session">
-                          <div className="k-session-date">
-                            <div className="day">{dm.day}</div>
-                            <div className="month">{dm.mo}</div>
-                          </div>
-                          <div className="k-session-body">
-                            <div className="title">{sessionTitle(s)}</div>
-                            <div className="meta">
-                              <span><iconify-icon icon="solar:clock-circle-linear" style={{ fontSize: '13px', verticalAlign: '-2px' }} /> {formatDuration(s.duration_seconds)}</span>
-                              <span className="agent" style={{ color: ag.tone }}>
-                                <span className="dot" style={{ background: ag.tone }} /> {ag.label}
-                              </span>
-                              <span>{s.detected_language}</span>
-                            </div>
-                          </div>
-                          <div className="k-session-tags">
-                            {s.agents_traversed.length > 1 && (
-                              <span className="k-tag">{s.agents_traversed.length} specialists</span>
-                            )}
-                            {s.end_reason && s.end_reason !== 'completed' && (
-                              <span className="k-tag coral">{s.end_reason}</span>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })
+                    sessions.map((s) => <SessionCard key={s.id} s={s} showTags onOpen={setOpenSession} />)
                   )}
                 </div>
               </section>
@@ -478,8 +484,9 @@ export default function ProfilePage() {
               <section className="k-section">
                 <div className="k-section-eyebrow" style={{ marginBottom: '10px' }}><span className="line" /><span>What we keep</span></div>
                 <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '14px', lineHeight: 1.7, maxWidth: '600px' }}>
-                  Recordings are off by default. We store the conversation transcript, the agent path,
-                  and timing — nothing more. Latest screener results: {screeners.phq9 ? `PHQ-9 ${screeners.phq9.severity}` : 'no PHQ-9'} · {screeners.gad7 ? `GAD-7 ${screeners.gad7.severity}` : 'no GAD-7'}.
+                  Recordings are off by default. We store the conversation transcript, a short note for
+                  each session, the agent path, and timing — nothing more. Tap any session to read its note
+                  and transcript, or delete it. Deleting a session removes it from everything Kensho remembers. Latest screener results: {screeners.phq9 ? `PHQ-9 ${screeners.phq9.severity}` : 'no PHQ-9'} · {screeners.gad7 ? `GAD-7 ${screeners.gad7.severity}` : 'no GAD-7'}.
                 </p>
               </section>
             </div>
@@ -793,6 +800,7 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
+      {openSession && <SessionDetailModal session={openSession} onClose={closeSession} onDeleted={onSessionDeleted} />}
     </div>
   );
 }

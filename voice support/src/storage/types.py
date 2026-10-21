@@ -209,6 +209,29 @@ class Appointment:
 
 
 @dataclass
+class SessionNote:
+    """One note per session, derived only from that session's transcript."""
+
+    id: str
+    session_id: str
+    user_id: str
+    summary: str
+    people: list[dict[str, Any]] = field(default_factory=list)
+    created_at: str | None = None
+
+    @classmethod
+    def from_row(cls, row: dict[str, Any]) -> "SessionNote":
+        return cls(
+            id=row["id"],
+            session_id=row["session_id"],
+            user_id=row["user_id"],
+            summary=row.get("summary") or "",
+            people=row.get("people") or [],
+            created_at=row.get("created_at"),
+        )
+
+
+@dataclass
 class CaseFormulation:
     id: str
     user_id: str

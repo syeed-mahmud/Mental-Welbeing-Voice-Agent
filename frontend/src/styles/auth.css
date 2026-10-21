@@ -1705,3 +1705,64 @@ select.k-input:disabled { opacity: .5; cursor: not-allowed; }
     /* Footnote smaller on mobile */
     .voice-footnote { font-size: 11px; text-align: center; }
 }
+
+/* session card — chevron + detail modal pieces (notes + transcript) */
+.k-session-chevron {
+    font-size: 18px;
+    color: rgba(255,255,255,0.35);
+    transition: color .18s ease, transform .18s ease;
+    justify-self: end;
+}
+.k-session:hover .k-session-chevron { color: #67e8f9; transform: translateX(2px); }
+.k-session-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.k-session-tab {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: rgba(255,255,255,0.5);
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 8px 10px;
+    margin-bottom: -1px;
+    cursor: pointer;
+}
+.k-session-tab:hover { color: rgba(255,255,255,0.85); }
+.k-session-tab.is-active { color: #67e8f9; border-bottom-color: #67e8f9; }
+.k-session-muted { color: rgba(255,255,255,0.5); font-size: 13px; padding: 8px 0; }
+.k-notes-text {
+    color: rgba(255,255,255,0.85);
+    font-size: 14px;
+    line-height: 1.75;
+    max-width: 640px;
+    white-space: pre-wrap;
+}
+.k-notes-people { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.k-notes-people .k-tag { white-space: normal; }
+.k-transcript { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; padding-right: 6px; }
+.k-turn {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.6;
+}
+.k-turn .who {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding-top: 4px;
+    color: rgba(255,255,255,0.4);
+}
+.k-turn.assistant .who { color: #67e8f9; }
+.k-turn .text { color: rgba(255,255,255,0.85); white-space: pre-wrap; word-break: break-word; }
+.k-turn.user .text { color: #fff; }
+@media (max-width: 640px) {
+    .k-turn { grid-template-columns: 1fr; gap: 2px; }
+}
