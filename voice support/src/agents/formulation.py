@@ -21,7 +21,12 @@ how many sessions the caller has.
 
 Scale: notes are short (3-5 sentences). Up to _AGG_CHUNK notes go into a
 single aggregate call; beyond that they are summarized in chunks first
-(map), then the chunk summaries are combined (reduce).
+(map, concurrently), then the chunk summaries are combined (reduce).
+
+The aggregate prompts and algorithm are mirrored in the Supabase Edge
+Function supabase/functions/rebuild-formulation, which rebuilds right
+after a session delete. tests/test_formulation.py fails if the prompt
+copies drift apart.
 
 Design choices
 --------------
@@ -41,6 +46,7 @@ Env vars
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 from typing import TYPE_CHECKING, Any
@@ -329,21 +335,24 @@ async def generate_aggregate_formulation(notes: list[str]) -> str | None:
         return None
 
     level = notes
-    # Map: condense until the list fits in one reduce call.
+    # Map: condense until the list fits in one reduce call. Chunks are
+    # independent, so they run concurrently; gather keeps their order.
     while len(level) > _AGG_CHUNK:
-        condensed: list[str] = []
-        for i in range(0, len(level), _AGG_CHUNK):
-            chunk = level[i : i + _AGG_CHUNK]
-            para = await _chat(
-                AGGREGATE_CHUNK_SYSTEM,
-                _build_aggregate_prompt(chunk),
-                temperature=0.2,
-                max_tokens=700,
+        chunks = [level[i : i + _AGG_CHUNK] for i in range(0, len(level), _AGG_CHUNK)]
+        condensed = await asyncio.gather(
+            *(
+                _chat(
+                    AGGREGATE_CHUNK_SYSTEM,
+                    _build_aggregate_prompt(chunk),
+                    temperature=0.2,
+                    max_tokens=700,
+                )
+                for chunk in chunks
             )
-            if para is None:
-                return None
-            condensed.append(para)
-        level = condensed
+        )
+        if any(para is None for para in condensed):
+            return None
+        level = list(condensed)
 
     return await _chat(
         AGGREGATE_SYSTEM,

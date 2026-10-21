@@ -198,3 +198,21 @@ def test_merge_people_unions_by_name_case_insensitive() -> None:
     assert [p["name"] for p in merged] == ["Karim", "Rina"]
     assert merged[0]["relation"] == "father"
     assert merged[0]["notes"] == "drinks; left last year"
+
+
+# ---------------------------------------------------------------------------
+# Edge Function prompt copy must match this module
+# ---------------------------------------------------------------------------
+
+
+def test_edge_function_prompts_in_sync() -> None:
+    import importlib.util  # noqa: PLC0415
+
+    gen_path = Path(__file__).resolve().parent.parent / "scripts" / "gen_edge_prompts.py"
+    spec = importlib.util.spec_from_file_location("gen_edge_prompts", gen_path)
+    gen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+    assert gen.TARGET.exists(), "run scripts/gen_edge_prompts.py"
+    assert gen.TARGET.read_text(encoding="utf-8") == gen.render(), (
+        "Edge Function prompts are stale: run scripts/gen_edge_prompts.py"
+    )

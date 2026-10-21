@@ -360,50 +360,39 @@ async def test_recover_returns_none_without_notes(monkeypatch) -> None:
 
 
 @pytest.mark.asyncio
-async def test_recover_uses_rebuilt_formulation_when_fast(monkeypatch) -> None:
-    import storage  # noqa: PLC0415
-    from agents import hydration, persistence  # noqa: PLC0415
-    from config import SessionUserData  # noqa: PLC0415
-
-    sentinel = object()
-
-    async def notes(uid):
-        return _notes("a")
-
-    async def rebuild(uid):
-        return True
-
-    async def active(uid):
-        return sentinel
-
-    monkeypatch.setattr(storage, "list_session_notes", notes)
-    monkeypatch.setattr(persistence, "rebuild_aggregate", rebuild)
-    monkeypatch.setattr(storage, "get_active_formulation", active)
-    assert await hydration._recover_formulation("u", SessionUserData()) is sentinel
-
-
-@pytest.mark.asyncio
-async def test_recover_falls_back_to_recent_notes_when_slow(monkeypatch) -> None:
+async def test_recover_uses_recent_notes_immediately_and_rebuilds_in_background(monkeypatch) -> None:
     import asyncio  # noqa: PLC0415
 
     import storage  # noqa: PLC0415
     from agents import hydration, persistence  # noqa: PLC0415
     from config import SessionUserData  # noqa: PLC0415
 
+    started = asyncio.Event()
+    release = asyncio.Event()
+
     async def notes(uid):
         return _notes(*[f"note {i}" for i in range(8)])
 
     async def slow_rebuild(uid):
-        await asyncio.sleep(10)
+        started.set()
+        await release.wait()
         return True
 
     monkeypatch.setattr(storage, "list_session_notes", notes)
     monkeypatch.setattr(persistence, "rebuild_aggregate", slow_rebuild)
-    monkeypatch.setattr(hydration, "_REBUILD_WAIT_SECONDS", 0.05)
 
     ud = SessionUserData()
-    assert await hydration._recover_formulation("u", ud) is None
+    # Must return without waiting for the rebuild.
+    assert await asyncio.wait_for(hydration._recover_formulation("u", ud), timeout=0.5) is None
+    await asyncio.wait_for(started.wait(), timeout=0.5)
+    assert len(hydration._background_rebuilds) == 1
+
     # Only the most recent _FALLBACK_NOTES notes, oldest first.
     assert "note 3" in ud.case_formulation and "note 7" in ud.case_formulation
     assert "note 2" not in ud.case_formulation
     assert len(ud.known_people) == 8
+
+    release.set()
+    await asyncio.sleep(0)
+    await asyncio.sleep(0)
+    assert len(hydration._background_rebuilds) == 0

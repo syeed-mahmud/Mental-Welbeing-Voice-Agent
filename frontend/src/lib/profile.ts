@@ -206,7 +206,8 @@ export async function fetchSessionNote(sessionId: string): Promise<SessionNoteRo
  * note, screener results from that call. Runs as one transaction in the
  * delete_session_cascade Postgres function, which checks ownership against
  * the caller's own login and also wipes the overall case formulation. The
- * voice agent rebuilds that from the remaining notes at the next call.
+ * rebuild-formulation Edge Function then rebuilds it from the remaining
+ * notes in the background.
  * Throws on failure.
  */
 export async function deleteSession(sessionId: string): Promise<void> {
@@ -215,6 +216,13 @@ export async function deleteSession(sessionId: string): Promise<void> {
   const { data, error } = await c.rpc('delete_session_cascade', { p_session_id: sessionId });
   if (error) throw new Error(error.message || 'Delete failed');
   if (data !== true) throw new Error('Session not found');
+
+  // Rebuild the overall picture from the remaining notes now, so the next
+  // call starts with it. Fire-and-forget: the delete is already complete and
+  // safe, and the voice agent rebuilds at call start if this didn't run.
+  c.functions.invoke('rebuild-formulation', { method: 'POST' }).catch((err: unknown) => {
+    console.warn('[kensho] rebuild-formulation failed:', err);
+  });
 }
 
 // ── Screener metadata ────────────────────────────────────────────────────────
