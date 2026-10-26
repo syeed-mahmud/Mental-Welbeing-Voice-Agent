@@ -105,7 +105,7 @@ export default function HeroSection() {
           </span>
           <span className="flex items-center gap-1.5">
             <iconify-icon icon="solar:microphone-slash-linear" className="text-sm text-white/50" />
-            Recordings off by default
+            Calls never recorded
           </span>
         </div>
       </div>

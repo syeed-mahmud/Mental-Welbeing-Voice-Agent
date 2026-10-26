@@ -9,7 +9,6 @@ export interface ProfileRow {
   timezone: string | null;
   age: number | null;
   gender: string | null;
-  consent_recording: boolean;
   consent_screener_history: boolean;
   consent_family_extraction: boolean;
   voice_preferences: Record<string, string | null> | null;
@@ -383,7 +382,6 @@ export interface ProfileUpdate {
   gender?: string | null;
   preferred_language?: string | null;
   timezone?: string | null;
-  consent_recording?: boolean;
   consent_screener_history?: boolean;
   consent_family_extraction?: boolean;
   voice_preferences?: Record<string, string | null>;

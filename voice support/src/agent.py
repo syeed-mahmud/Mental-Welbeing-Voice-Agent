@@ -346,6 +346,11 @@ async def voice_support(ctx: JobContext) -> None:
             # paused"). Transcription is still forwarded, just not word-synced.
             text_output=room_io.TextOutputOptions(sync_transcription=False),
         ),
+        # Kensho never records calls. Without this, LiveKit falls back to the
+        # project's Agent observability setting and, if someone turns that on
+        # in the dashboard, uploads call audio, transcripts, traces and logs
+        # to LiveKit Cloud. Pinning it off keeps that a code decision.
+        record=False,
     )
 
     # Emotion-aware layer. No-op unless EMOTION_AWARE is set; fail-open so a

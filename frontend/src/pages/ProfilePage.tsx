@@ -37,7 +37,6 @@ interface SettingsDraft {
   lastName: string;
   phone: string;
   preferred_language: string;
-  consent_recording: boolean;
 }
 
 interface VoiceDraft {
@@ -219,7 +218,6 @@ export default function ProfilePage() {
         lastName,
         phone: prof?.phone ?? '',
         preferred_language: normalizeLanguage(prof?.preferred_language) ?? DEFAULT_LANGUAGE,
-        consent_recording: prof?.consent_recording ?? false,
       });
       const vp = prof?.voice_preferences ?? {};
       setVoiceDraft({
@@ -264,7 +262,6 @@ export default function ProfilePage() {
       full_name: joinName(draft.firstName, draft.lastName) || null,
       phone: draft.phone.trim() || null,
       preferred_language: draft.preferred_language || DEFAULT_LANGUAGE,
-      consent_recording: draft.consent_recording,
     });
     // Mirror locally so the session page can pass it to the agent as a
     // participant attribute before the profile query resolves.
@@ -484,7 +481,7 @@ export default function ProfilePage() {
               <section className="k-section">
                 <div className="k-section-eyebrow" style={{ marginBottom: '10px' }}><span className="line" /><span>What we keep</span></div>
                 <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '14px', lineHeight: 1.7, maxWidth: '600px' }}>
-                  Recordings are off by default. We store the conversation transcript, a short note for
+                  Calls are never recorded. We store the conversation transcript, a short note for
                   each session, the agent path, and timing — nothing more. Tap any session to read its note
                   and transcript, or delete it. Deleting a session removes it from everything Kensho remembers. Latest screener results: {screeners.phq9 ? `PHQ-9 ${screeners.phq9.severity}` : 'no PHQ-9'} · {screeners.gad7 ? `GAD-7 ${screeners.gad7.severity}` : 'no GAD-7'}.
                 </p>
@@ -547,25 +544,6 @@ export default function ProfilePage() {
                   <div style={{ marginTop: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>
                     Sets the language your sessions start in. You can still switch mid-conversation just by speaking.
                   </div>
-                </div>
-              </section>
-
-              <section className="k-section">
-                <div className="k-section-eyebrow" style={{ marginBottom: '10px' }}><span className="line" /><span>Privacy</span></div>
-                <div className="k-row">
-                  <div className="k-row-label">
-                    <div className="ttl">Record sessions</div>
-                    <div className="des">Off by default. When on, recordings stay on your device — never our servers.</div>
-                  </div>
-                  <label className="k-toggle">
-                    <input
-                      type="checkbox"
-                      checked={draft.consent_recording}
-                      onChange={(e) => setDraft({ ...draft, consent_recording: e.target.checked })}
-                    />
-                    <span className="track" />
-                    <span className="thumb" />
-                  </label>
                 </div>
               </section>
 
