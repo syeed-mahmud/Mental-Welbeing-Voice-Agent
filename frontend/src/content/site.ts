@@ -4,7 +4,7 @@
  * is exactly what a visitor reads on the page.
  */
 export const SITE_NAME = 'Kensho';
-export const SITE_URL = 'https://www.webdemo.live';
+export const SITE_URL = 'https://www.kenshovoice.tech';
 export const SITE_TITLE = 'Kensho — A calm voice for hard moments';
 export const SITE_DESCRIPTION =
   'Kensho listens, reflects, and stays with you. Speak freely with specialised voice agents for intake, talk therapy, mindfulness, and crisis support.';
