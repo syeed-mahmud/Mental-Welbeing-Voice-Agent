@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { initSupabase } from '@/lib/supabase';
 import { loadConfig } from '@/lib/config';
@@ -18,18 +18,11 @@ import MakerSection from '@/components/landing/MakerSection';
 import FAQSection from '@/components/landing/FAQSection';
 import CTASection from '@/components/landing/CTASection';
 
-// The call modal drags in livekit-client and three. Nobody needs either to read
-// the page, so the chunk is fetched the first time the modal opens. After that
-// it stays mounted exactly as it always did (its effects key off isOpen).
-const VoiceModal = lazy(() => import('@/components/voice/VoiceModal'));
 import { usePageMeta } from '@/lib/pageMeta';
 
 export default function LandingPage() {
   usePageMeta({ robots: 'index' });
   const navigate = useNavigate();
-  const [voiceOpen, setVoiceOpen] = useState(false);
-  const [voiceLoaded, setVoiceLoaded] = useState(false);
-  useEffect(() => { if (voiceOpen) setVoiceLoaded(true); }, [voiceOpen]);
 
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
@@ -117,13 +110,6 @@ export default function LandingPage() {
         <CTASection />
         <Footer />
       </div>
-
-      {/* Voice modal */}
-      {voiceLoaded && (
-        <Suspense fallback={null}>
-          <VoiceModal isOpen={voiceOpen} onClose={() => setVoiceOpen(false)} />
-        </Suspense>
-      )}
     </>
   );
 }

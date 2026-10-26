@@ -609,7 +609,7 @@ export default function SessionPage() {
                     <p className="voice-agent-status" aria-live="polite">{statusText}</p>
                     <h2 className="voice-agent-title" id="voiceAgentTitle">Speak when you're ready.</h2>
                     <p className="voice-agent-subtitle">
-                        A calm voice for the hard moments. Sessions are private — calls are never recorded.
+                        A calm voice for mental health wellbeing. Sessions are private — calls are never recorded.
                     </p>
                     <p className="voice-agent-subtitle voice-agent-hint">
                         <iconify-icon icon="solar:lightbulb-linear" aria-hidden="true" />
