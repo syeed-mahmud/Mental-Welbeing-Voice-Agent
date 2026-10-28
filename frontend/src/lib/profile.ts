@@ -399,6 +399,8 @@ export interface CuratedVoice {
 // Stable voices (Katie, Jacqueline, Brooke · F; Ronald, Carson · M) are
 // flagged ★ — best for production voice agents. Emotive voices (Tessa,
 // Ariana · F; Kyle, Cory · M) are best for expressive / companion contexts.
+// Each agent also offers the same five Bangla voices (Pooja, Ananya · F;
+// Kian, Rupam, Rubel · M), verified against the Cartesia API.
 export const AGENT_VOICES: Record<string, CuratedVoice[]> = {
   therapist: [
     { id: '9626c31c-bec5-4cca-baa8-f8ba9e84c8bc', name: 'Jacqueline ★', gender: 'F' },
@@ -408,6 +410,12 @@ export const AGENT_VOICES: Record<string, CuratedVoice[]> = {
     { id: 'ec1e269e-9ca0-402f-8a18-58e0e022355a', name: 'Ariana',        gender: 'F' },
     { id: '5ee9feff-1265-424a-9d7f-8e4d431a12c7', name: 'Ronald ★',      gender: 'M' },
     { id: '86e30c1d-714b-4074-a1f2-1cb6b552fb49', name: 'Carson ★',      gender: 'M' },
+    // Bangla voices (Cartesia public library, language bn).
+    { id: '59ba7dee-8f9a-432f-a6c0-ffb33666b654', name: 'Pooja (Bangla)',  gender: 'F' },
+    { id: '48b9e1de-e2fa-4914-8b32-31c437813548', name: 'Ananya (Bangla)', gender: 'F' },
+    { id: '314be1d2-3d14-468d-be40-08a1af7df49d', name: 'Kian (Bangla)',   gender: 'M' },
+    { id: 'ddf9ec71-3337-4a8a-a318-9a42f72433e2', name: 'Rupam (Bangla)',  gender: 'M' },
+    { id: '2ba861ea-7cdc-43d1-8608-4045b5a41de5', name: 'Rubel (Bangla)',  gender: 'M' },
   ],
   crisis: [
     { id: '9626c31c-bec5-4cca-baa8-f8ba9e84c8bc', name: 'Jacqueline ★', gender: 'F' },
@@ -415,6 +423,12 @@ export const AGENT_VOICES: Record<string, CuratedVoice[]> = {
     { id: 'e07c00bc-4134-4eae-9ea4-1a55fb45746b', name: 'Brooke ★',      gender: 'F' },
     { id: '5ee9feff-1265-424a-9d7f-8e4d431a12c7', name: 'Ronald ★',      gender: 'M' },
     { id: '86e30c1d-714b-4074-a1f2-1cb6b552fb49', name: 'Carson ★',      gender: 'M' },
+    // Bangla voices (Cartesia public library, language bn).
+    { id: '59ba7dee-8f9a-432f-a6c0-ffb33666b654', name: 'Pooja (Bangla)',  gender: 'F' },
+    { id: '48b9e1de-e2fa-4914-8b32-31c437813548', name: 'Ananya (Bangla)', gender: 'F' },
+    { id: '314be1d2-3d14-468d-be40-08a1af7df49d', name: 'Kian (Bangla)',   gender: 'M' },
+    { id: 'ddf9ec71-3337-4a8a-a318-9a42f72433e2', name: 'Rupam (Bangla)',  gender: 'M' },
+    { id: '2ba861ea-7cdc-43d1-8608-4045b5a41de5', name: 'Rubel (Bangla)',  gender: 'M' },
   ],
   mindfulness: [
     { id: '6ccbfb76-1fc6-48f7-b71d-91ac6298247b', name: 'Tessa',         gender: 'F' },
@@ -424,6 +438,12 @@ export const AGENT_VOICES: Record<string, CuratedVoice[]> = {
     { id: 'c961b81c-a935-4c17-bfb3-ba2239de8c2f', name: 'Kyle',          gender: 'M' },
     { id: '41468051-3a85-4b68-92ad-64add250d369', name: 'Cory',          gender: 'M' },
     { id: '5ee9feff-1265-424a-9d7f-8e4d431a12c7', name: 'Ronald ★',      gender: 'M' },
+    // Bangla voices (Cartesia public library, language bn).
+    { id: '59ba7dee-8f9a-432f-a6c0-ffb33666b654', name: 'Pooja (Bangla)',  gender: 'F' },
+    { id: '48b9e1de-e2fa-4914-8b32-31c437813548', name: 'Ananya (Bangla)', gender: 'F' },
+    { id: '314be1d2-3d14-468d-be40-08a1af7df49d', name: 'Kian (Bangla)',   gender: 'M' },
+    { id: 'ddf9ec71-3337-4a8a-a318-9a42f72433e2', name: 'Rupam (Bangla)',  gender: 'M' },
+    { id: '2ba861ea-7cdc-43d1-8608-4045b5a41de5', name: 'Rubel (Bangla)',  gender: 'M' },
   ],
   psychologist: [
     { id: 'e07c00bc-4134-4eae-9ea4-1a55fb45746b', name: 'Brooke ★',      gender: 'F' },
@@ -431,6 +451,12 @@ export const AGENT_VOICES: Record<string, CuratedVoice[]> = {
     { id: 'f786b574-daa5-4673-aa0c-cbe3e8534c02', name: 'Katie ★',       gender: 'F' },
     { id: '5ee9feff-1265-424a-9d7f-8e4d431a12c7', name: 'Ronald ★',      gender: 'M' },
     { id: '86e30c1d-714b-4074-a1f2-1cb6b552fb49', name: 'Carson ★',      gender: 'M' },
+    // Bangla voices (Cartesia public library, language bn).
+    { id: '59ba7dee-8f9a-432f-a6c0-ffb33666b654', name: 'Pooja (Bangla)',  gender: 'F' },
+    { id: '48b9e1de-e2fa-4914-8b32-31c437813548', name: 'Ananya (Bangla)', gender: 'F' },
+    { id: '314be1d2-3d14-468d-be40-08a1af7df49d', name: 'Kian (Bangla)',   gender: 'M' },
+    { id: 'ddf9ec71-3337-4a8a-a318-9a42f72433e2', name: 'Rupam (Bangla)',  gender: 'M' },
+    { id: '2ba861ea-7cdc-43d1-8608-4045b5a41de5', name: 'Rubel (Bangla)',  gender: 'M' },
   ],
 };
 
