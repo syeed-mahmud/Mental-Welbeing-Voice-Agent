@@ -24,6 +24,7 @@ const SignupPage = lazy(loaders['/signup']);
 const ProfilePage = lazy(loaders['/profile']);
 const SessionPage = lazy(loaders['/session']);
 const ResetPasswordPage = lazy(loaders['/reset-password']);
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 /** Same dark canvas AuthGate paints, minus the text, so nothing flashes twice. */
 function RouteFallback() {
@@ -178,6 +179,7 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/profile" element={<AuthGate requireAuth={true}><ProfilePage /></AuthGate>} />
         <Route path="/session" element={<AuthGate requireAuth={true}><SessionPage /></AuthGate>} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
     </>

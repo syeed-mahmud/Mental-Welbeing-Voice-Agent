@@ -115,16 +115,18 @@ app.use('/legacy-assets', express.static(path.join(__dirname, 'assets')));
 // the same template with an empty root: serving the landing markup there would
 // make React hydrate e.g. the login page against the wrong DOM.
 app.get('/', (req, res) => res.sendFile(path.join(distDir, 'index.html')));
-app.get('*', (req, res, next) => {
-  const accept = req.headers.accept || '';
-  if (accept.includes('text/html')) {
-    return res.sendFile(path.join(distDir, 'app.html'));
-  }
-  next();
+const APP_ROUTES = ['/login', '/signup', '/reset-password', '/profile', '/session'];
+app.get(APP_ROUTES.flatMap((r) => [r, `${r}/`]), (req, res) => {
+  res.sendFile(path.join(distDir, 'app.html'));
 });
 
 // ─── 7. 404 handler ──────────────────────────────────────────────────────────
+// Unknown pages get the app shell with a real 404 status (React shows the
+// not-found page); everything else gets a JSON 404. Mirrors Vercel's 404.html.
 app.use((req, res) => {
+  if ((req.headers.accept || '').includes('text/html')) {
+    return res.status(404).sendFile(path.join(distDir, '404.html'));
+  }
   res.status(404).json({ error: 'Not found' });
 });
 

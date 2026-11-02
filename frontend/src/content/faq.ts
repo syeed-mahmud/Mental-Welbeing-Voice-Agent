@@ -27,7 +27,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
   {
     q: 'Is my conversation private?',
-    a: 'Every call is encrypted in transit with DTLS-SRTP and TLS. Transcripts are saved only if you opt in, you can delete everything with one tap, and nothing is sold or shared without your say-so. Signing in needs just an email.',
+    a: 'Every call is encrypted in transit with DTLS-SRTP and TLS, and calls are never recorded. Transcripts are saved to your private account so Kensho can remember you between sessions, and you can permanently delete any session from your profile at any time. Your data is never sold, and is shared only with the services needed to run Kensho. Signing in needs just an email.',
   },
   {
     q: 'What languages do you support?',

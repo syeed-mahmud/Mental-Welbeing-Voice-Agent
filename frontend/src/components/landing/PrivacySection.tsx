@@ -1,9 +1,9 @@
 export default function PrivacySection() {
   const items = [
     { icon: 'solar:shield-check-linear', title: 'Encrypted in transit', text: 'Every session is encrypted on the wire with DTLS-SRTP and TLS at every network hop.' },
-    { icon: 'solar:database-linear', title: 'Your data, your call', text: 'Transcripts are saved only if you opt in. Delete everything with one tap — no hidden retention period.' },
-    { icon: 'solar:eye-closed-linear', title: 'Only what you choose to share', text: 'Sign in with just an email — nothing else is required. Add a continuity profile for memory across calls, or leave every detail blank.' },
-    { icon: 'solar:lock-keyhole-minimalistic-linear', title: 'Held in confidence', text: 'Your conversations are treated with the discretion you\'d expect from a therapist\'s office — private to you, never sold, and never shared without your say-so.' },
+    { icon: 'solar:database-linear', title: 'Your data, your call', text: 'Transcripts are saved to your private account so Kensho can remember you. Read or permanently delete any session from your profile, any time.' },
+    { icon: 'solar:eye-closed-linear', title: 'Only what you choose to share', text: 'Sign in with just an email — nothing else is required. Your name, age and other profile details are optional.' },
+    { icon: 'solar:lock-keyhole-minimalistic-linear', title: 'Held in confidence', text: 'Your conversations are treated with the discretion you\'d expect from a therapist\'s office — private to you, never sold, and shared only with the services needed to run Kensho.' },
   ];
 
   return (

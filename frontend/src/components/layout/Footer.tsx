@@ -46,8 +46,6 @@ export default function Footer() {
             <div className="text-[11px] tracking-[0.18em] uppercase text-ink-400 mb-4">Care</div>
             <ul className="space-y-2 text-[14px] text-ink-500">
               <li><a href="#crisis" className="hover:text-ink-900 transition-colors">Crisis resources</a></li>
-              <li><a href="#" className="hover:text-ink-900 transition-colors">Clinician network</a></li>
-              <li><a href="#" className="hover:text-ink-900 transition-colors">For employers</a></li>
             </ul>
           </div>
           <div className="md:col-span-3">
@@ -62,7 +60,10 @@ export default function Footer() {
           <div>© 2026 Kensho · Built quietly</div>
           <div className="flex flex-wrap gap-6">
             <a href="#privacy" className="hover:text-ink-700 transition-colors">Privacy</a>
-            <a href="#terms" onClick={openTerms} className="hover:text-ink-700 transition-colors">Terms</a>
+            {/* id="terms" gives the #terms fragment a real target in the prerendered
+                HTML, so the link resolves for crawlers and link checkers; in the
+                browser the click (or a visit to /#terms) still opens the dialog. */}
+            <a id="terms" href="#terms" onClick={openTerms} className="hover:text-ink-700 transition-colors">Terms</a>
             <a href="#privacy" className="hover:text-ink-700 transition-colors">Trust &amp; safety</a>
             <a href="#maker" className="hover:text-ink-700 transition-colors">Contact</a>
           </div>

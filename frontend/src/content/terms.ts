@@ -22,8 +22,8 @@
  */
 import { CRISIS_HELPLINE, SITE_NAME } from './site';
 
-export const TERMS_VERSION = '1.3';
-export const TERMS_UPDATED = '9 September 2026';
+export const TERMS_VERSION = '1.4';
+export const TERMS_UPDATED = '2 November 2026';
 
 export type TermsBlock = string | { bullets: string[] };
 export interface TermsSection {
@@ -36,7 +36,7 @@ export interface TermsSection {
 export const TERMS_SUMMARY: string[] = [
   `${SITE_NAME} is an AI voice companion for everyday wellbeing. It works alongside the professionals in your life; your care decisions stay with you and them.`,
   'In an emergency, your local emergency number and helplines are the fastest route to help, and Kensho will point you to them.',
-  'Kensho is for your own personal use. Your voice is processed live to run the service; anything saved is saved only because you chose to, and you can remove it any time.',
+  'Kensho is for your own personal use. Your voice is processed live and never recorded. Your conversations are saved to your private account so Kensho can remember you between sessions, and you can read or permanently delete any session at any time.',
   'AI can make mistakes, so treat what Kensho says as a starting point. We provide the service as it is, and our responsibility is defined below.',
 ];
 
@@ -87,7 +87,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     title: '6. Your voice and your information',
     body: [
       'To have a conversation, Kensho processes your voice live, using speech, language, and voice technology from trusted providers, and may read the tone of your voice so it can respond more gently. Audio is used for the conversation itself and is not kept as a recording.',
-      'Transcripts, self-check results, and remembered details are saved only when you turn that on, and you can view or delete them from your profile at any time. Because this information relates to your wellbeing, your use of Kensho is your explicit consent to our processing it for these purposes; you can withdraw that consent by deleting your data or closing your account.',
+      'When you are signed in, Kensho saves the transcript of each session, a short private note about it, any self-check results, and details you share so it can remember you next time. You can view these in your profile and permanently delete any session at any time; deleting a session also removes it from everything Kensho remembers. Because this information relates to your wellbeing, your use of Kensho is your explicit consent to our processing it for these purposes; you can withdraw that consent by deleting your data or closing your account.',
       'We never sell your personal information and never use your conversations for advertising. Information is shared only with the providers needed to run the service, or where the law requires.',
     ],
   },

@@ -101,6 +101,9 @@ for (const asset of ['og.png', 'favicon.svg', 'favicon-32.png', 'apple-touch-ico
 
 await writeFile(templatePath, landing, 'utf8');
 await writeFile(path.join(dist, 'app.html'), shell, 'utf8');
+// Same shell, served by the host with HTTP 404 for unknown paths; React's
+// catch-all route renders the not-found page inside it.
+await writeFile(path.join(dist, '404.html'), shell, 'utf8');
 
 // robots.txt / sitemap.xml / llms.txt — same content modules as the page.
 const files = seoFiles(new Date().toISOString().slice(0, 10));
@@ -117,6 +120,7 @@ await rm(serverDir, { recursive: true, force: true });
 
 console.log(`[prerender] ✓ dist/index.html  "/" prerendered (${words} words, ${(landing.length / 1024).toFixed(0)} KB)`);
 console.log(`[prerender] ✓ JSON-LD          ${graph['@graph'].map((n) => [].concat(n['@type']).join('+')).join(', ')}; ${faq.mainEntity.length} FAQ entries`);
-console.log(`[prerender] ✓ dist/app.html    empty SPA shell for all other routes`);
+console.log(`[prerender] ✓ dist/app.html    empty SPA shell for the app routes`);
+console.log(`[prerender] ✓ dist/404.html    same shell, served with HTTP 404 for unknown paths`);
 console.log(`[prerender] ✓ ${Object.keys(files).join(', ')}`);
 console.log(`[prerender] ✓ head: canonical + Open Graph + Twitter on "/", noindex on app shell`);
