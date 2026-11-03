@@ -119,7 +119,7 @@ class CrisisAgent(VoiceTagMixin, LanguageAwareMixin, Agent):
                 model=TTS_PROVIDER_MODEL,
                 voice=TTS_VOICE_CRISIS,
                 language="en",
-                speed=0.75,
+                speed=1.0,
                 emotion=["calm"],  # Sonic-3 vocab; old "positivity:low" was ignored
                 word_timestamps=False,  # multilingual: keeps transcription sync from breaking
             ),

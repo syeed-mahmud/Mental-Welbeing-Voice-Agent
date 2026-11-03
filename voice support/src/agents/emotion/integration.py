@@ -175,11 +175,20 @@ class EmotionAwareMixin:
                     # Use the EFFECTIVE TTS: Crisis/Mindfulness/Psychologist set
                     # their own agent-level TTS, so session.tts updates would be
                     # a no-op for them (only the Therapist uses session-level).
-                    from ..tools import _effective_tts  # local import avoids load cycle
+                    from ..tools import _effective_tts, voice_baseline  # local import avoids load cycle
                     tts = _effective_tts(self.session)
                     upd = getattr(tts, "update_options", None)
                     if callable(upd):
                         kwargs = {"speed": style.speed, "volume": style.volume}
+                        # Neutral means "back to this agent's own pace", not a
+                        # global 0.85 — the Psychologist is created at 1.0 and
+                        # used to stay slowed for the rest of the call.
+                        base = voice_baseline(tts)
+                        if style.family == "neutral":
+                            if base.get("speed") is not None:
+                                kwargs["speed"] = base["speed"]
+                            if base.get("volume") is not None:
+                                kwargs["volume"] = base["volume"]
                         if style.cartesia_emotion:
                             kwargs["emotion"] = style.cartesia_emotion
                         upd(**kwargs)

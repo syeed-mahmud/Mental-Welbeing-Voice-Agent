@@ -102,7 +102,7 @@ class MindfulnessCoach(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Age
                 model=TTS_PROVIDER_MODEL,
                 voice=TTS_VOICE_MINDFULNESS,
                 language="en",
-                speed=0.85,
+                speed=1.0,
                 emotion=["calm"],  # Sonic-3 vocab; old "positivity:medium" was ignored
                 word_timestamps=False,  # multilingual: keeps transcription sync from breaking
             ),

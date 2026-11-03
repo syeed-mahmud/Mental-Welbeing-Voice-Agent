@@ -151,6 +151,32 @@ def apply_voice_override(session, role: str) -> None:
         logger.warning("apply_voice_override TTS failed (role=%s): %s", role, exc)
 
 
+_VOICE_BASELINE_ATTR = "_kensho_voice_baseline"
+
+
+def voice_baseline(tts) -> dict:
+    """Speed and volume this TTS was created with, e.g. Psychologist 1.0,
+    Therapist 0.85, Crisis 0.75.
+
+    Captured on first call and stored on the instance, so callers must call
+    this BEFORE their first update_options(speed=/volume=). The emotion layer
+    and set_voice_tone do; restoring "neutral" then returns each agent to its
+    own pace instead of one hard-coded value.
+    """
+    base = getattr(tts, _VOICE_BASELINE_ATTR, None)
+    if base is None:
+        opts = getattr(tts, "_opts", None)
+        base = {
+            "speed": getattr(opts, "speed", None),
+            "volume": getattr(opts, "volume", None),
+        }
+        try:
+            setattr(tts, _VOICE_BASELINE_ATTR, base)
+        except Exception:  # noqa: BLE001 - slotted/foreign TTS: recompute next time
+            pass
+    return base
+
+
 def _effective_stt(session):
     """The STT instance the session is actually recognising with.
 
@@ -323,10 +349,10 @@ async def switch_language(context: RunContext, language_code: str) -> str:
 
 # tone name → (Sonic-3 emotion, speed). All safe for a support agent.
 _VOICE_TONES = {
-    "calm":   ("calm", 0.82),     # steady, soothing
-    "gentle": ("sad", 0.80),      # soft, moved, empathetic
-    "warm":   ("content", 0.90),  # friendly, at ease
-    "bright": ("happy", 0.95),    # cheerful, uplifting
+    "calm":   ("calm", 1.0),     # steady, soothing
+    "gentle": ("sad", 1.0),      # soft, moved, empathetic
+    "warm":   ("content", 1.0),  # friendly, at ease
+    "bright": ("happy", 1.0),    # cheerful, uplifting
 }
 
 
@@ -359,6 +385,7 @@ async def set_voice_tone(context: RunContext, tone: str) -> str:
     try:
         tts = _effective_tts(session)
         if tts is not None and hasattr(tts, "update_options"):
+            voice_baseline(tts)  # record the agent's own pace before changing it
             tts.update_options(emotion=emotion, speed=speed)
     except Exception as exc:  # noqa: BLE001
         logger.warning("set_voice_tone(%s) failed: %s", key, exc)

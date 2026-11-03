@@ -343,3 +343,43 @@ async def test_mixin_neutral_does_not_touch_tts() -> None:
     await agent.on_user_turn_completed(ctx, object())
     assert touched["called"] is False
     assert ctx.messages == []
+
+
+@pytest.mark.asyncio
+async def test_mixin_neutral_restores_agents_own_speed() -> None:
+    """Regression: returning to neutral used to set a global 0.85, leaving the
+    Psychologist (created at speed=1.0) slowed for the rest of the call."""
+    analyzer = EmotionAnalyzer(_FakeProvider(), window_s=1.0)
+    calls = []
+
+    class _TTS:
+        def __init__(self):
+            self._opts = SimpleNamespace(speed=1.2, volume=None)
+
+        def update_options(self, **kw):
+            calls.append(kw)
+            for k, v in kw.items():
+                if hasattr(self._opts, k):
+                    setattr(self._opts, k, v)
+
+    tts = _TTS()
+    session = SimpleNamespace(tts=tts, _emotion_analyzer=analyzer)
+    agent = _Agent(session)
+
+    analyzer._style = FAMILIES["comfort"]
+    await agent.on_user_turn_completed(_TurnCtx(), object())
+    assert tts._opts.speed == FAMILIES["comfort"].speed
+
+    analyzer._style = FAMILIES["neutral"]
+    await agent.on_user_turn_completed(_TurnCtx(), object())
+    assert tts._opts.speed == 1.2          # the agent's own pace, not the fallback
+    assert len(calls) == 2
+
+
+def test_voice_baseline_captured_once() -> None:
+    from agents.tools import voice_baseline
+
+    tts = SimpleNamespace(_opts=SimpleNamespace(speed=0.75, volume=None))
+    assert voice_baseline(tts)["speed"] == 0.75
+    tts._opts.speed = 0.9                  # later change must not move the baseline
+    assert voice_baseline(tts)["speed"] == 0.75

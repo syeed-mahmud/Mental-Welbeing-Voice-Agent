@@ -34,8 +34,9 @@ def _allow_positive() -> bool:
     speech. Set EMOTION_ALLOW_POSITIVE=1 to turn warmth back on."""
     return os.getenv("EMOTION_ALLOW_POSITIVE", "0").strip().lower() in ("1", "true", "yes")
 
-# Baseline TTS speed the agents are created with (cartesia.TTS speed=0.85).
-_BASE_SPEED = 0.85
+# Fallback only. On return to neutral the integration restores each TTS's own
+# creation speed (tools.voice_baseline); this is used when that is unknown.
+_BASE_SPEED = 1.0
 
 
 @dataclass(frozen=True)
@@ -62,49 +63,49 @@ FAMILIES: dict[str, ResponseStyle] = {
         "comfort",
         "The caller sounds tearful or in distress. Slow down, validate first, "
         "be gentle and unhurried. Do not rush to fix.",
-        speed=0.80, volume=0.9,
+        speed=1.0, volume=0.9,
         cartesia_emotion="sad",  # gently moved / with them — empathy, not flat
     ),
     "grounding": ResponseStyle(
         "grounding",
         "The caller sounds anxious or fearful. Stay calm and steady, keep "
         "replies short and grounding, one thing at a time.",
-        speed=0.82, volume=1.0,
+        speed=1.0, volume=1.0,
         cartesia_emotion="calm",
     ),
     "deescalate": ResponseStyle(
         "deescalate",
         "The caller sounds frustrated or angry. Stay non-defensive and even, "
         "acknowledge the frustration, do not argue or over-explain.",
-        speed=0.82, volume=0.95,
+        speed=1.0, volume=0.95,
         cartesia_emotion="calm",
     ),
     "clarify": ResponseStyle(
         "clarify",
         "The caller sounds confused or uncertain. Slow down, simplify, check "
         "understanding, avoid jargon.",
-        speed=0.82, volume=1.0,
+        speed=1.0, volume=1.0,
         cartesia_emotion="content",  # warm, patient
     ),
     "reassure": ResponseStyle(
         "reassure",
         "The caller sounds ashamed, guilty, or embarrassed. Reassure and "
         "normalize gently, no judgment, soften your tone.",
-        speed=0.83, volume=0.9,
+        speed=1.0, volume=0.9,
         cartesia_emotion="content",  # warm, normalizing
     ),
     "reengage": ResponseStyle(
         "reengage",
         "The caller sounds tired, flat, or low-energy. Gently re-engage with "
         "warmth, keep the load light, don't push.",
-        speed=0.85, volume=1.0,
+        speed=1.0, volume=1.0,
         cartesia_emotion="content",
     ),
     "warm": ResponseStyle(
         "warm",
         "The caller sounds lighter or positive. You can warm up a touch and "
         "share in it — stay genuine, don't overdo it.",
-        speed=0.9, volume=1.0,
+        speed=1.0, volume=1.0,
         cartesia_emotion="happy",  # genuine shared lift (gated by allow_positive)
     ),
 }
