@@ -26,7 +26,9 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+from datetime import datetime, timezone
 from typing import TYPE_CHECKING
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from livekit.agents import ChatContext
 
@@ -65,11 +67,88 @@ def identify_caller(participant: "RemoteParticipant | None") -> str | None:
     return None
 
 
-def _format_sessions_summary(sessions: list) -> str | None:
-    """Compact one-paragraph description of the caller's recent sessions.
-    Empty list → None. Used as a system-message hint for the Therapist."""
+def _caller_tz(name: str | None):
+    """ZoneInfo for the caller's IANA timezone, or UTC when unknown/invalid."""
+    if name:
+        try:
+            return ZoneInfo(name)
+        except (ZoneInfoNotFoundError, ValueError):
+            pass
+    return timezone.utc
+
+
+def _parse_ts(value) -> datetime | None:
+    """ISO timestamp (as Supabase returns it) -> aware datetime, or None."""
+    if isinstance(value, datetime):
+        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    if not value or not isinstance(value, str):
+        return None
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def _clock(dt: datetime) -> str:
+    return dt.strftime("%-I:%M %p")
+
+
+def _ago(then: datetime, now: datetime) -> str:
+    """Plain-English distance from `then` to `now`: "about 1 hour ago"."""
+    secs = (now - then).total_seconds()
+    if secs < 120:
+        return "just now"
+    mins = int(secs // 60)
+    if mins < 60:
+        return f"{mins} minutes ago"
+    hours = int(round(secs / 3600))
+    if hours < 24:
+        return "about 1 hour ago" if hours == 1 else f"about {hours} hours ago"
+    days = int(secs // 86400)
+    if days < 14:
+        return "1 day ago" if days == 1 else f"{days} days ago"
+    weeks = days // 7
+    if days < 60:
+        return f"{weeks} weeks ago"
+    months = days // 30
+    return f"about {months} months ago"
+
+
+def _when(then: datetime, now: datetime) -> str:
+    """Caller-local label for a past moment: "today, 7:25 PM" / "Mon 27 Oct, 7:25 PM"."""
+    day_gap = (now.date() - then.date()).days
+    if day_gap == 0:
+        return f"today, {_clock(then)}"
+    if day_gap == 1:
+        return f"yesterday, {_clock(then)}"
+    fmt = "%a %-d %b" if then.year == now.year else "%a %-d %b %Y"
+    return f"{then.strftime(fmt)}, {_clock(then)}"
+
+
+def _format_now(now: datetime, tz_name: str | None) -> str:
+    label = tz_name if tz_name and tz_name != "UTC" else "UTC — caller timezone unknown"
+    return now.strftime("%A %-d %B %Y, ") + _clock(now) + f" ({label})"
+
+
+def _format_sessions_summary(
+    sessions: list,
+    *,
+    now: datetime | None = None,
+    tz_name: str | None = None,
+) -> str | None:
+    """Compact description of the caller's recent sessions, with real timing.
+
+    The date arithmetic is done here, in code, and handed to the agent as plain
+    sentences ("their last call ended about 1 hour ago"). Given only raw UTC
+    timestamps and no current time, the model guessed "the last few days" for
+    a call that had ended an hour earlier. Empty list -> None.
+    """
     if not sessions:
         return None
+
+    tz = _caller_tz(tz_name)
+    now = (now or datetime.now(timezone.utc)).astimezone(tz)
 
     parts: list[str] = []
     for s in sessions:
@@ -79,12 +158,25 @@ def _format_sessions_summary(sessions: list) -> str | None:
             sanitize_untrusted_text(s.top_concern, max_len=160, single_line=True)
             or "no specific concern noted"
         )
-        parts.append(f"  • {s.started_at}: {agents}; {concern}")
+        started = _parse_ts(s.started_at)
+        if started is not None:
+            started = started.astimezone(tz)
+            when = f"{_when(started, now)} ({_ago(started, now)})"
+        else:
+            when = "unknown time"
+        parts.append(f"  • {when}: {agents}; {concern}")
 
-    return (
-        f"Recent sessions ({len(sessions)} most recent):\n"
-        + "\n".join(parts)
-    )
+    lines = [f"Right now it is {_format_now(now, tz_name)} for the caller."]
+    last = sessions[0]
+    last_end = _parse_ts(last.ended_at) or _parse_ts(last.started_at)
+    if last_end is not None:
+        last_end = last_end.astimezone(tz)
+        lines.append(
+            f"Their last call ended {_ago(last_end, now)} ({_when(last_end, now)}). "
+            "Refer to past conversations with this timing — never guess how long it has been."
+        )
+    lines.append(f"Recent sessions ({len(sessions)} most recent, newest first):")
+    return "\n".join(lines) + "\n" + "\n".join(parts)
 
 
 async def hydrate_userdata(
@@ -138,8 +230,18 @@ async def hydrate_userdata(
     if formulation is not None and formulation.known_people:
         userdata.known_people = formulation.known_people
 
-    # Recent session summaries.
-    summary = _format_sessions_summary(recent)
+    # The caller's own timezone for the timing below (and for current_time,
+    # which otherwise has to resolve it from GPS). "UTC" is the column default,
+    # not a choice, so it doesn't count as known.
+    tz_name = (profile.timezone or "").strip() or None
+    if tz_name == "UTC" or (tz_name and _caller_tz(tz_name) is timezone.utc):
+        tz_name = None
+    if tz_name and not userdata.caller_timezone:
+        userdata.caller_timezone = tz_name
+
+    # Recent session summaries, with real dates and "how long ago".
+    userdata.recent_sessions = list(recent or [])
+    summary = _format_sessions_summary(recent, tz_name=tz_name)
     if summary:
         userdata.recent_sessions_summary = summary
 
@@ -284,8 +386,15 @@ def build_initial_chat_ctx(userdata: SessionUserData) -> ChatContext:
             f"to inform your presence):\n{formulation}"
         )
 
-    if userdata.recent_sessions_summary:
-        parts.append(userdata.recent_sessions_summary)
+    # Re-render with whatever timezone is known now (the browser's user_tz
+    # usually arrives after hydration) so "now" and the times are local.
+    sessions_summary = (
+        _format_sessions_summary(userdata.recent_sessions, tz_name=userdata.caller_timezone)
+        if userdata.recent_sessions
+        else userdata.recent_sessions_summary
+    )
+    if sessions_summary:
+        parts.append(sessions_summary)
 
     score_lines: list[str] = []
     if userdata.last_phq9 is not None:

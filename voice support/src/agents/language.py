@@ -65,6 +65,19 @@ Env
   LANGUAGE_CANDIDATES       comma-separated codes; default "bn,en,hi,ur,ar,ta"
   LANGUAGE_CONFIDENCE_FLOOR default 0.5
   LANGUAGE_MARGIN           default 0.05
+  LANGUAGE_MAX_REPROBES     default 3 — mid-call re-detections allowed per call
+
+Mid-call switches
+-----------------
+The first race settles the language from the caller's opening seconds. A caller
+who starts in English and moves to Bangla later used to stay on `multi` for the
+rest of the call, which writes Bangla as Devanagari garble — and the agent then
+answered in Hindi. So after every caller turn the transcript's script is
+compared with the script the caller's language is written in
+(`transcript_script` / `script_mismatch`). A mismatch re-runs the race on the
+latest audio, without the caller hint (the hint is the stale language), so
+ties fall to candidate priority — Bangla first. Re-probes are capped per call
+and spaced by a cooldown so a genuinely mixed-script caller can't churn the STT.
 """
 
 from __future__ import annotations
@@ -73,6 +86,7 @@ import asyncio
 import io
 import logging
 import os
+import unicodedata
 import wave
 from dataclasses import dataclass
 from urllib.error import URLError
@@ -104,6 +118,13 @@ PROBE_WINDOW_S = 5.0
 # fragment is unreliable, which is the documented weakness of every provider's
 # auto-detect on short telephony utterances.
 MIN_PROBE_S = 2.0
+
+# Mid-call re-detection limits. See "Mid-call switches" above.
+DEFAULT_MAX_REPROBES = 3
+REPROBE_COOLDOWN_S = 15.0
+
+# Fewer letters than this and the script of a turn says nothing ("ok", "হুম").
+MIN_SCRIPT_LETTERS = 6
 
 
 # ---------------------------------------------------------------------------
@@ -148,6 +169,66 @@ def resolve_stt_language(code: str | None) -> str:
         return base
     logger.warning("language %r is not supported by %s; staying on multi", code, STT_PROVIDER_MODEL)
     return "multi"
+
+
+# Unicode blocks for the scripts the candidate languages are written in.
+_SCRIPT_RANGES = (
+    ("bengali", 0x0980, 0x09FF),
+    ("devanagari", 0x0900, 0x097F),
+    ("arabic", 0x0600, 0x06FF),
+    ("tamil", 0x0B80, 0x0BFF),
+)
+
+# The script each language is normally transcribed in. Languages not listed
+# (ja, zh, ru, …) are never flagged: we only judge scripts we can name.
+LANGUAGE_SCRIPTS = {
+    "bn": "bengali", "as": "bengali",
+    "hi": "devanagari", "mr": "devanagari", "ne": "devanagari",
+    "ar": "arabic", "ur": "arabic", "fa": "arabic",
+    "ta": "tamil",
+    "en": "latin", "es": "latin", "fr": "latin", "de": "latin", "it": "latin",
+    "nl": "latin", "pt": "latin", "id": "latin", "ms": "latin", "tr": "latin",
+}
+
+
+def transcript_script(text: str | None) -> str | None:
+    """The dominant script of a transcript, or None when there is too little.
+
+    Counts letters and combining marks (Indic vowel signs are marks, and
+    skipping them undercounts those scripts against Latin); digits,
+    punctuation and spaces are ignored. Returns "latin", "bengali",
+    "devanagari", "arabic", "tamil" or "other".
+    """
+    if not text:
+        return None
+    counts: dict[str, int] = {}
+    for ch in text:
+        if unicodedata.category(ch)[0] not in ("L", "M"):
+            continue
+        cp = ord(ch)
+        if cp < 0x0250:
+            name = "latin"
+        else:
+            name = next((n for n, lo, hi in _SCRIPT_RANGES if lo <= cp <= hi), "other")
+        counts[name] = counts.get(name, 0) + 1
+    if sum(counts.values()) < MIN_SCRIPT_LETTERS:
+        return None
+    return max(counts, key=counts.get)
+
+
+def script_mismatch(text: str | None, language: str | None) -> bool:
+    """True when `text` is written in a script `language` doesn't use.
+
+    The signal that the STT is on the wrong language: Bangla heard by `multi`
+    comes back in Devanagari while the caller's language is still "en" or "bn".
+    False whenever either side is unknown — this only ever triggers a re-check,
+    and a missed trigger just leaves things as they were.
+    """
+    expected = LANGUAGE_SCRIPTS.get(normalize_language(language) or "")
+    actual = transcript_script(text)
+    if expected is None or actual is None or actual == "other":
+        return False
+    return actual != expected
 
 
 def candidate_languages() -> list[str]:
@@ -359,13 +440,17 @@ class LanguageDetector:
         self._count = 0
         self._task: asyncio.Task | None = None
         self._done = False
+        self._reprobes = 0
+        self._max_reprobes = max(0, int(_env_float("LANGUAGE_MAX_REPROBES", DEFAULT_MAX_REPROBES)))
+        self._last_run_at = 0.0
         self.pending_language: str | None = None
         self.scores: dict[str, float] = {}
 
     # ----- audio in --------------------------------------------------------
     def feed_frame(self, samples) -> None:
         """Write mono float32 samples into the ring. Cheap; never raises."""
-        if self._done:
+        # Keep the ring fresh while a mid-call re-check is still possible.
+        if self._done and self._reprobes >= self._max_reprobes:
             return
         try:
             import numpy as np  # noqa: PLC0415
@@ -419,10 +504,43 @@ class LanguageDetector:
             return
         self._task = asyncio.ensure_future(self._run())
 
-    async def _run(self) -> None:
+    def request_reprobe(self, reason: str = "") -> bool:
+        """Re-run the race on the latest audio after detection has settled.
+
+        Called when a caller turn's script doesn't match their language. Runs
+        without the caller hint, since the hint is the language we now doubt.
+        Capped per call and spaced by a cooldown. Returns True if scheduled.
+        """
         try:
+            if not self._done or self._ring is None:
+                return False  # first race hasn't run yet; it will cover this
+            if self._task is not None and not self._task.done():
+                return False
+            if self._reprobes >= self._max_reprobes:
+                return False
+            loop = asyncio.get_running_loop()
+            if loop.time() - self._last_run_at < REPROBE_COOLDOWN_S:
+                return False
+            if self._count < int(self._sr * MIN_PROBE_S):
+                return False
+            self._reprobes += 1
+            logger.info(
+                "language re-check %d/%d scheduled: %s",
+                self._reprobes, self._max_reprobes, reason,
+            )
+            self._task = asyncio.ensure_future(self._run(prefer=None))
+            return True
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("language re-check skipped: %s", exc)
+            return False
+
+    async def _run(self, prefer: str | None | object = ...) -> None:
+        if prefer is ...:
+            prefer = self._prefer
+        try:
+            self._last_run_at = asyncio.get_running_loop().time()
             tail = self._ordered_tail()
-            winner, scores = await detect_language(tail, sample_rate=self._sr, prefer=self._prefer)
+            winner, scores = await detect_language(tail, sample_rate=self._sr, prefer=prefer)
             self.scores = scores
             if winner:
                 self.pending_language = winner
@@ -469,6 +587,14 @@ class LanguageAwareMixin:
             detector = getattr(self.session, "_language_detector", None)
             if detector is not None and not detector.settled:
                 detector.maybe_schedule()
+            elif detector is not None:
+                text = getattr(new_message, "text_content", None)
+                userdata = getattr(self.session, "userdata", None)
+                language = getattr(userdata, "detected_language", None)
+                if script_mismatch(text, language):
+                    detector.request_reprobe(
+                        f"{transcript_script(text)} transcript for caller language {language!r}"
+                    )
         except Exception as exc:  # noqa: BLE001
             logger.debug("language turn hook skipped: %s", exc)
         await super().on_user_turn_completed(turn_ctx, new_message)

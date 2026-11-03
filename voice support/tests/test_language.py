@@ -292,3 +292,138 @@ def test_apply_pending_with_nothing_detected_is_a_noop():
     sess = _session(_STT())
     sess._language_detector = _Detector(None)
     assert apply_pending_stt_language(sess) is None
+
+
+# --- mid-call re-detection ----------------------------------------------------
+#
+# Real transcripts from a 2026-11-03 call: the caller opened in English, moved
+# to Bangla, and `multi` wrote the Bangla as Devanagari — so the agent replied
+# in Hindi for the rest of the call.
+
+from agents import language as lang_mod  # noqa: E402
+from agents.language import (  # noqa: E402
+    LanguageDetector,
+    script_mismatch,
+    transcript_script,
+)
+
+GARBLED_BANGLA = "हम यह तो किसी से पूछते सुनाएं, किख हो रहा जाए ढकल."
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        (GARBLED_BANGLA, "devanagari"),
+        ("আমি আজকে সত্তর হাজার টাকা পেয়েছি", "bengali"),
+        ("So do you remember about the money I got?", "latin"),
+        ("क्या आप मुझे कभी तक सुना सकती हो? For my mental well being", "devanagari"),
+        ("ok", None),
+        ("", None),
+        (None, None),
+    ],
+)
+def test_transcript_script(text, expected):
+    assert transcript_script(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text, language, expected",
+    [
+        (GARBLED_BANGLA, "en", True),   # the bug: Bangla came back as Hindi script
+        (GARBLED_BANGLA, "bn", True),
+        (GARBLED_BANGLA, "hi", False),  # a real Hindi speaker is left alone
+        ("আমি ভালো আছি, তুমি কেমন আছো", "bn", False),
+        ("আমি ভালো আছি, তুমি কেমন আছো", "en", True),
+        ("I am doing fine today", "en", False),
+        ("ok", "en", False),             # too short to judge
+        ("こんにちは元気ですか", "ja", False),  # script we don't classify
+        (GARBLED_BANGLA, None, False),   # unknown caller language
+    ],
+)
+def test_script_mismatch(text, language, expected):
+    assert script_mismatch(text, language) is expected
+
+
+def _settled_detector(monkeypatch, winner="bn"):
+    """A detector whose first race has run, with 3s of audio buffered."""
+    import numpy as np
+
+    calls = []
+
+    async def fake_detect(samples, *, sample_rate, prefer):
+        calls.append(prefer)
+        return winner, {winner: 0.99}
+
+    monkeypatch.setattr(lang_mod, "detect_language", fake_detect)
+    det = LanguageDetector(prefer="en")
+    det.feed_frame(np.zeros(16000 * 3, dtype=np.float32))
+    det._done = True
+    return det, calls
+
+
+@pytest.mark.asyncio
+async def test_reprobe_runs_without_the_stale_hint(monkeypatch):
+    det, calls = _settled_detector(monkeypatch)
+    assert det.request_reprobe("test") is True
+    await det._task
+    assert calls == [None]  # the "en" hint is what we doubt, so it is dropped
+    assert det.take_pending() == "bn"
+
+
+@pytest.mark.asyncio
+async def test_reprobe_respects_cooldown(monkeypatch):
+    det, _ = _settled_detector(monkeypatch)
+    assert det.request_reprobe("first") is True
+    await det._task
+    assert det.request_reprobe("too soon") is False
+
+
+@pytest.mark.asyncio
+async def test_reprobe_is_capped_per_call(monkeypatch):
+    monkeypatch.setattr(lang_mod, "REPROBE_COOLDOWN_S", 0.0)
+    det, calls = _settled_detector(monkeypatch)
+    for _ in range(det._max_reprobes):
+        assert det.request_reprobe("again") is True
+        await det._task
+    assert det.request_reprobe("one too many") is False
+    assert len(calls) == det._max_reprobes
+
+
+@pytest.mark.asyncio
+async def test_reprobe_waits_for_first_race(monkeypatch):
+    det, _ = _settled_detector(monkeypatch)
+    det._done = False
+    assert det.request_reprobe("early") is False
+
+
+def test_ring_keeps_filling_after_first_race(monkeypatch):
+    import numpy as np
+
+    det, _ = _settled_detector(monkeypatch)
+    before = det._wpos
+    det.feed_frame(np.ones(1600, dtype=np.float32))
+    assert det._wpos != before
+
+
+@pytest.mark.asyncio
+async def test_turn_hook_requests_reprobe_on_script_mismatch(monkeypatch):
+    det, calls = _settled_detector(monkeypatch)
+
+    class Base:
+        async def on_user_turn_completed(self, turn_ctx, new_message):
+            return None
+
+    class A(lang_mod.LanguageAwareMixin, Base):
+        pass
+
+    agent = A()
+    agent.session = SimpleNamespace(
+        _language_detector=det,
+        userdata=SimpleNamespace(detected_language="en"),
+        current_agent=SimpleNamespace(stt=None),
+        stt=None,
+    )
+    await agent.on_user_turn_completed(None, SimpleNamespace(text_content=GARBLED_BANGLA))
+    assert det._task is not None
+    await det._task
+    assert calls == [None]

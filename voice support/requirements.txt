@@ -15,3 +15,6 @@ pyjwt[crypto]>=2.9
 pytest
 pytest-asyncio
 httpx
+
+# IANA timezone database for zoneinfo; slim images may not ship /usr/share/zoneinfo.
+tzdata>=2025.2

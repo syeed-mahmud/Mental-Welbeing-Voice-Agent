@@ -279,7 +279,10 @@ export default function SessionPage() {
             // geolocation block below — a caller who denies location must still
             // get their language through.
             try {
-                await room.localParticipant.setAttributes({ user_lang: getLanguage() });
+                // user_tz lets the agent say "earlier today" rather than guess
+                // how long ago the last call was (profiles.timezone is unset).
+                const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                await room.localParticipant.setAttributes({ user_lang: getLanguage(), user_tz: tz });
                 console.info('[kensho] language shared:', getLanguage());
             } catch (e) {
                 console.warn('[kensho] setAttributes(user_lang) failed:', e);

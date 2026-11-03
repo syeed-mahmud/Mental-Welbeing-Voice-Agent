@@ -97,6 +97,10 @@ class SessionUserData:
 
     # Short free-text summary of recent prior sessions, hydrated at start.
     recent_sessions_summary: str | None = None
+    # The raw session rows behind that summary. Kept so the summary can be
+    # re-rendered with the caller's timezone once the browser has sent it
+    # (the user_tz attribute often lands after hydration).
+    recent_sessions: list = field(default_factory=list)
 
     # Most recent COMPLETED PHQ-9 / GAD-7 for this caller, hydrated at
     # start. None for first-time callers and for callers who have never

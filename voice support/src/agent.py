@@ -52,6 +52,27 @@ def prewarm(proc: JobProcess) -> None:
 server.setup_fnc = prewarm
 
 
+def _apply_caller_timezone(userdata, raw) -> None:
+    """Take the browser's IANA timezone (user_tz attribute) if it is valid.
+
+    Used to tell the agent the caller's local date/time and to render past
+    session times locally. Browser-supplied, so validated against tzdata and
+    length-capped; anything unusable is ignored and UTC stays the fallback.
+    """
+    try:
+        name = (raw or "").strip()
+        if not name or len(name) > 64:
+            return
+        from zoneinfo import ZoneInfo
+
+        ZoneInfo(name)
+        if name != userdata.caller_timezone:
+            userdata.caller_timezone = name
+            logger.info("caller timezone via attributes: %s", name)
+    except Exception:  # noqa: BLE001 - invalid names are simply ignored
+        pass
+
+
 async def _on_session_end(ctx: JobContext) -> None:
     """Flush the call's in-memory state to Supabase and emit a session log.
 
@@ -169,6 +190,8 @@ async def voice_support(ctx: JobContext) -> None:
     except Exception as exc:  # noqa: BLE001
         logger.debug("reading user_lang attribute failed: %s", exc)
 
+    _apply_caller_timezone(userdata, (getattr(participant, "attributes", None) or {}).get("user_tz"))
+
     # The read above usually loses a race: the browser calls setAttributes()
     # only after room.connect() resolves, while we read attributes the moment
     # wait_for_participant() returns. So also listen for the late arrival and
@@ -181,6 +204,8 @@ async def voice_support(ctx: JobContext) -> None:
         try:
             if getattr(part, "identity", None) != getattr(participant, "identity", None):
                 return
+            if "user_tz" in (changed or {}):
+                _apply_caller_timezone(userdata, changed.get("user_tz"))
             if "user_lang" not in (changed or {}):
                 return
             from agents.language import is_supported, normalize_language
@@ -266,7 +291,7 @@ async def voice_support(ctx: JobContext) -> None:
             model=TTS_PROVIDER_MODEL,
             voice=TTS_VOICE_THERAPIST,
             language="en",
-            speed=0.85,
+            speed=1.0,
             # Sonic-3 emotion is a single word from Cartesia's vocab (calm,
             # content, sad, …). The old "positivity:low" style is Sonic-1/2
             # and is silently ignored by Sonic-3 — which flattened the voice.
