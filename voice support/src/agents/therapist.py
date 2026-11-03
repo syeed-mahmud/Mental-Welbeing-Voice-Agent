@@ -5,6 +5,7 @@ from workflows.handoff import prepare_handoff
 from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
 from .language import LanguageAwareMixin
+from .conversation import CONVERSATION_GUIDANCE
 from .identity import CONFIDENTIALITY_GUIDANCE, maker_guidance
 from .voice_tags import VoiceTagMixin, emotion_tag_prompt
 from .tools import (
@@ -87,6 +88,7 @@ class TherapistAgent(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Agent
             instructions=(
                 THERAPIST_INSTRUCTIONS
                 + LOCATION_GUIDANCE
+                + CONVERSATION_GUIDANCE
                 + emotion_tag_prompt("therapist")
                 + maker_guidance("therapist")
                 + CONFIDENTIALITY_GUIDANCE

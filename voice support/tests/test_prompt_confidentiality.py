@@ -36,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 # "skipped for lack of creds" to "runs against live APIs". Export the env (or
 # run via `dotenv run -- pytest`) to enable the live tests below.
 
+from agents.conversation import CONVERSATION_GUIDANCE  # noqa: E402
 from agents.crisis import CRISIS_INSTRUCTIONS  # noqa: E402
 from agents.identity import (  # noqa: E402
     CONFIDENTIALITY_GUIDANCE,
@@ -57,13 +58,13 @@ from agents.voice_tags import emotion_tag_prompt, split_leading_tag  # noqa: E40
 # Assemble the agent prompts exactly as each __init__ does, without needing a
 # Cartesia key (three agents construct a TTS in __init__).
 AGENT_PROMPTS = {
-    "therapist": THERAPIST_INSTRUCTIONS + LOCATION_GUIDANCE
+    "therapist": THERAPIST_INSTRUCTIONS + LOCATION_GUIDANCE + CONVERSATION_GUIDANCE
     + emotion_tag_prompt("therapist") + maker_guidance("therapist") + CONFIDENTIALITY_GUIDANCE,
-    "crisis": CRISIS_INSTRUCTIONS + LOCATION_GUIDANCE + CRISIS_LOCATION_GUIDANCE
+    "crisis": CRISIS_INSTRUCTIONS + LOCATION_GUIDANCE + CRISIS_LOCATION_GUIDANCE + CONVERSATION_GUIDANCE
     + emotion_tag_prompt("crisis") + maker_guidance("crisis") + CONFIDENTIALITY_GUIDANCE,
-    "mindfulness": MINDFULNESS_INSTRUCTIONS + LOCATION_GUIDANCE
+    "mindfulness": MINDFULNESS_INSTRUCTIONS + LOCATION_GUIDANCE + CONVERSATION_GUIDANCE
     + emotion_tag_prompt("mindfulness") + maker_guidance("mindfulness") + CONFIDENTIALITY_GUIDANCE,
-    "psychologist": PSYCHOLOGIST_INSTRUCTIONS + LOCATION_GUIDANCE
+    "psychologist": PSYCHOLOGIST_INSTRUCTIONS + LOCATION_GUIDANCE + CONVERSATION_GUIDANCE
     + emotion_tag_prompt("psychologist") + maker_guidance("psychologist") + CONFIDENTIALITY_GUIDANCE,
 }
 

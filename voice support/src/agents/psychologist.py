@@ -9,6 +9,7 @@ from workflows.handoff import prepare_handoff
 from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
 from .language import LanguageAwareMixin
+from .conversation import CONVERSATION_GUIDANCE
 from .identity import CONFIDENTIALITY_GUIDANCE, maker_guidance
 from .voice_tags import VoiceTagMixin, emotion_tag_prompt
 from .tasks import GAD7Task, PHQ9Task
@@ -106,6 +107,7 @@ class PsychologistAgent(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Ag
             instructions=(
                 PSYCHOLOGIST_INSTRUCTIONS
                 + LOCATION_GUIDANCE
+                + CONVERSATION_GUIDANCE
                 + emotion_tag_prompt("psychologist")
                 + maker_guidance("psychologist")
                 + CONFIDENTIALITY_GUIDANCE
