@@ -14,4 +14,4 @@ logs/
 .agents/
 .claude/
 # /brag launch video output
-brag-output/
+brag-*/

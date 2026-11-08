@@ -100,38 +100,28 @@ STT_SUPPORTED_LANGUAGES = frozenset({
 # sends `language`, so locale is unavailable without a plugin change.
 TTS_PROVIDER_MODEL = "sonic-3.6"
 
-# Default voices — all four are from Cartesia's Sonic 3.6 "recommended for
-# voice agents" shortlist (stable, pleasant, realistic). Gender split is
-# unchanged from the previous set: three female, one male (Crisis).
-# Different character per agent so handoffs feel like distinct people;
-# Psychologist is deliberately en-GB so that contrast is audible.
+# Default voices — native Bangla voices from Cartesia's public library
+# (language bn), since Bangla is the primary audience. The same IDs are
+# offered in the frontend picker (frontend/src/lib/profile.ts AGENT_VOICES).
 # All are overridden per-user at runtime via voice_preferences in profiles.
-#
-# Bangla was measured per voice (synthesize → nova-3 language=bn → diff vs
-# reference): every candidate scored 98.8-100%, so voice choice does not
-# affect Bangla intelligibility. Note that measures intelligibility, not
-# accent naturalness — worth a native-speaker listen before launch.
+# Previous English defaults, for reference: Therapist Jacqueline
+# 9626c31c-bec5-4cca-baa8-f8ba9e84c8bc, Crisis Daniel
+# 47c38ca4-5f35-497b-b1a3-415245fb35e1, Mindfulness Skylar
+# db6b0ed5-d5d3-463d-ae85-518a07d3c2b4, Psychologist Gemma
+# 62ae83ad-4f6a-430b-af41-a9bede9286ca.
 
-# Therapist — Jacqueline: "confident, young adult female for empathic
-# customer support". en-US, 12 locales. Bangla round-trip 100%.
-TTS_VOICE_THERAPIST    = "9626c31c-bec5-4cca-baa8-f8ba9e84c8bc"
+# Therapist — Rubel (Bangla, male).
+TTS_VOICE_THERAPIST    = "2ba861ea-7cdc-43d1-8608-4045b5a41de5"
 
-# Crisis — Daniel: "clear, crisp male voice". en-US (matches the 988 script),
-# 14 locales — the widest of the set. Bangla round-trip 100%.
-# Caveat: Cartesia frames it for "digital assistants and system
-# interactions", so listen for coolness against CRISIS_INSTRUCTIONS' "slow,
-# warm, grounded" intent. Archie (ef191366-f52f-447a-a398-ed8c0f2943a1) is
-# the warmer recommended male alternative if this reads too clinical.
-TTS_VOICE_CRISIS       = "47c38ca4-5f35-497b-b1a3-415245fb35e1"
+# Crisis — Rubel (Bangla, male). Same voice as the Therapist, so the crisis
+# handoff sounds like the same person staying with the caller.
+TTS_VOICE_CRISIS       = "2ba861ea-7cdc-43d1-8608-4045b5a41de5"
 
-# Mindfulness — Skylar: "approachable American female ideal for customer care
-# and support". Replaces Tessa, which had only 1 locale (en) vs 6-14 here.
-TTS_VOICE_MINDFULNESS  = "db6b0ed5-d5d3-463d-ae85-518a07d3c2b4"
+# Mindfulness — Ananya (Bangla, female).
+TTS_VOICE_MINDFULNESS  = "48b9e1de-e2fa-4914-8b32-31c437813548"
 
-# Psychologist — Gemma: "confident, emotive British female for professional
-# assistance" — clinically neutral, and the en-GB accent makes the handoff
-# from the Therapist unmistakable. Bangla round-trip 100%.
-TTS_VOICE_PSYCHOLOGIST = "62ae83ad-4f6a-430b-af41-a9bede9286ca"
+# Psychologist — Rupam (Bangla, male).
+TTS_VOICE_PSYCHOLOGIST = "ddf9ec71-3337-4a8a-a318-9a42f72433e2"
 
 # --- Backwards-compat aliases (still used by tests + older code paths) ---
 STT_MODEL = f"deepgram/{STT_PROVIDER_MODEL}:multi"
