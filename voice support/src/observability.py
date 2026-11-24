@@ -36,9 +36,26 @@ def attach_latency_metrics(session: AgentSession, ctx: JobContext) -> None:
     @session.on("conversation_item_added")
     def _on_item(ev: ConversationItemAddedEvent) -> None:
         item = ev.item
-        if not isinstance(item, ChatMessage) or item.role != "assistant":
+        if not isinstance(item, ChatMessage):
             return
         m = item.metrics or {}
+        if item.role == "user":
+            # STT side of the turn: final transcript delay and end-of-turn
+            # (VAD + turn detector) delay, both measured from end of speech.
+            if m.get("end_of_turn_delay") is not None:
+                logger.info(
+                    "user turn timing",
+                    extra={
+                        "stt_final_ms": round((m.get("transcription_delay") or 0) * 1000),
+                        "end_of_turn_ms": round(m["end_of_turn_delay"] * 1000),
+                        # Time in on_user_turn_completed, mostly the crisis
+                        # safety check (agents/safety_check.py).
+                        "turn_hook_ms": round((m.get("on_user_turn_completed_delay") or 0) * 1000),
+                    },
+                )
+            return
+        if item.role != "assistant":
+            return
         e2e = m.get("e2e_latency")
         if e2e is None:
             return

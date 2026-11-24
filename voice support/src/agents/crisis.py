@@ -7,6 +7,7 @@ from livekit.plugins import cartesia
 from config import TTS_PROVIDER_MODEL, TTS_VOICE_CRISIS
 from workflows.handoff import prepare_handoff
 
+from .safety_check import release_crisis_handoff
 from .hydration import note_agent_entry
 from .language import LanguageAwareMixin
 from .conversation import CONVERSATION_GUIDANCE
@@ -129,6 +130,9 @@ class CrisisAgent(VoiceTagMixin, LanguageAwareMixin, Agent):
 
     async def on_enter(self) -> None:
         note_agent_entry(self.session.userdata, "crisis")
+        # The handoff that brought the caller here is complete; a later crisis
+        # (after returning to another agent) may hand off again.
+        release_crisis_handoff(self.session)
         await publish_agent_identity("crisis")
         apply_voice_override(self.session, "crisis")
         apply_session_language(self.session)

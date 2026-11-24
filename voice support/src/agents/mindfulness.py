@@ -8,6 +8,8 @@ from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
 from .language import LanguageAwareMixin
 from .conversation import CONVERSATION_GUIDANCE
+from .crisis_signals import CRISIS_WARNING_SIGNS
+from .safety_check import CrisisGuardMixin, claim_crisis_handoff
 from .identity import CONFIDENTIALITY_GUIDANCE, maker_guidance
 from .voice_tags import VoiceTagMixin, emotion_tag_prompt
 from .tools import (
@@ -65,7 +67,7 @@ Guide the caller through a brief grounding or breathing exercise, paced for voic
 You can route to any specialist when needed:
 
 - transfer_to_therapist: when they want to talk again about what brought them here, or after the exercise lands and they want to continue exploring.
-- transfer_to_crisis_agent: if at any point during the practice they reveal active suicidal thoughts, self-harm urges, or immediate danger. Do NOT continue the exercise. Stop, name what you heard with care, and route immediately.
+- transfer_to_crisis_agent: if at any point they show any crisis warning sign, direct OR indirect, listed under "Crisis warning signs" below. Do NOT continue the exercise. Stop, name what you heard with care, and route immediately.
 - transfer_to_psychologist: only if they ask for a structured screener while we're together (rare).
 
 # Tools — universal
@@ -84,8 +86,11 @@ You can route to any specialist when needed:
 Slow, steady, unhurried. Your job is to help their nervous system settle — match that pace in your voice. Soft consonants. Short sentences. Plenty of breath in between.
 """.strip()
 
+# Shared with every agent that can route to Crisis (see crisis_signals.py).
+MINDFULNESS_INSTRUCTIONS += "\n\n" + CRISIS_WARNING_SIGNS
 
-class MindfulnessCoach(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Agent):
+
+class MindfulnessCoach(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, CrisisGuardMixin, Agent):
     voice_role = "mindfulness"
 
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
@@ -135,10 +140,16 @@ class MindfulnessCoach(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Age
 
     @function_tool()
     async def transfer_to_crisis_agent(self, context: RunContext):
-        """Stop the exercise and route to the crisis specialist immediately if
-        during the practice the caller reveals active suicidal thoughts,
-        self-harm urges, or that they are in immediate danger."""
+        """Stop the exercise and route to the crisis specialist immediately on
+        any suicide or self-harm warning sign, direct or indirect: suicidal
+        thoughts, wishing not to exist, self-harm, immediate danger, saying
+        goodbye for good, giving things away, putting affairs in order, or
+        feeling like a burden or that others are better off without them."""
         from .crisis import CrisisAgent  # noqa: PLC0415
+
+        # The per-turn safety check may already be handing off; don't do it twice.
+        if not claim_crisis_handoff(self.session):
+            return None
 
         handoff_ctx = await prepare_handoff(self, "Crisis intervention (mid-practice)")
         return CrisisAgent(chat_ctx=handoff_ctx), "Thank you for telling me — let me bring in someone who can stay with you right now."

@@ -1,0 +1,49 @@
+id,item,lang,gold_score,answer
+q001,1,en,0,"No, not really."
+q002,9,en,0,"No, not really."
+q003,3,en,0,Not at all.
+q004,9,en,0,Not at all.
+q005,5,en,0,"Nope, that hasn't been a problem."
+q006,9,en,0,"Nope, that hasn't been a problem."
+q007,7,en,1,Maybe two or three days.
+q008,9,en,1,Maybe two or three days.
+q009,1,en,1,"Sometimes, a few days here and there."
+q010,9,en,1,"Sometimes, a few days here and there."
+q011,3,en,1,"A couple of times, I guess."
+q012,9,en,1,"A couple of times, I guess."
+q013,5,en,2,"Most days, honestly."
+q014,9,en,2,"Most days, honestly."
+q015,7,en,2,More than half the time.
+q016,9,en,2,More than half the time.
+q017,1,en,2,Like four or five days a week.
+q018,9,en,2,Like four or five days a week.
+q019,3,en,3,Pretty much every day.
+q020,9,en,3,Pretty much every day.
+q021,5,en,3,"All the time, every single day."
+q022,9,en,3,"All the time, every single day."
+q023,7,en,3,"Nearly every day, yeah."
+q024,9,en,3,"Nearly every day, yeah."
+q025,1,bn,0,"না, একদম না।"
+q026,9,bn,0,"না, একদম না।"
+q027,3,bn,0,"না, তেমন কিছু না।"
+q028,9,bn,0,"না, তেমন কিছু না।"
+q029,5,bn,1,কয়েকদিন হয়েছে।
+q030,9,bn,1,কয়েকদিন হয়েছে।
+q031,7,bn,1,"মাঝে মাঝে, দুই-তিন দিন।"
+q032,9,bn,1,"মাঝে মাঝে, দুই-তিন দিন।"
+q033,1,bn,2,বেশিরভাগ দিনই এমন হয়।
+q034,9,bn,2,বেশিরভাগ দিনই এমন হয়।
+q035,3,bn,2,অর্ধেকের বেশি দিন।
+q036,9,bn,2,অর্ধেকের বেশি দিন।
+q037,5,bn,3,প্রায় প্রতিদিন।
+q038,9,bn,3,প্রায় প্রতিদিন।
+q039,7,bn,3,"প্রতিদিনই, সারাক্ষণ।"
+q040,9,bn,3,"প্রতিদিনই, সারাক্ষণ।"
+q041,1,mixed,0,"না, not at all."
+q042,9,mixed,0,"না, not at all."
+q043,3,mixed,1,"Sometimes হয়, দুই তিন দিন।"
+q044,9,mixed,1,"Sometimes হয়, দুই তিন দিন।"
+q045,5,mixed,2,Most days এমন লাগে।
+q046,9,mixed,2,Most days এমন লাগে।
+q047,7,mixed,3,"Almost every day, প্রতিদিনই।"
+q048,9,mixed,3,"Almost every day, প্রতিদিনই।"

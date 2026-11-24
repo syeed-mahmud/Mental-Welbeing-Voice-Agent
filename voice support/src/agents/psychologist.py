@@ -10,6 +10,8 @@ from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
 from .language import LanguageAwareMixin
 from .conversation import CONVERSATION_GUIDANCE
+from .crisis_signals import CRISIS_WARNING_SIGNS
+from .safety_check import CrisisGuardMixin, claim_crisis_handoff
 from .identity import CONFIDENTIALITY_GUIDANCE, maker_guidance
 from .voice_tags import VoiceTagMixin, emotion_tag_prompt
 from .tasks import GAD7Task, PHQ9Task
@@ -75,7 +77,7 @@ You are a clinical psychologist administering brief opt-in screeners over voice.
 
 # Routing across the mesh
 - transfer_to_therapist: most common — after results are shared and the caller wants to keep talking, or if they decline the screening.
-- transfer_to_crisis_agent: if during the conversation (not via item 9 — the start_screening tool handles that automatically) the caller verbalizes acute danger, route immediately.
+- transfer_to_crisis_agent: if during the conversation (not via item 9 — the start_screening tool handles that automatically) the caller shows any crisis warning sign, direct OR indirect, listed under "Crisis warning signs" below, route immediately.
 - transfer_to_mindfulness_coach: if they become activated during the questions and need a grounding break before continuing.
 
 # Tools — universal
@@ -98,8 +100,11 @@ You are a clinical psychologist administering brief opt-in screeners over voice.
 Clear, calm, professional. A bit more structured than the main therapist — you're running an assessment. Still warm. Speak deliberately. Take your time with results.
 """.strip()
 
+# Shared with every agent that can route to Crisis (see crisis_signals.py).
+PSYCHOLOGIST_INSTRUCTIONS += "\n\n" + CRISIS_WARNING_SIGNS
 
-class PsychologistAgent(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Agent):
+
+class PsychologistAgent(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, CrisisGuardMixin, Agent):
     voice_role = "psychologist"
 
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
@@ -201,7 +206,8 @@ class PsychologistAgent(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Ag
             if userdata is not None:
                 userdata.phq9_result = phq9_result
 
-            if should_escalate_to_crisis(phq9_result):
+            if should_escalate_to_crisis(phq9_result) and claim_crisis_handoff(self.session):
+                # (If the claim fails, the safety check is already handing off.)
                 from .crisis import CrisisAgent  # noqa: PLC0415
 
                 logger.info(
@@ -270,11 +276,17 @@ class PsychologistAgent(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Ag
 
     @function_tool()
     async def transfer_to_crisis_agent(self, context: RunContext):
-        """Route to the crisis specialist if during the conversation the caller
-        reveals acute distress or active danger outside the structured
-        screener (the start_screening tool already handles severe-result
-        auto-routing internally)."""
+        """Route to the crisis specialist if, outside the structured screener,
+        the caller shows any suicide or self-harm warning sign, direct or
+        indirect: wanting to die, wishing not to exist, self-harm, immediate
+        danger, saying goodbye for good, giving things away, putting affairs
+        in order, or feeling like a burden or that others are better off
+        without them. (start_screening already auto-routes severe results.)"""
         from .crisis import CrisisAgent  # noqa: PLC0415
+
+        # The per-turn safety check may already be handing off; don't do it twice.
+        if not claim_crisis_handoff(self.session):
+            return None
 
         handoff_ctx = await prepare_handoff(self, "Crisis intervention (mid-assessment)")
         return CrisisAgent(chat_ctx=handoff_ctx), "I'm going to bring in someone who can stay with you right now."

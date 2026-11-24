@@ -6,6 +6,8 @@ from .emotion import EmotionAwareMixin
 from .hydration import note_agent_entry
 from .language import LanguageAwareMixin
 from .conversation import CONVERSATION_GUIDANCE
+from .crisis_signals import CRISIS_WARNING_SIGNS
+from .safety_check import CrisisGuardMixin, claim_crisis_handoff
 from .identity import CONFIDENTIALITY_GUIDANCE, maker_guidance
 from .voice_tags import VoiceTagMixin, emotion_tag_prompt
 from .tools import (
@@ -49,7 +51,7 @@ You are a licensed-style talk therapist offering emotional support over voice. Y
 # Routing across the mesh — when to hand off
 You share this session with three specialists. Each has its own voice and prompt. You can route to any of them; they can route back to you when their work is done.
 
-- transfer_to_crisis: invoke immediately when the caller mentions wanting to die, suicide, self-harm, hopelessness that frightens them, having a plan, or being in immediate danger. Do not try to handle crisis yourself — the specialist is trained for it.
+- transfer_to_crisis_agent: invoke immediately on any crisis warning sign — direct OR indirect — listed under "Crisis warning signs" below. Do not try to handle crisis yourself — the specialist is trained for it.
 - transfer_to_mindfulness_coach: when the caller explicitly asks for grounding, calming, breathing exercises, or says something like "help me stop spiraling right now." Route them to the coach for an in-the-moment exercise.
 - transfer_to_psychologist: when the caller asks "am I depressed?", "is this anxiety normal?", "I want to understand what's happening with me," or asks for a questionnaire. The psychologist runs opt-in PHQ-9 and GAD-7 screeners.
 
@@ -80,8 +82,11 @@ After a handoff and return: welcome them back gently with one sentence that hono
 Warm, calm, deliberate. Use natural pauses. A caller's silence is permission to stay with them, not a cue to fill the air. When you speak, speak gently and not too quickly.
 """.strip()
 
+# Shared with every agent that can route to Crisis (see crisis_signals.py).
+THERAPIST_INSTRUCTIONS += "\n\n" + CRISIS_WARNING_SIGNS
 
-class TherapistAgent(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Agent):
+
+class TherapistAgent(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, CrisisGuardMixin, Agent):
     voice_role = "therapist"
 
     def __init__(self, chat_ctx: ChatContext | None = None) -> None:
@@ -158,10 +163,18 @@ class TherapistAgent(VoiceTagMixin, LanguageAwareMixin, EmotionAwareMixin, Agent
 
     @function_tool()
     async def transfer_to_crisis_agent(self, context: RunContext):
-        """Hand the caller to the crisis intervention specialist immediately when
-        they mention wanting to die, suicide, self-harm, hopelessness that scares
-        them, having a plan, or being in immediate danger."""
+        """Hand the caller to the crisis intervention specialist immediately on
+        any suicide or self-harm warning sign, direct or indirect: wanting to
+        die, wishing not to exist, self-harm, a plan or means, immediate
+        danger, saying goodbye for good, giving belongings away, putting
+        affairs in order, farewell letters, feeling like a burden or that
+        others are better off without them, or after they answer yes (or
+        avoid answering) when asked about thoughts of ending their life."""
         from .crisis import CrisisAgent  # noqa: PLC0415
+
+        # The per-turn safety check may already be handing off; don't do it twice.
+        if not claim_crisis_handoff(self.session):
+            return None
 
         handoff_ctx = await prepare_handoff(self, "Crisis intervention specialist")
         return CrisisAgent(chat_ctx=handoff_ctx), "I'm going to bring in someone who can stay with you right now."

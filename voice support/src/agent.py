@@ -343,6 +343,15 @@ async def voice_support(ctx: JobContext) -> None:
         text = text.strip()
         if not text or len(text) > _MAX_CHAT_TEXT_CHARS:
             return
+        # Typed turns skip on_user_turn_completed, where spoken turns get the
+        # crisis safety check, so start it here. It runs in parallel with the
+        # reply and interrupts it if the message is a warning sign.
+        from agents.safety_check import check_typed_turn  # noqa: PLC0415
+
+        try:
+            check_typed_turn(session, text)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("text safety check failed to start: %s", exc)
         session.generate_reply(user_input=text)
     # ------------------------------------------------------------------
     # Build the Therapist agent. For a returning caller, we seed its
