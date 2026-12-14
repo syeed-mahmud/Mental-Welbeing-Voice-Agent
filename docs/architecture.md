@@ -137,7 +137,7 @@ The worker uses the Supabase service-role key. The browser uses the anon key, an
 
 These are collected from the per-subsystem docs. Each is described in detail where it is linked.
 
-- `voice support/README.md` and `frontend/README.md` are partly out of date. Examples: an IntakeAgent that no longer exists, MCP servers, the Inworld TTS, and FastAPI-based local dev for the SPA. Prefer this `docs/` folder.
+- `frontend/README.md` is partly out of date: it describes FastAPI-based local dev for the SPA, SRI hashes and CSP directives that do not exist. Prefer this `docs/` folder.
 - The base Supabase schema and RPCs (`match_messages`, `set_formulation_if_current`, `delete_session_cascade`) are not versioned in the repo. See [Data model](data-model.md).
 - The crisis handoff claim is not released if `prepare_handoff` raises. See [Safety](safety.md).
 - The local FastAPI server (`voice support/src/api.py`) serves `../frontend` statically while bound to `0.0.0.0`. It can expose dotfiles such as `frontend/.env`. See [API](api.md).

@@ -31,7 +31,7 @@ Offline only (no credentials, no API spend). The live tests are not skipped with
 
 There are no pytest markers that separate live from offline tests, so this `-k` list has to be updated when a live test is added. Adding a marker (for example `live`) would make this simpler.
 
-Live tests need the credentials in the process environment. The test files do not load `.env` (see the note in `tests/test_prompt_confidentiality.py`); export the variables, or use `dotenv run -- pytest`. `voice support/README.md` says the tests "need valid LiveKit creds in `.env`", which is misleading: `.env` is not read for that purpose (but see the `test_api.py` gotcha below).
+Live tests need the credentials in the process environment. The test files do not load `.env` (see the note in `tests/test_prompt_confidentiality.py`); export the variables, or use `dotenv run -- pytest`. `.env` is not read for that purpose (but see the `test_api.py` gotcha below).
 
 ## Offline vs live tests
 

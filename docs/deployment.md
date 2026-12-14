@@ -243,7 +243,7 @@ End to end, in a browser:
 - The FastAPI static mount (`voice support/src/api.py`, `_frontend_dir`) defaults to `../frontend` and serves every file there, including `frontend/.env`, on `0.0.0.0:8000`. Do not run `./run.sh` or `./run.sh api` on a shared network with the default setting. Set `FRONTEND_DIR` to a directory that does not exist to turn the mount off.
 - `frontend/api/config.js` is git-ignored. See [Vercel deploy](#vercel-deploy).
 - The FastAPI token handler verifies HS256 only and does not grant `canUpdateOwnMetadata`. Do not point production `API_BASE_URL` at it without fixing both.
-- `voice support/README.md` is outdated in parts that affect deployment. It describes an `IntakeAgent`, static HTML pages (`auth/Log In.html`, `js/*.js`) and verification with `curl .../config.js` on Vercel. Vercel has no `/config.js`; the Node config endpoint is `/api/config`.
+- Vercel has no `/config.js`; the Node config endpoint is `/api/config`. (Older READMEs suggested `curl .../config.js` for verification.)
 - `lk agent deploy` builds from the local `voice support/` directory, so untracked files that `.dockerignore` does not exclude (for example `logs/`) are included in the image.
 
 ## Related docs

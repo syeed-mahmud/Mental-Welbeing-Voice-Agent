@@ -4,7 +4,7 @@ This document describes the four conversational agents and three structured task
 
 ## Overview
 
-Each call runs a single `AgentSession` with one active agent at a time. The entry agent is `TherapistAgent`. `voice support/src/agent.py` constructs `TherapistAgent(chat_ctx=build_initial_chat_ctx(userdata))` and passes it to `session.start`. There is no intake agent. The `IntakeAgent` / `intake.py` described in `voice support/README.md` no longer exists.
+Each call runs a single `AgentSession` with one active agent at a time. The entry agent is `TherapistAgent`. `voice support/src/agent.py` constructs `TherapistAgent(chat_ctx=build_initial_chat_ctx(userdata))` and passes it to `session.start`. There is no intake agent. (An earlier version had an `IntakeAgent` / `intake.py`; it was removed.)
 
 | Class | File | `voice_role` | Kind |
 |---|---|---|---|

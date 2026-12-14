@@ -2,7 +2,7 @@
 
 Internal documentation for engineers working on Kensho, a multi-agent voice assistant for mental wellbeing. The stack is LiveKit Agents (Python) for the agent worker, a React/Vite web app on Vercel, and Supabase for auth, storage and the formulation edge function.
 
-These documents describe the code as it is in the working tree. Where they disagree with `voice support/README.md` or `frontend/README.md`, these documents are correct; both READMEs are partly out of date. Each document ends with its open questions and gotchas.
+These documents describe the code as it is in the working tree. `voice support/README.md` is a quick start that links here. `frontend/README.md` is partly out of date; where it disagrees with these documents, these documents are correct. Each document ends with its open questions and gotchas.
 
 ## Start here
 
