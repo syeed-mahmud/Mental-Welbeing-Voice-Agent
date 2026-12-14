@@ -125,17 +125,19 @@ function VisibilityTab({ status, onChange }: { status: DocsStatus; onChange: () 
       if (patch.starts_at && patch.ends_at && patch.starts_at >= patch.ends_at) throw new Error('End must be after start.');
       const sb = await docsClient();
       const { data: u } = await sb.auth.getUser();
-      check(
-        await sb
-          .from('docs_settings')
-          .update({ ...patch, team_name: teamName.trim() || null, updated_at: new Date().toISOString(), updated_by: u.user?.id ?? null })
-          .eq('id', 1),
-      );
+      const res = await sb
+        .from('docs_settings')
+        .update({ ...patch, team_name: teamName.trim() || null, updated_at: new Date().toISOString(), updated_by: u.user?.id ?? null })
+        .eq('id', 1)
+        .select('id');
+      check(res);
+      // RLS turns an unauthorised update into "0 rows", not an error.
+      if (!res.data?.length) throw new Error('Not saved: the database did not accept the change (check your admin role).');
       setEnabled(patch.is_enabled);
       setStart(toLocalInput(patch.starts_at));
       setEnd(toLocalInput(patch.ends_at));
       await onChange();
-    }, 'Saved.');
+    }, patch.is_enabled ? 'Saved. /docs is ON (public whenever the time is inside the window).' : 'Saved. /docs is OFF.');
 
   const publishFor = (hours: number) => {
     const now = new Date();
