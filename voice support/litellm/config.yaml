@@ -1,0 +1,43 @@
+# LiteLLM proxy config for Kensho.
+#
+# The worker talks to this proxy when LLM_PROVIDER=litellm. LLM_MODEL must be
+# one of the `model_name` values below (default "kensho-chat"). Provider keys
+# are read by the proxy from its own environment; the worker only needs
+# LITELLM_API_KEY (= LITELLM_MASTER_KEY here) and LITELLM_BASE_URL.
+#
+# Start locally:  ./run.sh litellm
+# See docs/llm-gateway.md for details.
+
+model_list:
+  # Conversation model for all agents. Must support tool calling: handoffs,
+  # screeners and tools depend on it.
+  - model_name: kensho-chat
+    litellm_params:
+      model: openrouter/anthropic/claude-sonnet-4.5
+      api_key: os.environ/OPENROUTER_API_KEY
+
+  # Fallback used when kensho-chat errors or times out.
+  - model_name: kensho-chat-fallback
+    litellm_params:
+      model: openrouter/google/gemini-3.1-flash-lite
+      api_key: os.environ/OPENROUTER_API_KEY
+
+  # Session notes and case formulation (FORMULATION_MODEL=kensho-formulation,
+  # FORMULATION_BASE_URL=<proxy>/v1, FORMULATION_API_KEY=<proxy key>).
+  - model_name: kensho-formulation
+    litellm_params:
+      model: openrouter/anthropic/claude-haiku-4.5
+      api_key: os.environ/OPENROUTER_API_KEY
+
+router_settings:
+  num_retries: 1
+  # Keep this low: a voice turn cannot wait long for a retry.
+  timeout: 15
+  fallbacks: [{"kensho-chat": ["kensho-chat-fallback"]}]
+
+litellm_settings:
+  # Never log prompt or response content: calls contain mental-health data.
+  turn_off_message_logging: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

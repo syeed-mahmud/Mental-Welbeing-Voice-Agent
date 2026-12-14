@@ -29,16 +29,20 @@ Required means the feature named in the Purpose column fails or is disabled with
 
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
-| `LLM_PROVIDER` | no | `inference` | `inference`, `openrouter`, `openai_compatible` or `openai_realtime`. Any other value raises `ValueError` in `build_llm()`. `.env.example` sets `openrouter`. |
-| `LLM_MODEL` | required for `openai_compatible`; otherwise optional | `google/gemini-3.1-flash-lite` (inference), `anthropic/claude-sonnet-4.5` (openrouter), `gpt-realtime` (realtime) | Model slug, interpreted per provider. |
+| `LLM_PROVIDER` | no | `inference` | `inference`, `openrouter`, `litellm`, `openai_compatible` or `openai_realtime`. Any other value raises `ValueError` in `build_llm()`. `.env.example` sets `openrouter`. |
+| `LLM_MODEL` | required for `openai_compatible`; otherwise optional | `google/gemini-3.1-flash-lite` (inference), `anthropic/claude-sonnet-4.5` (openrouter), `gpt-realtime` (realtime), `kensho-chat` (litellm) | Model slug, interpreted per provider. For `litellm` it is a `model_name` from `voice support/litellm/config.yaml`. |
 | `LLM_TEMPERATURE` | no | `0.3` | Sampling temperature, clamped to 0.0-1.0. An unparsable value falls back to 0.3. The realtime branch raises it to at least 0.6. |
 | `OPENROUTER_API_KEY` | yes for `openrouter` | none | Read by the LiveKit OpenAI plugin's `with_openrouter`. |
 | `OPENROUTER_SITE_URL` | no | unset | Passed as `site_url` to OpenRouter. |
 | `OPENROUTER_APP_NAME` | no | unset | Passed as `app_name` to OpenRouter. |
 | `OPENROUTER_PROVIDER_ORDER` | no | unset | Comma-separated OpenRouter provider preference order, for example `google-ai-studio`. `require_parameters` and `allow_fallbacks` are always on. |
+| `LITELLM_API_KEY` | yes for `litellm` | none (`KeyError` if missing) | Key the worker sends to the LiteLLM proxy: its master key or a virtual key. |
+| `LITELLM_BASE_URL` | no | `http://localhost:4000` | LiteLLM proxy URL. Trailing slash is stripped. |
 | `OPENAI_BASE_URL` | yes for `openai_compatible` | none (`KeyError` if missing) | Endpoint for an OpenAI-compatible server. |
 | `OPENAI_API_KEY` | yes for `openai_compatible` and `openai_realtime` | none | API key. Read directly for `openai_compatible` and by the plugin for realtime. Also the fallback key for formulation and embeddings. |
 | `REALTIME_VOICE` | no | `coral` | OpenAI realtime voice. |
+
+LiteLLM proxy process (`./run.sh litellm`, reads `voice support/.env`): `LITELLM_MASTER_KEY` (proxy auth key), the provider keys referenced in `litellm/config.yaml` (currently `OPENROUTER_API_KEY`), and optional `LITELLM_PORT` (default `4000`) and `LITELLM_IMAGE` (default `ghcr.io/berriai/litellm:v1.83.7-stable`) for `run.sh`. See [LLM gateway](llm-gateway.md).
 
 ### Speech (STT/TTS) and language detection
 

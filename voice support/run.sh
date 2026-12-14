@@ -8,6 +8,7 @@
 #   ./run.sh           # both processes
 #   ./run.sh agent     # just the worker (good if API runs in another shell)
 #   ./run.sh api       # just the API (good if worker runs elsewhere)
+#   ./run.sh litellm   # LiteLLM proxy on 127.0.0.1:4000 (for LLM_PROVIDER=litellm)
 
 set -euo pipefail
 
@@ -30,8 +31,28 @@ run_api() {
     "$PY" -m uvicorn src.api:app --reload --host 0.0.0.0 --port "$PORT"
 }
 
+# LiteLLM proxy. Uses a local `litellm` install if present
+# (pip install 'litellm[proxy]'), otherwise the pinned Docker image. Provider
+# keys and LITELLM_MASTER_KEY are read from .env. Bound to localhost only.
+LITELLM_PORT="${LITELLM_PORT:-4000}"
+LITELLM_IMAGE="${LITELLM_IMAGE:-ghcr.io/berriai/litellm:v1.83.7-stable}"
+
+run_litellm() {
+    if [[ -x .venv/bin/litellm ]]; then
+        set -a; [[ -f .env ]] && . ./.env; set +a
+        .venv/bin/litellm --config litellm/config.yaml --host 127.0.0.1 --port "$LITELLM_PORT"
+    else
+        docker run --rm \
+            -p "127.0.0.1:${LITELLM_PORT}:4000" \
+            --env-file .env \
+            -v "$PWD/litellm/config.yaml:/app/config.yaml:ro" \
+            "$LITELLM_IMAGE" --config /app/config.yaml --port 4000
+    fi
+}
+
 case "$MODE" in
     agent) run_agent ;;
+    litellm) run_litellm ;;
     api) run_api ;;
     both)
         # Start both, kill children on exit.
@@ -43,7 +64,7 @@ case "$MODE" in
         wait
         ;;
     *)
-        echo "Usage: $0 [agent|api|both]" >&2
+        echo "Usage: $0 [agent|api|both|litellm]" >&2
         exit 2
         ;;
 esac

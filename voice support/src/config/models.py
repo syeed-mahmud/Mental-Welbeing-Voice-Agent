@@ -5,15 +5,19 @@ can be swapped without code changes). STT, TTS, and the test judge LLM are
 plain constants — edit them here if you want to change them.
 
 LLM env vars:
-  LLM_PROVIDER: "inference" (default) | "openrouter" | "openai_compatible" | "openai_realtime"
+  LLM_PROVIDER: "inference" (default) | "openrouter" | "litellm" | "openai_compatible" | "openai_realtime"
   LLM_MODEL:    model slug, interpretation depends on LLM_PROVIDER
                   - inference         → LiveKit Inference string, e.g. "google/gemini-3.1-flash-lite"
                   - openrouter        → OpenRouter slug, e.g. "anthropic/claude-sonnet-4.5"
+                  - litellm           → a `model_name` from litellm/config.yaml, e.g. "kensho-chat"
                   - openai_compatible → whatever your endpoint exposes
                   - openai_realtime   → OpenAI realtime model id, e.g. "gpt-realtime"
 
 Provider-specific env for LLM:
   openrouter        → OPENROUTER_API_KEY (required), OPENROUTER_SITE_URL, OPENROUTER_APP_NAME (optional)
+  litellm           → LITELLM_API_KEY (required: the proxy master key or a virtual key),
+                      LITELLM_BASE_URL (optional, default http://localhost:4000).
+                      Provider keys live on the proxy, not on the worker.
   openai_compatible → OPENAI_BASE_URL, OPENAI_API_KEY (both required)
   openai_realtime   → OPENAI_API_KEY (required — realtime does not go through LiveKit Inference).
                       Optional: REALTIME_VOICE (default "coral").
@@ -134,6 +138,8 @@ JUDGE_MODEL = "google/gemini-3.1-flash-lite"
 DEFAULT_LLM_INFERENCE = "google/gemini-3.1-flash-lite"
 DEFAULT_LLM_OPENROUTER = "anthropic/claude-sonnet-4.5"
 DEFAULT_LLM_REALTIME = "gpt-realtime"
+DEFAULT_LLM_LITELLM = "kensho-chat"  # a model_name in litellm/config.yaml
+DEFAULT_LITELLM_BASE_URL = "http://localhost:4000"
 
 # Conversation sampling temperature. Pinned low: provider defaults (~1.0)
 # add randomness we don't want in a safety-critical therapy/crisis context.
@@ -191,6 +197,17 @@ def build_llm() -> LLMLike:
 
         return openai.LLM.with_openrouter(**kwargs)
 
+    if provider == "litellm":
+        # LiteLLM proxy (OpenAI-compatible gateway). Routing, fallbacks and
+        # provider keys are configured on the proxy in litellm/config.yaml;
+        # LLM_MODEL names one of its `model_name` entries.
+        return openai.LLM(
+            model=os.getenv("LLM_MODEL", DEFAULT_LLM_LITELLM),
+            base_url=os.getenv("LITELLM_BASE_URL", DEFAULT_LITELLM_BASE_URL).rstrip("/"),
+            api_key=os.environ["LITELLM_API_KEY"],
+            temperature=temperature,
+        )
+
     if provider == "openai_compatible":
         base_url = os.environ["OPENAI_BASE_URL"]
         api_key = os.environ["OPENAI_API_KEY"]
@@ -212,5 +229,5 @@ def build_llm() -> LLMLike:
 
     raise ValueError(
         f"Unknown LLM_PROVIDER={provider!r}. Expected 'inference', "
-        "'openrouter', 'openai_compatible', or 'openai_realtime'."
+        "'openrouter', 'litellm', 'openai_compatible', or 'openai_realtime'."
     )

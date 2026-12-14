@@ -26,7 +26,7 @@ flowchart LR
     end
     subgraph Providers
         STT[Deepgram STT]
-        LLM[LLM: Inference / OpenRouter / OpenAI / ...]
+        LLM[LLM: Inference / OpenRouter / LiteLLM proxy / OpenAI / ...]
         TTS[Cartesia TTS]
         EXT[Google Maps, Brave Search,<br/>appointment webhook, SIP]
     end
@@ -106,7 +106,7 @@ Every agent can hand off to every other agent. Dotted edges are tasks awaited in
 | Turn detection | LiveKit `MultilingualModel` | `agent.py` |
 | Noise cancellation | ai-coustics `SPARROW_S` | `agent.py` |
 | STT | Deepgram `nova-3`; language resolved by `resolve_stt_language` | `config/models.py`, `agents/language.py` |
-| LLM | env-driven (`LLM_PROVIDER`, `LLM_MODEL`) via `build_llm()` | `config/models.py` |
+| LLM | env-driven (`LLM_PROVIDER`, `LLM_MODEL`) via `build_llm()`; optionally through a LiteLLM proxy ([LLM gateway](llm-gateway.md)) | `config/models.py`, `litellm/config.yaml` |
 | TTS | Cartesia Sonic-3 family, one voice per agent | `config/models.py` |
 | Safety classifier | separate model (`SAFETY_CHECK_MODEL`) | `agents/safety_check.py` |
 | Formulation / notes | `FORMULATION_*` settings (worker) or the edge function's own model | `agents/formulation.py`, `supabase/functions/` |

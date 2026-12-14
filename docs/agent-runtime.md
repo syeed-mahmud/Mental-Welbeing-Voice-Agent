@@ -294,6 +294,7 @@ The module docstring prescribes sanitising on write where possible (`tools.updat
 |---|---|---|---|
 | `inference` | `inference.LLM(model=..., extra_kwargs={"temperature": t})` (LiveKit Inference) | `DEFAULT_LLM_INFERENCE` = `google/gemini-3.1-flash-lite` | LiveKit credentials |
 | `openrouter` | `openai.LLM.with_openrouter(model, temperature, provider={...}, [site_url], [app_name])` | `DEFAULT_LLM_OPENROUTER` = `anthropic/claude-sonnet-4.5` | `OPENROUTER_API_KEY` (read by the plugin) |
+| `litellm` | `openai.LLM(model, base_url, api_key, temperature)` pointed at a LiteLLM proxy | `DEFAULT_LLM_LITELLM` = `kensho-chat` (a `model_name` in `litellm/config.yaml`); base URL `DEFAULT_LITELLM_BASE_URL` = `http://localhost:4000` | `LITELLM_API_KEY` (`KeyError` if missing); `LITELLM_BASE_URL` optional. See [LLM gateway](llm-gateway.md). |
 | `openai_compatible` | `openai.LLM(model, base_url, api_key, temperature)` | none: `LLM_MODEL` is required | `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `LLM_MODEL` (`KeyError` if missing) |
 | `openai_realtime` | `openai.realtime.RealtimeModel(model, voice, temperature=max(t, 0.6))` | `DEFAULT_LLM_REALTIME` = `gpt-realtime` | `OPENAI_API_KEY` (read by the plugin); `REALTIME_VOICE` optional, default `coral` |
 

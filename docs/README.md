@@ -14,6 +14,7 @@ These documents describe the code as it is in the working tree. Where they disag
 
 | Doc | Covers |
 |---|---|
+| [LLM gateway](llm-gateway.md) | Optional LiteLLM proxy: `LLM_PROVIDER=litellm`, proxy config, fallbacks, running and deploying it |
 | [Agent runtime](agent-runtime.md) | Worker entrypoint, session lifecycle, `AgentSession` setup, `lk.chat` text channel, handoff summarisation, observability, LLM provider matrix |
 | [Agents](agents.md) | Therapist, Psychologist, Mindfulness and Crisis agents; PHQ-9, GAD-7 and safety-plan tasks; handoff graph; shared prompt blocks; adding a specialist |
 | [Safety](safety.md) | Per-turn crisis check, crisis protocol, safety plan, SIP warm transfer, prompt-injection and confidentiality defences, failure modes |
