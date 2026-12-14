@@ -1,11 +1,19 @@
 {
   "rewrites": [
     {
-      "source": "/(login|signup|reset-password|profile|session)",
+      "source": "/docs/admin",
       "destination": "/app.html"
     },
     {
-      "source": "/(login|signup|reset-password|profile|session)/",
+      "source": "/docs/admin/",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/(login|signup|reset-password|profile|session|docs)",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/(login|signup|reset-password|profile|session|docs)/",
       "destination": "/app.html"
     }
   ],

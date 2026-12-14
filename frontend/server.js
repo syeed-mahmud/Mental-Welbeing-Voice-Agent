@@ -115,7 +115,7 @@ app.use('/legacy-assets', express.static(path.join(__dirname, 'assets')));
 // the same template with an empty root: serving the landing markup there would
 // make React hydrate e.g. the login page against the wrong DOM.
 app.get('/', (req, res) => res.sendFile(path.join(distDir, 'index.html')));
-const APP_ROUTES = ['/login', '/signup', '/reset-password', '/profile', '/session'];
+const APP_ROUTES = ['/login', '/signup', '/reset-password', '/profile', '/session', '/docs', '/docs/admin'];
 app.get(APP_ROUTES.flatMap((r) => [r, `${r}/`]), (req, res) => {
   res.sendFile(path.join(distDir, 'app.html'));
 });

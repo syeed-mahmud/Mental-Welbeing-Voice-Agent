@@ -18,12 +18,16 @@ const loaders = {
   '/profile': () => import('./pages/ProfilePage'),
   '/session': () => import('./pages/SessionPage'),
   '/reset-password': () => import('./pages/ResetPasswordPage'),
+  '/docs': () => import('./pages/DocsPage'),
+  '/docs/admin': () => import('./pages/DocsAdminPage'),
 } as const;
 const LoginPage = lazy(loaders['/login']);
 const SignupPage = lazy(loaders['/signup']);
 const ProfilePage = lazy(loaders['/profile']);
 const SessionPage = lazy(loaders['/session']);
 const ResetPasswordPage = lazy(loaders['/reset-password']);
+const DocsPage = lazy(loaders['/docs']);
+const DocsAdminPage = lazy(loaders['/docs/admin']);
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 /** Same dark canvas AuthGate paints, minus the text, so nothing flashes twice. */
@@ -179,6 +183,9 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/profile" element={<AuthGate requireAuth={true}><ProfilePage /></AuthGate>} />
         <Route path="/session" element={<AuthGate requireAuth={true}><SessionPage /></AuthGate>} />
+        {/* Public; visibility is enforced by the database (docs_is_public). */}
+        <Route path="/docs" element={<DocsPage />} />
+        <Route path="/docs/admin" element={<AuthGate requireAuth={true}><DocsAdminPage /></AuthGate>} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>

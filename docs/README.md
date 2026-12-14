@@ -31,6 +31,7 @@ These documents describe the code as it is in the working tree. `voice support/R
 | [Data model](data-model.md) | Supabase tables, RPCs, RLS and grants, service-role vs anon access, edge function contract |
 | [API](api.md) | Token minting and agent dispatch, runtime config endpoint, JWT verification, legacy FastAPI service |
 | [Frontend](frontend.md) | SPA routing, auth gate, session page and LiveKit client, profile page, build/prerender, SEO, security headers |
+| [Live /docs module](live-docs-module.md) | Public pitch deck + technical docs at `/docs`, admin panel, visibility scheduling, team section, aggregate live stats |
 
 ## Quality
 

@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.6",
+    "dompurify": "^3.5.1",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "gsap": "^3.12.5",
@@ -21,6 +22,8 @@
     "jsonwebtoken": "^9.0.2",
     "livekit-client": "^2.7.5",
     "livekit-server-sdk": "^2.13.1",
+    "marked": "^15.0.12",
+    "mermaid": "^11.17.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.0",

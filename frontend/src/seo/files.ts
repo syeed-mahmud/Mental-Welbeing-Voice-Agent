@@ -16,7 +16,7 @@ import { CRISIS_HELPLINE, HERO_DESCRIPTION, MAKER, SITE_DESCRIPTION, SITE_NAME, 
 const CONTENT_ROUTES = ['/'];
 
 /** Signed-in or token-driven routes. Nothing for a crawler there. */
-const PRIVATE_ROUTES = ['/profile', '/session', '/reset-password', '/api/'];
+const PRIVATE_ROUTES = ['/profile', '/session', '/reset-password', '/docs/admin', '/api/'];
 
 /** AI crawlers named explicitly so intent is unambiguous; `*` already covers them. */
 const AI_CRAWLERS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'Bingbot'];
