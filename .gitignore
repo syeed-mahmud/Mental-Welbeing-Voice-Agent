@@ -13,5 +13,7 @@ logs/
 # Anthropic / Claude tooling
 .agents/
 .claude/
+# Local MCP config (may hold API keys; use ${VAR} references, never literal keys)
+/.mcp.json
 # /brag launch video output
 brag-*/
