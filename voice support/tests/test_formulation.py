@@ -22,6 +22,7 @@ def disabled_env(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("FORMULATION_BASE_URL", raising=False)
     monkeypatch.delenv("FORMULATION_MODEL", raising=False)
+    monkeypatch.delenv("FORMULATION_PROVIDER", raising=False)
     return monkeypatch
 
 

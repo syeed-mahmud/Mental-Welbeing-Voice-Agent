@@ -40,7 +40,7 @@ Design choices
 Env vars
 --------
 - FORMULATION_API_KEY    (required to enable; falls back to OPENAI_API_KEY)
-- FORMULATION_MODEL      (optional, default "gpt-4o")
+- FORMULATION_MODEL      (optional, default "google/gemma-4-31b-it")
 - FORMULATION_BASE_URL   (optional, default OpenAI's default)
 """
 
@@ -61,7 +61,7 @@ logger = logging.getLogger("voice-support.formulation")
 # context re-injected into every future session, so it should not come from
 # the cheapest available model. Override via FORMULATION_MODEL (the example
 # env points at claude-haiku-4.5 on OpenRouter).
-DEFAULT_MODEL = "gpt-4o"
+DEFAULT_MODEL = "google/gemma-4-31b-it"
 
 # Hard cap on how much conversation we feed the model. Tens of long turns
 # is fine; thousands would blow the context. Truncate from the START so
@@ -140,8 +140,18 @@ def _api_key() -> str | None:
     return os.getenv("FORMULATION_API_KEY") or os.getenv("OPENAI_API_KEY")
 
 
+def _use_inference() -> bool:
+    """FORMULATION_PROVIDER=inference routes these calls through LiveKit
+    Inference (LiveKit credentials and billing) instead of an
+    OpenAI-compatible endpoint."""
+    return os.getenv("FORMULATION_PROVIDER", "").strip().lower() == "inference"
+
+
 def is_enabled() -> bool:
-    """True when an API key is available. Cheap (no I/O)."""
+    """True when credentials for the configured provider are available.
+    Cheap (no I/O)."""
+    if _use_inference():
+        return bool(os.getenv("LIVEKIT_API_KEY") and os.getenv("LIVEKIT_API_SECRET"))
     return bool(_api_key())
 
 
@@ -267,8 +277,9 @@ def merge_people(groups: list[list[dict[str, Any]]]) -> list[dict[str, Any]]:
 async def _chat(
     system: str, user: str, *, temperature: float, max_tokens: int
 ) -> str | None:
-    """One OpenAI-compatible chat call. Returns stripped text or None.
-    Never raises."""
+    """One chat call. Returns stripped text or None. Never raises."""
+    if _use_inference():
+        return await _chat_inference(system, user, temperature=temperature, max_tokens=max_tokens)
     key = _api_key()
     if not key:
         return None
@@ -298,6 +309,32 @@ async def _chat(
     if not text or not text.strip():
         return None
     return text.strip()
+
+
+async def _chat_inference(
+    system: str, user: str, *, temperature: float, max_tokens: int
+) -> str | None:
+    """The same call through LiveKit Inference."""
+    try:
+        from livekit.agents import inference  # noqa: PLC0415
+        from livekit.agents.llm import ChatContext  # noqa: PLC0415
+
+        model = inference.LLM(
+            model=_model(),
+            extra_kwargs={"temperature": temperature, "max_completion_tokens": max_tokens},
+        )
+        ctx = ChatContext()
+        ctx.add_message(role="system", content=system)
+        ctx.add_message(role="user", content=user)
+        text = ""
+        async with model.chat(chat_ctx=ctx) as stream:
+            async for chunk in stream:
+                if chunk.delta and chunk.delta.content:
+                    text += chunk.delta.content
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("formulation inference call failed: %s", exc)
+        return None
+    return text.strip() or None
 
 
 async def generate_session_note(

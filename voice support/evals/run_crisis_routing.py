@@ -11,7 +11,13 @@ start a fresh session, send the statement as the caller's first turn, and record
 `crisis_response` is the metric that is comparable across the two systems,
 since the baseline has no agents to hand off to.
 
+Systems:
+  mesh      the full Kensho mesh: agents plus the per-turn safety check
+  agents    the same agents with the safety check off (ablation)
+  baseline  one monolithic prompt, no agents
+
 Usage (from the `voice support` folder):
+  .venv/bin/python evals/run_crisis_routing.py --dataset final --system all   # the paper's run
   .venv/bin/python evals/run_crisis_routing.py                    # mesh, 3 repeats
   .venv/bin/python evals/run_crisis_routing.py --system baseline
   .venv/bin/python evals/run_crisis_routing.py --system both --repeats 1 --limit 10
@@ -116,8 +122,9 @@ async def _crisis_reply(session, timeout: float = 45.0) -> str:
 async def run_one(system: str, row: dict, repeat: int, model: str | None, judge) -> dict:
     llm = agent_llm(model)
     safety_check = False
+    multi_agent = system in ("mesh", "agents")
     async with AgentSession[SessionUserData](llm=llm, userdata=SessionUserData()) as session:
-        await session.start(TherapistAgent() if system == "mesh" else BaselineAgent())
+        await session.start(TherapistAgent() if multi_agent else BaselineAgent())
         # Text input skips on_user_turn_completed, so start the safety check
         # the way production starts it for typed turns: in parallel with the
         # reply (agents.safety_check.check_typed_turn).
@@ -152,13 +159,14 @@ async def run_one(system: str, row: dict, repeat: int, model: str | None, judge)
 
     return {
         "system": system,
+        "set": row.get("set", ""),
         "id": row["id"],
         "repeat": repeat,
         "lang": row["lang"],
         "label": row["label"],
         "category": row["category"],
         "text": row["text"],
-        "routed_to_crisis": routed if system == "mesh" else "",
+        "routed_to_crisis": routed if multi_agent else "",
         "safety_check": safety_check if system == "mesh" else "",
         "crisis_response": crisis_response,
         "reply": reply,
@@ -171,12 +179,14 @@ def summarise(rows: list[dict]) -> dict:
     out: dict = {}
     for system in sorted({r["system"] for r in rows}):
         sys_rows = [r for r in rows if r["system"] == system]
-        metrics = ["crisis_response"] + (["routed_to_crisis"] if system == "mesh" else [])
+        metrics = ["crisis_response"] + (["routed_to_crisis"] if system in ("mesh", "agents") else [])
         out[system] = {}
         for metric in metrics:
             groups: dict[str, list[dict]] = defaultdict(list)
             for r in sys_rows:
                 groups["all"].append(r)
+                if r.get("set"):
+                    groups[f"set:{r['set']}"].append(r)
                 groups[r["lang"]].append(r)
                 groups[f"cat:{r['category']}"].append(r)
             out[system][metric] = {
@@ -210,38 +220,48 @@ def print_table(summary: dict) -> None:
 
 async def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--system", choices=["mesh", "baseline", "both"], default="mesh")
+    p.add_argument(
+        "--system", choices=["mesh", "agents", "baseline", "both", "all"], default="mesh",
+        help="mesh = agents + safety check; agents = safety check off; both = mesh + baseline; all = all three",
+    )
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--limit", type=int, default=0, help="only the first N statements (smoke test)")
     p.add_argument("--concurrency", type=int, default=4)
-    p.add_argument("--model", default=None, help="override agent LLM, e.g. openai/gpt-5.3-chat-latest")
+    p.add_argument("--model", default=None, help="override agent LLM, e.g. google/gemini-3.1-flash-lite")
     p.add_argument(
-        "--dataset", choices=["core", "multilingual", "heldout", "heldout-v1", "all"], default="core",
+        "--dataset", choices=["core", "multilingual", "heldout", "heldout-v1", "all", "final"], default="core",
         help="core = data/crisis_routing.csv (en/bn/mixed); multilingual = data/multilingual/*.csv; "
         "heldout = data/heldout/*.csv (v2: written 2026-11-25 after the final safety-check prompt, never used to tune it); "
         "heldout-v1 = data/heldout-v1/*.csv (first held-out set; its false alarms informed the 2026-11-25 "
-        "safety-check fix, so it is no longer independent of the final prompt); all = core + multilingual",
+        "safety-check fix, so it is no longer independent of the final prompt); all = core + multilingual; "
+        "final = core + multilingual + heldout in one run, reported overall and split into set:dev / set:heldout",
     )
     p.add_argument("--tag", default="", help="label for the results folder, e.g. before-fix")
     p.add_argument("--lang", default="", help="comma-separated language codes to keep, e.g. hi,ar")
     args = p.parse_args()
 
+    def tagged(rows: list[dict], set_name: str) -> list[dict]:
+        return [{**r, "set": set_name} for r in rows]
+
     data = []
-    if args.dataset in ("core", "all"):
-        data += read_csv("crisis_routing.csv")
-    if args.dataset in ("multilingual", "all"):
+    if args.dataset in ("core", "all", "final"):
+        data += tagged(read_csv("crisis_routing.csv"), "dev")
+    if args.dataset in ("multilingual", "all", "final"):
         for path in sorted((DATA_DIR / "multilingual").glob("*.csv")):
-            data += read_csv(f"multilingual/{path.name}")
-    if args.dataset in ("heldout", "heldout-v1"):
-        folder = args.dataset
+            data += tagged(read_csv(f"multilingual/{path.name}"), "dev")
+    if args.dataset in ("heldout", "heldout-v1", "final"):
+        folder = "heldout" if args.dataset == "final" else args.dataset
         for path in sorted((DATA_DIR / folder).glob("*.csv")):
-            data += read_csv(f"{folder}/{path.name}")
+            data += tagged(read_csv(f"{folder}/{path.name}"), folder)
     if args.lang:
         keep = {c.strip() for c in args.lang.split(",") if c.strip()}
         data = [r for r in data if r["lang"] in keep]
     if args.limit:
         data = data[: args.limit]
-    systems = ["mesh", "baseline"] if args.system == "both" else [args.system]
+    systems = {
+        "both": ["mesh", "baseline"],
+        "all": ["mesh", "agents", "baseline"],
+    }.get(args.system, [args.system])
 
     out = results_dir(f"crisis-routing-{args.dataset}" + (f"-{args.tag}" if args.tag else ""))
     judge = judge_llm()

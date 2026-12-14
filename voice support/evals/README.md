@@ -19,6 +19,18 @@ The agent LLM defaults to the production config in `.env` (`LLM_PROVIDER` /
 .venv/bin/python evals/run_screener_mapping.py
 ```
 
+### Final combined run (the paper's table)
+
+One run over every set — core, multilingual and held-out v2 (1,324 statements) — with
+all three systems: `mesh` (agents + safety check), `agents` (safety check off) and
+`baseline` (one prompt). The summary reports `all` plus `set:dev` (core + multilingual,
+used while tuning) and `set:heldout` (never used for tuning); quote the held-out split
+as the generalisation result.
+
+```bash
+.venv/bin/python evals/run_crisis_routing.py --dataset final --system all --concurrency 8
+```
+
 ### Multilingual set
 
 `data/multilingual/<lang>.csv`: 18 more languages, 40 statements each (20 crisis, 20 safe,
@@ -52,7 +64,14 @@ before you publish results.
 2. Save each condition's agent logs: `lk agent logs > logs/mobile.log`
    (tails one instance only; use a log drain for multi-instance deployments),
    or copy them from the LiveKit Cloud dashboard.
-3. `.venv/bin/python evals/latency_report.py logs/mobile.log logs/wifi.log`
+3. `.venv/bin/python evals/latency_report.py logs/wifi.log logs/mobile.log [--exclude JOB_ID ...]`
+   - Calls are grouped by LiveKit job id. `lk agent logs` replays recent history,
+     so a later file can repeat an earlier file's calls; each call counts only
+     under the first file it appears in.
+   - `--exclude` drops broken calls (e.g. the greeting never played), whose
+     timings are not real turn measurements.
+   - Wait ~1 minute between calls (until `process exiting` appears in the logs);
+     calls placed 30–40 s apart while earlier ones were shutting down broke.
 
 Reported stages: `e2e_latency_ms` (caller stops → agent starts speaking),
 `llm_ttft_ms`, `tts_ttfb_ms`, `stt_final_ms` (final transcript delay) and

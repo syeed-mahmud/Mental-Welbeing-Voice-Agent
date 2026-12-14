@@ -41,14 +41,15 @@ def _empty_reply(payload: bytes) -> bool:
     return not (msg.get("content") or "").strip() and not msg.get("tool_calls")
 
 
-def build_app(upstream: str, key: str, model: str, alias: str) -> web.Application:
+def build_app(upstream: str, key: str, model: str, aliases: list[str]) -> web.Application:
+    alias = aliases[0]
     async def forward(request: web.Request) -> web.StreamResponse:
         tail = request.match_info["tail"]
         body = await request.read()
         if body and request.content_type == "application/json":
             try:
                 data = json.loads(body)
-                if data.get("model") == alias:
+                if data.get("model") in aliases:
                     data["model"] = model
                 body = json.dumps(data).encode()
             except json.JSONDecodeError:
@@ -98,7 +99,8 @@ def build_app(upstream: str, key: str, model: str, alias: str) -> web.Applicatio
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--alias", default="openai-qwen")
+    p.add_argument("--alias", default="openai-qwen",
+                   help="comma-separated names that all map to the upstream model, e.g. openai-qwen,openai-qwen-b")
     p.add_argument("--port", type=int, default=8766)
     args = p.parse_args()
     upstream = os.environ.get("UPSTREAM_BASE_URL", "").rstrip("/")
@@ -106,8 +108,9 @@ def main() -> None:
     model = os.environ.get("UPSTREAM_MODEL", "")
     if not (upstream and key and model):
         raise SystemExit("Set UPSTREAM_BASE_URL, UPSTREAM_API_KEY and UPSTREAM_MODEL.")
-    print(f"alias '{args.alias}' -> '{model}' at {upstream}; listening on http://127.0.0.1:{args.port}/v1")
-    web.run_app(build_app(upstream, key, model, args.alias), host="127.0.0.1", port=args.port, print=None)
+    aliases = [a.strip() for a in args.alias.split(",") if a.strip()]
+    print(f"aliases {aliases} -> '{model}' at {upstream}; listening on http://127.0.0.1:{args.port}/v1")
+    web.run_app(build_app(upstream, key, model, aliases), host="127.0.0.1", port=args.port, print=None)
 
 
 if __name__ == "__main__":

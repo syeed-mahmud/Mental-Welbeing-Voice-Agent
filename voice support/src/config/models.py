@@ -7,7 +7,7 @@ plain constants — edit them here if you want to change them.
 LLM env vars:
   LLM_PROVIDER: "inference" (default) | "openrouter" | "openai_compatible" | "openai_realtime"
   LLM_MODEL:    model slug, interpretation depends on LLM_PROVIDER
-                  - inference         → LiveKit Inference string, e.g. "openai/gpt-5.3-chat-latest"
+                  - inference         → LiveKit Inference string, e.g. "google/gemini-3.1-flash-lite"
                   - openrouter        → OpenRouter slug, e.g. "anthropic/claude-sonnet-4.5"
                   - openai_compatible → whatever your endpoint exposes
                   - openai_realtime   → OpenAI realtime model id, e.g. "gpt-realtime"
@@ -128,10 +128,10 @@ STT_MODEL = f"deepgram/{STT_PROVIDER_MODEL}:multi"
 TTS_MODEL_NAME = f"cartesia/{TTS_PROVIDER_MODEL}"
 TTS_MODEL = f"{TTS_MODEL_NAME}:{TTS_VOICE_THERAPIST}"
 
-JUDGE_MODEL = "openai/gpt-5.3-chat-latest"
+JUDGE_MODEL = "google/gemini-3.1-flash-lite"
 
 # LLM defaults — used only when LLM_MODEL env var is not set.
-DEFAULT_LLM_INFERENCE = "openai/gpt-5.3-chat-latest"
+DEFAULT_LLM_INFERENCE = "google/gemini-3.1-flash-lite"
 DEFAULT_LLM_OPENROUTER = "anthropic/claude-sonnet-4.5"
 DEFAULT_LLM_REALTIME = "gpt-realtime"
 
