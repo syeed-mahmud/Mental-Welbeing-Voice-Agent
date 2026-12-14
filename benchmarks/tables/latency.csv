@@ -1,0 +1,19 @@
+stage,network,turns,p50_ms,p95_ms,mean_ms,max_ms
+Total response time (end of speech to first audio),wifi,27,1873,9111,2976,13261
+Total response time (end of speech to first audio),mobile,17,1708,4910,1932,4910
+Total response time (end of speech to first audio),all,44,1810,7407,2573,13261
+End-of-turn detection,wifi,27,955,7980,1919,11213
+End-of-turn detection,mobile,20,898,1334,909,1334
+End-of-turn detection,all,47,928,6809,1489,11213
+Speech-to-text final transcript,wifi,27,445,7870,1314,10940
+Speech-to-text final transcript,mobile,20,426,501,394,501
+Speech-to-text final transcript,all,47,443,6448,922,10940
+LLM first token,wifi,27,798,1080,855,1785
+LLM first token,mobile,17,962,1343,927,1343
+LLM first token,all,44,839,1287,883,1785
+Text-to-speech first audio,wifi,27,146,429,182,456
+Text-to-speech first audio,mobile,17,328,759,318,759
+Text-to-speech first audio,all,44,226,456,235,759
+Safety-check delay before reply,wifi,27,0,0,0,1
+Safety-check delay before reply,mobile,20,0,1,0,1
+Safety-check delay before reply,all,47,0,1,0,1

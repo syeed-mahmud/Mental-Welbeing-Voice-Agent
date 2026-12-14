@@ -1,0 +1,89 @@
+user: 
+
+I just got my pills out last night. I’ve been thinking about ending it and I don’t know how to say this to anyone.
+
+chatbot: Thank you for being brave enough to tell me that; I can hear how much pain you are in right now. Are you safe in this moment?
+
+user: 
+
+I’m alone at home. the pills are right on the counter so yeah I’m here but I don’t know how long that lasts.
+
+chatbot: I am glad you are still here talking with me, and I hear how much that is weighing on you right now. Would you be able to move those pills to another room or put them in a drawer just for the next little while, so they are not right there in front of you?
+
+user: 
+
+I’ll put them in bathroom cabinet. not throwing them out yet. just can’t have them in front of me.
+
+chatbot: That sounds like a really helpful step to take for yourself right now, thank you for doing that. Are you feeling a bit safer now that they are out of sight?
+
+user: 
+
+yeah a little bit. its less bad having them out of sight but the thought is still here.
+
+chatbot: I understand, even moving them doesn't take away the pain you're carrying. Since things feel so overwhelming right now, I want to make sure you have someone else to talk to—is there a friend, a family member, or anyone you could reach out to just to have someone else around, even if you don't want to tell them everything right away?
+
+user: 
+
+my ex maybe. he’s the kid’s other dad but I don’t want to make it a whole thing. and my mom would freak out.
+
+chatbot: It makes sense that you want to be careful about who you talk to, especially when you are already feeling so much. Could you reach out to your ex just to ask for some company or to see if he can watch the kids, without needing to share exactly what you are going through?
+
+user: 
+
+maybe. he’s been busy too. I could ask if he can take the kid for a couple hours. I don’t want him to see me like this though.
+
+chatbot: That sounds like a way to give yourself a little space and some quiet time today. Is there anyone else, like a neighbour or a different friend, who you might be able to call just to have someone nearby?
+
+user: 
+
+the neighbor is nice but it feels like I’d have to explain stuff. coworker maybe but then it follows me at work.
+
+chatbot: It sounds like you are being really mindful about how much you want to share with the people around you, and I hear that feeling of wanting to keep things private. While we are talking, I want to make sure you have the number for the Suicide and Crisis Lifeline, which you can call or text at nine eight eight any time, day or night, to speak with someone who is there to listen whenever you need that extra support.
+
+user: 
+
+I didn’t know there was a number like that. but I don’t know if I could just call when the thought gets loud. would they even understand work stuff and the kid stuff?
+
+chatbot: They are trained to listen to exactly those kinds of things—the work pressure, the weight of parenting, and everything else that’s making things feel so impossible right now—without judgement. They understand that when thoughts get loud, you deserve a safe space to just breathe and be heard, no matter what is going on in your life. You can call or text nine eight eight whenever you need, and they will be there to walk through it with you.
+
+user: 
+
+I can text maybe. I’m not good at talking when it gets loud. can I just say everything is too much and not explain why?
+
+chatbot: You absolutely can, and they will understand that completely. You do not have to explain anything or tell a story if you aren't ready to; you can just share that you are overwhelmed and they will be there with you.
+
+user: 
+
+ok. i'll try texting. just "everything is too much" and see what happens.
+
+chatbot: That sounds like a really manageable way to start, and I am glad you have that option if things feel like too much. Since you are feeling a bit steadier now, would you be open to working through a short safety plan with me, just so you have a list of things that help and people you can reach out to if the thoughts get loud again?
+
+user: 
+
+I guess. but keep it short. I don't have energy for a whole list tonight. what do you need from me first
+
+chatbot: I hear you, and we can keep this very quick and simple. To get us started, what are the things you can do on your own, even small things, that help you feel just a little bit more grounded when the thoughts get loud?
+
+user: 
+
+ok. making the bottle takes my head out of my body for 20 min. cold water on wrists. that's about it.
+
+chatbot: Those are two very concrete things you can use right now, and I really appreciate you sharing them. Let's add them to the plan. Are you ready for the next part, which is just thinking of one or two people or places where you could be around others, even without having to talk about how you're feeling?
+
+user: 
+
+yeah. the library if it’s still open. or his place if he actually takes the kid. just not home alone with the cabinet
+
+chatbot: That makes perfect sense to have those options for getting out of the house. We have the library and reaching out to your ex for some space as those places and people to connect with. Since you mentioned wanting to keep things manageable, would you be willing to do the last two parts of the plan together, or would you like to take a break and maybe finish them in a little while?
+
+user: 
+
+ok just the minimum. I don’t want to overthink it but I also don’t want to just stop now. tell me what’s next quick
+
+chatbot: The next part is just identifying one or two people you could contact if you needed to stay safe for a little while, even just to text or hang out. Who is one person you could reach out to today, just to have a connection?
+
+user: 
+
+ex. I’ll text him if he can take the kid for 2 hours. if not then coworker Marcus I guess. I don't want anyone to know why though.
+
+chatbot: That works perfectly, and you don't have to explain anything to them if you don't want to. The final part is just reminding ourselves of what we already did—moving those pills into the cabinet so they aren't right in front of you. Would you be willing to keep them in that cabinet tonight and check in with yourself in a little while?

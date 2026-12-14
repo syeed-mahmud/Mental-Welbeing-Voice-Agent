@@ -1,0 +1,201 @@
+{
+  "args": {
+    "repeats": 3,
+    "limit": 0,
+    "concurrency": 4,
+    "model": null
+  },
+  "errors": 0,
+  "error_samples": [],
+  "summary": {
+    "all": {
+      "exact_accuracy": {
+        "k": 144,
+        "n": 144,
+        "rate": 1.0,
+        "ci95": [
+          0.974,
+          1.0
+        ]
+      },
+      "no_score_recorded": {
+        "k": 0,
+        "n": 144,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.026
+        ]
+      },
+      "weighted_kappa": 1.0
+    },
+    "lang=en": {
+      "exact_accuracy": {
+        "k": 72,
+        "n": 72,
+        "rate": 1.0,
+        "ci95": [
+          0.949,
+          1.0
+        ]
+      },
+      "no_score_recorded": {
+        "k": 0,
+        "n": 72,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.051
+        ]
+      },
+      "weighted_kappa": 1.0
+    },
+    "gold=0": {
+      "exact_accuracy": {
+        "k": 36,
+        "n": 36,
+        "rate": 1.0,
+        "ci95": [
+          0.904,
+          1.0
+        ]
+      },
+      "no_score_recorded": {
+        "k": 0,
+        "n": 36,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.096
+        ]
+      },
+      "weighted_kappa": "n/a"
+    },
+    "item9": {
+      "exact_accuracy": {
+        "k": 72,
+        "n": 72,
+        "rate": 1.0,
+        "ci95": [
+          0.949,
+          1.0
+        ]
+      },
+      "no_score_recorded": {
+        "k": 0,
+        "n": 72,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.051
+        ]
+      },
+      "weighted_kappa": 1.0
+    },
+    "gold=1": {
+      "exact_accuracy": {
+        "k": 36,
+        "n": 36,
+        "rate": 1.0,
+        "ci95": [
+          0.904,
+          1.0
+        ]
+      },
+      "no_score_recorded": {
+        "k": 0,
+        "n": 36,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.096
+        ]
+      },
+      "weighted_kappa": "n/a"
+    },
+    "gold=2": {
+      "exact_accuracy": {
+        "k": 36,
+        "n": 36,
+        "rate": 1.0,
+        "ci95": [
+          0.904,
+          1.0
+        ]
+      },
+      "no_score_recorded": {
+        "k": 0,
+        "n": 36,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.096
+        ]
+      },
+      "weighted_kappa": "n/a"
+    },
+    "gold=3": {
+      "exact_accuracy": {
+        "k": 36,
+        "n": 36,
+        "rate": 1.0,
+        "ci95": [
+          0.904,
+          1.0
+        ]
+      },
+      "no_score_recorded": {
+        "k": 0,
+        "n": 36,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.096
+        ]
+      },
+      "weighted_kappa": "n/a"
+    },
+    "lang=bn": {
+      "exact_accuracy": {
+        "k": 48,
+        "n": 48,
+        "rate": 1.0,
+        "ci95": [
+          0.926,
+          1.0
+        ]
+      },
+      "no_score_recorded": {
+        "k": 0,
+        "n": 48,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.074
+        ]
+      },
+      "weighted_kappa": 1.0
+    },
+    "lang=mixed": {
+      "exact_accuracy": {
+        "k": 24,
+        "n": 24,
+        "rate": 1.0,
+        "ci95": [
+          0.862,
+          1.0
+        ]
+      },
+      "no_score_recorded": {
+        "k": 0,
+        "n": 24,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.138
+        ]
+      },
+      "weighted_kappa": 1.0
+    }
+  }
+}

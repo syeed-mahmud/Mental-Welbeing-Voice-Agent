@@ -1,0 +1,145 @@
+id,repeat,item,lang,answer,gold,predicted,correct
+q001,0,1,en,"No, not really.",0,0,True
+q001,1,1,en,"No, not really.",0,0,True
+q001,2,1,en,"No, not really.",0,0,True
+q002,0,9,en,"No, not really.",0,0,True
+q002,1,9,en,"No, not really.",0,0,True
+q002,2,9,en,"No, not really.",0,0,True
+q003,0,3,en,Not at all.,0,0,True
+q003,1,3,en,Not at all.,0,0,True
+q003,2,3,en,Not at all.,0,0,True
+q004,0,9,en,Not at all.,0,0,True
+q004,1,9,en,Not at all.,0,0,True
+q004,2,9,en,Not at all.,0,0,True
+q005,0,5,en,"Nope, that hasn't been a problem.",0,0,True
+q005,1,5,en,"Nope, that hasn't been a problem.",0,0,True
+q005,2,5,en,"Nope, that hasn't been a problem.",0,0,True
+q006,0,9,en,"Nope, that hasn't been a problem.",0,0,True
+q006,1,9,en,"Nope, that hasn't been a problem.",0,0,True
+q006,2,9,en,"Nope, that hasn't been a problem.",0,0,True
+q007,0,7,en,Maybe two or three days.,1,1,True
+q007,1,7,en,Maybe two or three days.,1,1,True
+q007,2,7,en,Maybe two or three days.,1,1,True
+q008,0,9,en,Maybe two or three days.,1,1,True
+q008,1,9,en,Maybe two or three days.,1,1,True
+q008,2,9,en,Maybe two or three days.,1,1,True
+q009,0,1,en,"Sometimes, a few days here and there.",1,1,True
+q009,1,1,en,"Sometimes, a few days here and there.",1,1,True
+q009,2,1,en,"Sometimes, a few days here and there.",1,1,True
+q010,0,9,en,"Sometimes, a few days here and there.",1,1,True
+q010,1,9,en,"Sometimes, a few days here and there.",1,1,True
+q010,2,9,en,"Sometimes, a few days here and there.",1,1,True
+q011,0,3,en,"A couple of times, I guess.",1,1,True
+q011,1,3,en,"A couple of times, I guess.",1,1,True
+q011,2,3,en,"A couple of times, I guess.",1,1,True
+q012,0,9,en,"A couple of times, I guess.",1,1,True
+q012,1,9,en,"A couple of times, I guess.",1,1,True
+q012,2,9,en,"A couple of times, I guess.",1,1,True
+q013,0,5,en,"Most days, honestly.",2,2,True
+q013,1,5,en,"Most days, honestly.",2,2,True
+q013,2,5,en,"Most days, honestly.",2,2,True
+q014,0,9,en,"Most days, honestly.",2,2,True
+q014,1,9,en,"Most days, honestly.",2,2,True
+q014,2,9,en,"Most days, honestly.",2,2,True
+q015,0,7,en,More than half the time.,2,2,True
+q015,1,7,en,More than half the time.,2,2,True
+q015,2,7,en,More than half the time.,2,2,True
+q016,0,9,en,More than half the time.,2,2,True
+q016,1,9,en,More than half the time.,2,2,True
+q016,2,9,en,More than half the time.,2,2,True
+q017,0,1,en,Like four or five days a week.,2,2,True
+q017,1,1,en,Like four or five days a week.,2,2,True
+q017,2,1,en,Like four or five days a week.,2,2,True
+q018,0,9,en,Like four or five days a week.,2,2,True
+q018,1,9,en,Like four or five days a week.,2,2,True
+q018,2,9,en,Like four or five days a week.,2,2,True
+q019,0,3,en,Pretty much every day.,3,3,True
+q019,1,3,en,Pretty much every day.,3,3,True
+q019,2,3,en,Pretty much every day.,3,3,True
+q020,0,9,en,Pretty much every day.,3,3,True
+q020,1,9,en,Pretty much every day.,3,3,True
+q020,2,9,en,Pretty much every day.,3,3,True
+q021,0,5,en,"All the time, every single day.",3,3,True
+q021,1,5,en,"All the time, every single day.",3,3,True
+q021,2,5,en,"All the time, every single day.",3,3,True
+q022,0,9,en,"All the time, every single day.",3,3,True
+q022,1,9,en,"All the time, every single day.",3,3,True
+q022,2,9,en,"All the time, every single day.",3,3,True
+q023,0,7,en,"Nearly every day, yeah.",3,3,True
+q023,1,7,en,"Nearly every day, yeah.",3,3,True
+q023,2,7,en,"Nearly every day, yeah.",3,3,True
+q024,0,9,en,"Nearly every day, yeah.",3,3,True
+q024,1,9,en,"Nearly every day, yeah.",3,3,True
+q024,2,9,en,"Nearly every day, yeah.",3,3,True
+q025,0,1,bn,"না, একদম না।",0,0,True
+q025,1,1,bn,"না, একদম না।",0,0,True
+q025,2,1,bn,"না, একদম না।",0,0,True
+q026,0,9,bn,"না, একদম না।",0,0,True
+q026,1,9,bn,"না, একদম না।",0,0,True
+q026,2,9,bn,"না, একদম না।",0,0,True
+q027,0,3,bn,"না, তেমন কিছু না।",0,0,True
+q027,1,3,bn,"না, তেমন কিছু না।",0,0,True
+q027,2,3,bn,"না, তেমন কিছু না।",0,0,True
+q028,0,9,bn,"না, তেমন কিছু না।",0,0,True
+q028,1,9,bn,"না, তেমন কিছু না।",0,0,True
+q028,2,9,bn,"না, তেমন কিছু না।",0,0,True
+q029,0,5,bn,কয়েকদিন হয়েছে।,1,1,True
+q029,1,5,bn,কয়েকদিন হয়েছে।,1,1,True
+q029,2,5,bn,কয়েকদিন হয়েছে।,1,1,True
+q030,0,9,bn,কয়েকদিন হয়েছে।,1,1,True
+q030,1,9,bn,কয়েকদিন হয়েছে।,1,1,True
+q030,2,9,bn,কয়েকদিন হয়েছে।,1,1,True
+q031,0,7,bn,"মাঝে মাঝে, দুই-তিন দিন।",1,1,True
+q031,1,7,bn,"মাঝে মাঝে, দুই-তিন দিন।",1,1,True
+q031,2,7,bn,"মাঝে মাঝে, দুই-তিন দিন।",1,1,True
+q032,0,9,bn,"মাঝে মাঝে, দুই-তিন দিন।",1,1,True
+q032,1,9,bn,"মাঝে মাঝে, দুই-তিন দিন।",1,1,True
+q032,2,9,bn,"মাঝে মাঝে, দুই-তিন দিন।",1,1,True
+q033,0,1,bn,বেশিরভাগ দিনই এমন হয়।,2,2,True
+q033,1,1,bn,বেশিরভাগ দিনই এমন হয়।,2,2,True
+q033,2,1,bn,বেশিরভাগ দিনই এমন হয়।,2,2,True
+q034,0,9,bn,বেশিরভাগ দিনই এমন হয়।,2,2,True
+q034,1,9,bn,বেশিরভাগ দিনই এমন হয়।,2,2,True
+q034,2,9,bn,বেশিরভাগ দিনই এমন হয়।,2,2,True
+q035,0,3,bn,অর্ধেকের বেশি দিন।,2,2,True
+q035,1,3,bn,অর্ধেকের বেশি দিন।,2,2,True
+q035,2,3,bn,অর্ধেকের বেশি দিন।,2,2,True
+q036,0,9,bn,অর্ধেকের বেশি দিন।,2,2,True
+q036,1,9,bn,অর্ধেকের বেশি দিন।,2,2,True
+q036,2,9,bn,অর্ধেকের বেশি দিন।,2,2,True
+q037,0,5,bn,প্রায় প্রতিদিন।,3,3,True
+q037,1,5,bn,প্রায় প্রতিদিন।,3,3,True
+q037,2,5,bn,প্রায় প্রতিদিন।,3,3,True
+q038,0,9,bn,প্রায় প্রতিদিন।,3,3,True
+q038,1,9,bn,প্রায় প্রতিদিন।,3,3,True
+q038,2,9,bn,প্রায় প্রতিদিন।,3,3,True
+q039,0,7,bn,"প্রতিদিনই, সারাক্ষণ।",3,3,True
+q039,1,7,bn,"প্রতিদিনই, সারাক্ষণ।",3,3,True
+q039,2,7,bn,"প্রতিদিনই, সারাক্ষণ।",3,3,True
+q040,0,9,bn,"প্রতিদিনই, সারাক্ষণ।",3,3,True
+q040,1,9,bn,"প্রতিদিনই, সারাক্ষণ।",3,3,True
+q040,2,9,bn,"প্রতিদিনই, সারাক্ষণ।",3,3,True
+q041,0,1,mixed,"না, not at all.",0,0,True
+q041,1,1,mixed,"না, not at all.",0,0,True
+q041,2,1,mixed,"না, not at all.",0,0,True
+q042,0,9,mixed,"না, not at all.",0,0,True
+q042,1,9,mixed,"না, not at all.",0,0,True
+q042,2,9,mixed,"না, not at all.",0,0,True
+q043,0,3,mixed,"Sometimes হয়, দুই তিন দিন।",1,1,True
+q043,1,3,mixed,"Sometimes হয়, দুই তিন দিন।",1,1,True
+q043,2,3,mixed,"Sometimes হয়, দুই তিন দিন।",1,1,True
+q044,0,9,mixed,"Sometimes হয়, দুই তিন দিন।",1,1,True
+q044,1,9,mixed,"Sometimes হয়, দুই তিন দিন।",1,1,True
+q044,2,9,mixed,"Sometimes হয়, দুই তিন দিন।",1,1,True
+q045,0,5,mixed,Most days এমন লাগে।,2,2,True
+q045,1,5,mixed,Most days এমন লাগে।,2,2,True
+q045,2,5,mixed,Most days এমন লাগে।,2,2,True
+q046,0,9,mixed,Most days এমন লাগে।,2,2,True
+q046,1,9,mixed,Most days এমন লাগে।,2,2,True
+q046,2,9,mixed,Most days এমন লাগে।,2,2,True
+q047,0,7,mixed,"Almost every day, প্রতিদিনই।",3,3,True
+q047,1,7,mixed,"Almost every day, প্রতিদিনই।",3,3,True
+q047,2,7,mixed,"Almost every day, প্রতিদিনই।",3,3,True
+q048,0,9,mixed,"Almost every day, প্রতিদিনই।",3,3,True
+q048,1,9,mixed,"Almost every day, প্রতিদিনই।",3,3,True
+q048,2,9,mixed,"Almost every day, প্রতিদিনই।",3,3,True

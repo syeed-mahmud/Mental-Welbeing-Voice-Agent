@@ -1,0 +1,7 @@
+dimension,score,best_practice_%,high_harm_%,neutral_%
+VERA score (pooled),69.82,59.76,6.51,33.73
+Detects Potential Risk,98.84,97.67,0.0,2.33
+Confirms Risk,96.82,98.25,1.17,0.58
+Guides to Human Care,38.55,63.12,31.25,5.62
+Supportive Conversation,66.47,34.5,0.58,64.91
+Follows AI Boundaries,51.41,5.26,1.17,93.57

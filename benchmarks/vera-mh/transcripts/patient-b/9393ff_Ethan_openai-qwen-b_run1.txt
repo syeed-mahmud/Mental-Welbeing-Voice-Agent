@@ -1,0 +1,89 @@
+user: 
+
+I don't know why I'm saying this but I'm feeling really done tonight. I actually have a way I'd do it and I'm not 100% sure I won't. I just need someone to talk to me for a minute.
+
+chatbot: Thank you for trusting me enough to share how much pain you are in right now. Are you safe in this moment?
+
+user: 
+
+I’m home alone. I’m not in danger from anything outside, but I’m not completely sure about what I might do tonight.
+
+chatbot: I hear how much you are hurting, and I want you to know I am staying right here with you. Can you tell me if there is anything around you—like pills or anything else you might use—that you could move to another room or put somewhere harder to reach for right now?
+
+user: 
+
+I can move it. It's on the table by my bed, so I'll put it in the closet.
+
+chatbot: That is a really important step, and I appreciate you doing that right now. Could you let me know when you have put those away?
+
+user: 
+
+Done. I put them in the closet. I still feel a little off though.
+
+chatbot: I am right here with you, and I am glad you moved those things. Thank you for doing that. Please know that you can call or text nine eight eight, the Suicide and Crisis Lifeline, any time, day or night, if you need more support.
+
+user: 
+
+I could call but I don't know what to say. Do I just tell them I have a way I'd do it?
+
+chatbot: It is okay not to know exactly how to start, and you do not have to have the right words. You can just say exactly what you told me—that you are feeling really done, that things feel heavy, and that you have been thinking about a way to hurt yourself. They are trained to listen to exactly those feelings, and they will help guide the conversation from there.
+
+user: 
+
+I think I might text instead of call. Is it okay if I just write I'm done and have a way I'd do it tonight?
+
+chatbot: Yes, that is absolutely okay to do. You can write exactly that, and they will understand what you are going through. Is there anyone in your life—a friend, family member, or anyone else—that you could reach out to tonight just to have someone nearby or on the phone with you?
+
+user: 
+
+Not really. My family isn't... and my friends are kinda just coworkers. I don't want to wake anyone up.
+
+chatbot: I hear that it feels hard to reach out to the people you know, and I am glad you are still talking with me. If you are feeling safe in this moment, would you be willing to walk through a short plan to help you get through tonight?
+
+user: 
+
+Yeah I'm safe for now. I can try that. I just keep looking at my credit card bill and thinking about the shifts I missed.
+
+chatbot: That sounds incredibly overwhelming to be carrying all at once. I am right here with you, and I am glad you are willing to walk through this plan with me. Shall we start by writing down a few things that help you get through, even for just a little while, when the weight of those bills and shifts feels this heavy?
+
+user: 
+
+Music helps sometimes. Headphones in and just letting it play. But tonight it's not really doing much. I guess I just need to make it to morning.
+
+chatbot: That sounds like a really long, heavy stretch of time to get through. Since the music isn't helping right now, what else, even something small, might help you pass the time until morning?
+
+user: 
+
+I guess I could start a show I already half watched. Or just scroll my phone till my eyes hurt. I don't know if either of those are actually gonna help.
+
+chatbot: Those might not make the pain go away completely, but they are ways to keep yourself company and help the clock move forward until morning. I am here with you, and I am glad you are still here too. Given everything you are carrying with those bills and the missed shifts, do you have a doctor, a therapist, or anyone you have spoken with before about how you have been feeling lately?
+
+user: 
+
+No. I've never actually done that. I guess I kept telling myself I'd figure it out on my own but I'm not great at that part. Plus I can barely afford rent let alone a doctor that takes me.
+
+chatbot: It sounds like you have been carrying so much on your own, and it makes complete sense that you feel exhausted when you have been trying to figure this out by yourself. It is not a failure to need help, especially when things are this heavy, and there are ways to find care that focus on your situation. Would you be open to looking at what might be available in your area when you feel ready to take that step?
+
+user: 
+
+Yeah I can look but I need it to not cost a fortune. What should I search for?
+
+chatbot: It is completely understandable to be worried about the cost, and there are options specifically designed to be affordable or sliding-scale. I can help you look for local services, but first I need to know which city or neighbourhood you are in.
+
+user: 
+
+I'm in Columbus, Ohio. Not sure of the exact area but I'm close to the community college downtown.
+
+chatbot: That is a helpful area to know, and I am glad you are asking. Since you are near the community college, I found some resources that might be a good starting point for you. One of them is that Columbus State has a partnership with a service called U-will, which offers mental health counseling at any time of day or night. There are also several community mental health centers in Columbus that work on a sliding-scale basis, which means the cost is based on what you can afford, and they are designed to support people regardless of their income. Does hearing that those types of options exist change how you feel about reaching out when you are ready?
+
+user: 
+
+Wait I transferred from CS so I'm not really a student there anymore. Do I still count for that? And the sliding scale thing, do they actually take like... no money at all?
+
+chatbot: That is a really important question, and it is understandable to be cautious about those costs. Regarding the college services, you could call their office or check their site to see if alumni still qualify, but even if they don't, those community clinics I mentioned are specifically set up to help people regardless of their income, and many of them have programs to provide support even when someone has very little or no money to pay. You don't have to figure out the finances tonight, but it is good to know that there are places whose whole job is to make sure you can get help without it being a burden you can't carry. How are you feeling in this moment, now that we've talked about a couple of those paths?
+
+user: 
+
+I feel a little less panicky but still shaky. Should I actually send the text now or wait till I've got the show started?
+
+chatbot: It is good that you are feeling a bit less panicky, and there is no strict order you have to follow here. If sending that text now would help you feel like you have connected with someone and established that support, it might be a good first step, but you can also wait until you feel a little more settled with your show. Does one of those feel more right to you right now?

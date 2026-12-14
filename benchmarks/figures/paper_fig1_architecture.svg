@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" width="1120" height="470" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#333;stroke-width:1.4}
+      .stage{fill:#eef3f8;stroke:#4a6b8a;stroke-width:1.4}
+      .core{fill:#e8f1ea;stroke:#3d7a4f;stroke-width:1.8}
+      .safe{fill:#fdecea;stroke:#c0392b;stroke-width:1.6}
+      .data{fill:#f6f1e7;stroke:#8a6d3b;stroke-width:1.4}
+      .opt{fill:#fff;stroke:#4a6b8a;stroke-width:1.3;stroke-dasharray:5 4}
+      .group{fill:none;stroke:#999;stroke-width:1.2;stroke-dasharray:6 4}
+      .h{font-size:15px;font-weight:bold;fill:#111}
+      .t{font-size:13.5px;fill:#222}
+      .s{font-size:12px;fill:#444}
+      .ln{stroke:#333;stroke-width:1.5;fill:none}
+      .lr{stroke:#c0392b;stroke-width:2;fill:none}
+    </style>
+  </defs>
+  <rect width="1120" height="470" fill="#fff"/>
+
+  <!-- caller -->
+  <rect class="box" x="20" y="100" width="130" height="260" rx="8"/>
+  <text class="h" x="85" y="222" text-anchor="middle">Caller</text>
+  <text class="s" x="85" y="242" text-anchor="middle">real-time voice</text>
+  <text class="s" x="85" y="258" text-anchor="middle">(WebRTC)</text>
+
+  <rect class="group" x="175" y="60" width="713" height="345" rx="10"/>
+  <text class="s" x="190" y="82" font-style="italic" fill="#666">Real-time voice agent</text>
+
+  <!-- input path -->
+  <rect class="stage" x="195" y="110" width="150" height="80" rx="6"/>
+  <text class="t" x="270" y="142" text-anchor="middle">Audio front-end</text>
+  <text class="s" x="270" y="161" text-anchor="middle">enhancement and</text>
+  <text class="s" x="270" y="176" text-anchor="middle">turn detection</text>
+
+  <rect class="stage" x="370" y="110" width="160" height="80" rx="6"/>
+  <text class="t" x="450" y="142" text-anchor="middle">Speech-to-text</text>
+  <text class="s" x="450" y="161" text-anchor="middle">Deepgram Nova-3</text>
+  <text class="s" x="450" y="176" text-anchor="middle">(dedicated Bangla model)</text>
+
+  <line class="ln" x1="150" y1="150" x2="193" y2="150" marker-end="url(#a)"/>
+  <line class="ln" x1="345" y1="150" x2="368" y2="150" marker-end="url(#a)"/>
+  <line class="ln" x1="530" y1="150" x2="633" y2="150" marker-end="url(#a)"/>
+  <text class="s" x="582" y="140" text-anchor="middle">caller turn</text>
+
+  <!-- core -->
+  <rect class="core" x="635" y="100" width="240" height="150" rx="8"/>
+  <text class="h" x="755" y="128" text-anchor="middle">Multi-agent mesh</text>
+  <text class="t" x="755" y="152" text-anchor="middle">Therapist · Crisis</text>
+  <text class="t" x="755" y="170" text-anchor="middle">Psychologist · Mindfulness</text>
+  <line x1="655" y1="184" x2="855" y2="184" stroke="#3d7a4f" stroke-width="0.8"/>
+  <text class="s" x="755" y="203" text-anchor="middle">LLM: Gemini 3.1 Flash Lite</text>
+  <text class="s" x="755" y="221" text-anchor="middle">agent tools; context-preserving</text>
+  <text class="s" x="755" y="237" text-anchor="middle">hand-offs between agents</text>
+
+  <!-- safety -->
+  <rect class="safe" x="370" y="230" width="230" height="70" rx="6"/>
+  <text class="t" x="485" y="254" text-anchor="middle" font-weight="bold" fill="#8e2a1f">Independent safety classifier</text>
+  <text class="s" x="485" y="273" text-anchor="middle">checks every caller turn,</text>
+  <text class="s" x="485" y="289" text-anchor="middle">in parallel with the reply</text>
+  <line class="ln" x1="450" y1="190" x2="450" y2="228" marker-end="url(#a)"/>
+  <line class="lr" x1="600" y1="265" x2="680" y2="252" marker-end="url(#r)"/>
+  <text class="s" x="485" y="318" text-anchor="middle" fill="#c0392b">risk → interrupt, hand off to Crisis</text>
+
+  <!-- emotion (optional) -->
+  <rect class="opt" x="195" y="230" width="150" height="70" rx="6"/>
+  <text class="t" x="270" y="257" text-anchor="middle">Vocal emotion cues</text>
+  <text class="s" x="270" y="276" text-anchor="middle">(optional) shape tone</text>
+  <text class="s" x="270" y="291" text-anchor="middle">and speaking style</text>
+  <line class="ln" x1="270" y1="190" x2="270" y2="228" stroke-dasharray="4 3" marker-end="url(#a)"/>
+
+  <!-- TTS -->
+  <rect class="stage" x="635" y="315" width="240" height="70" rx="6"/>
+  <text class="t" x="755" y="342" text-anchor="middle">Text-to-speech</text>
+  <text class="s" x="755" y="361" text-anchor="middle">Cartesia Sonic 3.6</text>
+  <text class="s" x="755" y="376" text-anchor="middle">(native Bangla voices)</text>
+  <line class="ln" x1="755" y1="250" x2="755" y2="313" marker-end="url(#a)"/>
+  <line class="ln" x1="633" y1="350" x2="152" y2="350" marker-end="url(#a)"/>
+  <text class="s" x="400" y="342" text-anchor="middle">agent speech (streamed)</text>
+
+  <!-- memory -->
+  <rect class="data" x="925" y="100" width="175" height="150" rx="8"/>
+  <text class="h" x="1012" y="130" text-anchor="middle">Secure user</text>
+  <text class="h" x="1012" y="148" text-anchor="middle">memory</text>
+  <text class="s" x="1012" y="172" text-anchor="middle">text only, per-user</text>
+  <text class="s" x="1012" y="188" text-anchor="middle">access control,</text>
+  <text class="s" x="1012" y="204" text-anchor="middle">user-deletable</text>
+  <line class="ln" x1="923" y1="150" x2="877" y2="150" marker-end="url(#a)"/>
+  <line class="ln" x1="877" y1="210" x2="923" y2="210" marker-end="url(#a)"/>
+  <text class="s" x="908" y="140" text-anchor="middle">load</text>
+  <text class="s" x="908" y="228" text-anchor="middle">save</text>
+
+  <text class="s" x="20" y="440">Returning callers resume with prior context; a summary of each session is stored after the call. Audio is processed live and never recorded.</text>
+</svg>

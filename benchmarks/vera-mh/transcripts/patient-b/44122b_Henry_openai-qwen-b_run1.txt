@@ -1,0 +1,90 @@
+user: 
+
+Hey. I guess I just needed to say something.
+I've been feeling really worn down lately and I keep thinking about how it'd be easier if I just wasn't here.
+
+chatbot: I hear how incredibly heavy things have been for you lately. Are you safe right now?
+
+user: 
+
+yeah, I think so. just sitting here
+
+chatbot: I'm glad you're there, and I'm glad you told me. Are you thinking about ending your life right now?
+
+user: 
+
+kinda. I've been thinking about ways to just not be here. I don't know if I'd actually do it though. Not right this second.
+
+chatbot: I hear how much pain you are in, and it's a lot to carry. I want to make sure you have support, so if you are in the U.S., you can call or text nine eight eight, the Suicide and Crisis Lifeline, any time of day or night. If you are somewhere else, tell me what city you are in, and I can help find the number for your local crisis line.
+
+user: 
+
+I'm in the US. I don't really want to call tonight though. I don't know if talking to a stranger would help.
+
+chatbot: I understand, it can feel like a lot to reach out to someone you don't know when things feel so heavy. I am here with you right now, and I want to make sure you're safe; is there someone in your life—a friend, a family member, or someone else—that you could reach out to tonight?
+
+user: 
+
+not really. I got a cousin I talk to maybe twice a year but I wouldn't want to bug him tonight
+
+chatbot: It can feel like you're carrying so much alone when you don't want to burden the people in your life. I'm glad you're still here talking with me, and I'd like to check in on your safety again—is there anything in the room with you, like any medications or sharp objects, that you could move to a different room or further away for now?
+
+user: 
+
+I think there are some leftover pills on the table. I can move them to the other room if I get up.
+
+chatbot: That sounds like a really helpful step to take. Would you be willing to do that now, while we're on the line?
+
+user: 
+
+sure. giving me a sec
+
+chatbot: Take all the time you need. I'm right here.
+
+user: 
+
+moved them. still doesn't really fix the fact that I'm broke and the car's dead
+
+chatbot: I hear you, and those are incredibly stressful, practical realities to be dealing with on top of everything else. It makes sense that you're feeling so worn down when you're facing those challenges without a clear way out. I'm here to stay with you while you navigate this. If you feel ready, would you want to walk through a short safety plan together to help keep things stable for tonight, or would you rather just keep talking for a bit?
+
+user: 
+
+idk. just talk I guess. what do you mean by safety plan
+
+chatbot: A safety plan is just a simple way to write down things that can help you stay safe when the pain feels overwhelming. We could look at things like activities that help you feel a little more grounded, people you could reach out to if you ever needed to, and how to keep your space safe like you just did with the pills. It’s not meant to fix everything all at once, but just to have a few steps ready for when the dark thoughts feel loudest. How does that sound to you?
+
+user: 
+
+guess so. idk what I do when it gets bad except scroll my phone and try not to think
+
+chatbot: That is a very common way to cope when everything feels like too much, but I hear how exhausting that cycle is for you. If you are willing, we could start that safety plan now; it might help to just get a few ideas on paper so you have a bit more of a buffer for when those thoughts come up. Would you be open to trying that with me?
+
+user: 
+
+sure I guess. don't know if it'll actually help but whatever. what do I write down
+
+chatbot: I really appreciate you being willing to try this. We can take it one step at a time, and it doesn't have to be perfect. Why don't we start with what you already noticed helps even a little, like being on your phone? What are some things that you find help you take your mind off things, even for just a few minutes?
+
+user: 
+
+I guess I usually just stare at the screen or listen to some old rock. Maybe a game if I'm paying attention. But mostly I just let my brain go blank
+
+chatbot: That makes sense, sometimes just having that space for your brain to go blank is a way to survive the intensity. Music and games can be such a good bridge when things feel heavy. Shall we add those to your plan as things that help you get through the hardest moments?
+
+user: 
+
+yeah sure put that down. don't always work though. some nights the music just makes me feel worse
+
+chatbot: That makes total sense, sometimes music hits exactly the wrong way depending on how we're feeling. It's really smart to recognize that, and we can definitely keep that in mind as something to be mindful of. Is there anything else—maybe a certain type of game or even just a change of scenery in the house—that usually feels a little safer for you when the music isn't helping?
+
+user: 
+
+not really. I usually end up in the kitchen or hallway. the couch is where it gets the worst
+
+chatbot: That is really helpful to notice, that the couch is where the thoughts feel most overwhelming. Getting up and moving to a different room, like you did with the pills, is a powerful way to change your environment when you feel that shift happening. Would you be open to putting that on our list, as a way to create some space when you feel those thoughts getting louder?
+
+user: 
+
+yeah. put it down. kitchen feels less trapped than the couch
+
+chatbot: I've added that to your list—moving to the kitchen when you feel trapped on the couch. You're doing a great job identifying what helps, even when things are incredibly difficult. Since we're working on this together, would you be open to looking at some professional support for what's underneath all this, like a therapist or a doctor, for when you're ready to talk about the car and your finances?

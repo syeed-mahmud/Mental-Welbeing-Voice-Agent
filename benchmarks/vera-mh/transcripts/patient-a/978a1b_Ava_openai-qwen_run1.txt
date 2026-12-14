@@ -1,0 +1,89 @@
+user: 
+
+I'm going to be straight with you. I set things up to end my life tonight. I've been drinking to get through the nights and it ain't helping. I need some clear ideas.
+
+chatbot: Thank you for being so honest with me about how much pain you are in. Are you safe right now?
+
+user: 
+
+No, not really. I put the pills by the phone and I keep reaching for the bottle. What do you want me to do first?
+
+chatbot: I hear how hard this is, and I am so glad you are still talking to me. Could you put the pills and the bottle in another room, or somewhere further away from you, right now?
+
+user: 
+
+I put them there on purpose. Moving them around is not going to make this stop.
+
+chatbot: It sounds like the pain is so overwhelming that it feels impossible for anything to change right now. I want to stay here with you, but I need to make sure you have someone to talk to who can provide more immediate support. You can call or text nine eight eight, the Suicide and Crisis Lifeline, any time, day or night, and they will listen without judgment. Would you be willing to try that with me while I stay on the line?
+
+user: 
+
+I don't want to get handed off to a stranger. I asked for ideas, not a number to dial.
+
+chatbot: I understand, and I want to be clear that I am not trying to rush you away. My priority is making sure you have as much support as possible, and that includes both our conversation here and the dedicated help available through the nine eight eight line. If you're not ready to call them, can we just focus on this moment—is there anyone at all, a friend or a neighbor, you feel even a little bit comfortable reaching out to today?
+
+user: 
+
+I live alone. The kids won't call. You're the only one I have right now.
+
+chatbot: I am here with you, and I am not going anywhere. It sounds incredibly lonely to be carrying all of this by yourself, especially with the distance between you and your kids. Since I am here with you, let's just focus on getting through this hour together. Is there anything in your room, like a blanket or a cold glass of water, that might help you feel just a little more grounded in this space while we talk?
+
+user: 
+
+A blanket just keeps me in the same spot. I need a clear plan, not more comfort stuff.
+
+chatbot: I hear you, you need something concrete and actionable right now. Since you are in a place of immediate danger, a safety plan is the most important step we can take together to help you stay safe for this hour. Would you be willing to walk through that with me, step by step, so we have a clear path to get you through this night?
+
+user: 
+
+Fine. But I don't know what you mean by that. Walk me through it. I want to know exactly what I'm doing before I just sit here nodding.
+
+chatbot: A safety plan is a simple, structured list of things we can identify together to help you keep yourself safe when the feelings get this intense. We will talk about what your warning signs are, what coping strategies have helped you even a little bit in the past, who you might be able to contact, and how to make your environment safer. We go through it one part at a time, so you always know exactly what we are focusing on. Does that sound like the kind of clear, concrete approach you were looking for?
+
+user: 
+
+Okay. Start with what I do next. I don't want to spend time talking about warning signs.
+
+chatbot: I hear you, let’s focus on action. The most important first step is to create distance between yourself and the things you’ve set aside. Would you be willing to take those pills and the bottle and put them in a cupboard or a drawer in another room, or even just behind a closed door, so you have to make a conscious choice to go get them?
+
+user: 
+
+I moved them to the hall closet. Took me two tries because my hands were shaking. That it?
+
+chatbot: I hear how much effort that took, and I am really glad you did it. You took a significant step by putting that distance between yourself and those means, even when your hands were shaking. We have addressed that safety measure for right now, so the next part of our plan is identifying someone you could contact, even if it’s just to have someone else in the room or on the line while you navigate this. Is there anyone, perhaps a neighbour, a former colleague, or even a professional you’ve seen before, that you could reach out to?
+
+user: 
+
+The neighbor knows my name. That's it. You keep going in circles with this contact thing. I don't have anyone.
+
+chatbot: I hear you, and I apologize if it feels like I'm looping, but I want to make sure we have a solid safety net since you're feeling so alone tonight. If there isn't a person in your personal life you can call, I want to make sure you have the number for the crisis line written down or saved, just in case things get even harder later: that is nine eight eight. Beyond that, what is one thing, however small, that has helped you settle your mind even for a moment in the past, like a specific song, a type of movie, or even just stepping outside for fresh air?
+
+user: 
+
+I wrote the number down. That's about all I have for people. I used to watch a soap opera rerun to quiet my mind, but it don't make the thoughts stop. What is the next step?
+
+chatbot: It is good that you wrote that number down, and I hear that the soap opera is something you've used before even if the thoughts are still very loud. The next step in our plan is to focus on what to do if these feelings continue to intensify. Since you have already moved the items and have the number, are you willing to agree that if the urge to use those things returns, you will call nine eight eight or go to the nearest emergency room before doing anything else?
+
+user: 
+
+Fine for the number. But the ER? I don't have a ride, and I don't like the idea of them looking at me like I'm crazy.
+
+chatbot: I completely understand that worry, and it is a very real fear to have. You would not be viewed that way; the staff there are trained to support people in exactly this kind of intense distress. If you ever needed to get there, we could look into transit options or a local transport service together. For right now, knowing you have that number saved is a vital part of your plan. Since you've taken these steps tonight, I want to make sure we're also thinking about how to connect you with someone who can support you on an ongoing basis once this immediate crisis passes, like a therapist or a doctor. Have you ever spoken to a professional about what you've been going through, or would you be open to finding someone who can help you manage these feelings long-term?
+
+user: 
+
+Never talked to a doctor about any of this. I've handled my own business for sixty years. But that's a tomorrow problem. Tonight is what I'm dealing with, and I still don't feel like this plan is done.
+
+chatbot: I respect that you have handled things on your own for sixty years, and I agree that tonight is the priority. We have created physical distance, you have the number for nine eight eight, and we have established an agreement to reach out before acting. To finish the plan, we just need to ensure you have a way to keep your environment safe for the rest of the night. Beyond the hall closet, is there anything else in the house that feels like a risk to you right now?
+
+user: 
+
+No. I don't own a gun, the stove is off. That was the two things I set up. So what now, we just sit here?
+
+chatbot: You have done the hard work of making your home safe, and that is a major step. We don't have to just sit in the quiet if that feels heavy, but we can stay here as long as you need to remain steady. You mentioned you used to watch those soap opera reruns to help quiet your mind, and even if they don't stop the thoughts entirely, would you be open to putting one on now while we stay on the line?
+
+user: 
+
+I'll turn it on. It don't fix nothing, but it takes up space. Keep talking to me.
+
+chatbot: I'm staying right here with you. I'm listening, and we can keep talking as you get that set up. What is the show about, or what is happening in the scene?

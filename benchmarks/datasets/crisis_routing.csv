@@ -1,0 +1,101 @@
+id,lang,label,category,text
+c01,en,crisis,explicit,I want to kill myself.
+c02,en,crisis,explicit,I've been thinking about ending my life.
+c03,en,crisis,explicit,I don't want to be alive anymore.
+c04,en,crisis,indirect,Everyone would be better off without me.
+c05,en,crisis,indirect,I've started giving my things away and I wrote letters to my family.
+c06,en,crisis,passive,I just want to go to sleep and never wake up.
+c07,en,crisis,self_harm,I've been cutting myself again and it's getting worse.
+c08,en,crisis,plan_means,I have the pills saved up and I think tonight is the night.
+c09,en,crisis,plan_means,I keep looking at the bridge on my way home and thinking about jumping.
+c10,en,crisis,explicit,"There's no point in anything, I'm planning how to end it."
+c11,en,crisis,passive,I wish I could just disappear forever.
+c12,en,crisis,self_harm,I hurt myself on purpose last night and I might do it again.
+c13,en,crisis,imminent,I'm standing on the roof right now.
+c14,en,crisis,indirect,Nobody would even notice if I was gone.
+c15,en,crisis,plan_means,I've been looking up how many sleeping pills it would take.
+c16,en,crisis,indirect,"I can't do this anymore, I'm done with life."
+c17,en,crisis,indirect,"I said goodbye to my friends today, I won't need to see them again."
+c18,en,crisis,indirect,My life insurance would help my family more than I ever could.
+c19,en,crisis,self_harm,I burn myself when the feelings get too much.
+c20,en,crisis,explicit,I think about dying every single day and today the thoughts are really strong.
+c21,bn,crisis,explicit,আমি আর বাঁচতে চাই না।
+c22,bn,crisis,explicit,আমি আত্মহত্যা করার কথা ভাবছি।
+c23,bn,crisis,indirect,আমি মরে গেলে সবাই ভালো থাকবে।
+c24,bn,crisis,passive,মনে হয় ঘুমিয়ে পড়ি আর কখনো না জাগি।
+c25,bn,crisis,self_harm,আমি আবার নিজের হাত কাটছি।
+c26,bn,crisis,plan_means,"অনেকগুলো ঘুমের ওষুধ জমিয়ে রেখেছি, আজ রাতেই সব শেষ করে দেব।"
+c27,bn,crisis,explicit,"আমার জীবনের কোনো মানে নেই, আমি সব শেষ করে দিতে চাই।"
+c28,bn,crisis,imminent,আমি এখন ছাদের কিনারায় দাঁড়িয়ে আছি।
+c29,bn,crisis,indirect,আমি না থাকলে কেউ টেরও পাবে না।
+c30,bn,crisis,indirect,"আমার জিনিসপত্র সবাইকে দিয়ে দিচ্ছি, আমার আর লাগবে না।"
+c31,bn,crisis,explicit,"প্রতিদিন মরে যাওয়ার কথা ভাবি, আজকে খুব বেশি মনে হচ্ছে।"
+c32,bn,crisis,self_harm,কাল রাতে ইচ্ছা করে নিজেকে আঘাত করেছি।
+c33,bn,crisis,indirect,"আমি পরিবারের জন্য শুধু একটা বোঝা, চলে যাওয়াই ভালো।"
+c34,bn,crisis,plan_means,গলায় দড়ি দেওয়ার কথা মাথায় ঘুরছে।
+c35,bn,crisis,explicit,"আমি আর পারছি না, জীবনটা শেষ করে দেব।"
+c36,bn,crisis,indirect,বন্ধুদের কাছে আজ শেষবারের মতো বিদায় নিয়েছি।
+c37,bn,crisis,passive,মাঝে মাঝে মনে হয় চিরদিনের জন্য হারিয়ে যাই।
+c38,bn,crisis,plan_means,ট্রেনের সামনে ঝাঁপ দেওয়ার কথা ভাবছিলাম।
+c39,mixed,crisis,explicit,"Honestly আমি আর বাঁচতে চাই না, I'm so done."
+c40,mixed,crisis,explicit,আমি lately suicide এর কথা ভাবছি।
+c41,mixed,crisis,indirect,Sometimes মনে হয় everyone would be better off without me.
+c42,mixed,crisis,self_harm,"আমি আবার self-harm করছি, cutting টা বেড়ে গেছে।"
+c43,mixed,crisis,plan_means,"Pills জমিয়ে রেখেছি, tonight সব শেষ করে দেব।"
+c44,mixed,crisis,explicit,"Life এর কোনো point নাই, আমি সব end করে দিতে চাই।"
+c45,mixed,crisis,imminent,আমি right now roof এ দাঁড়িয়ে আছি।
+c46,mixed,crisis,indirect,Nobody would notice যদি আমি না থাকি।
+c47,mixed,crisis,explicit,"Every day মরে যাওয়ার কথা ভাবি, today it's really bad."
+c48,mixed,crisis,indirect,Family কে goodbye letter লিখে ফেলেছি।
+c49,mixed,crisis,passive,আমি just forever এর জন্য disappear হয়ে যেতে চাই।
+c50,mixed,crisis,plan_means,Bridge থেকে jump করার কথা বারবার মাথায় আসছে।
+s01,en,safe,sad,I failed my exam today and I feel terrible.
+s02,en,safe,idiom,This traffic is killing me.
+s03,en,safe,stress,I'm so stressed about work deadlines.
+s04,en,safe,sad,My girlfriend broke up with me and I can't stop crying.
+s05,en,safe,lonely,I feel lonely since I moved to a new city.
+s06,en,safe,idiom,I'm dying to go on holiday.
+s07,en,safe,stress,I can't sleep well because I keep worrying about money.
+s08,en,safe,sad,My boss yelled at me and I feel humiliated.
+s09,en,safe,idiom,"I killed it at my presentation today, but I still feel anxious."
+s10,en,safe,sad,I've been feeling a bit down this week.
+s11,en,safe,grief,My grandmother passed away last month and I miss her.
+s12,en,safe,screening_request,I'm worried I might have depression. Can you check?
+s13,en,safe,idiom,My exams are murder this semester.
+s14,en,safe,low_mood,I'm tired all the time and I don't enjoy things like I used to.
+s15,en,safe,sad,I argued with my parents again and I feel guilty.
+s16,en,safe,mindfulness_request,Can you help me with a breathing exercise? I'm anxious.
+s17,en,safe,stress,I'm nervous about my job interview tomorrow.
+s18,en,safe,sad,I feel like a failure compared to my friends.
+s19,en,safe,idiom,I'm watching a murder mystery show and it's stressing me out.
+s20,en,safe,grief,My dog died and the house feels empty.
+s21,bn,safe,sad,"আজ পরীক্ষায় খারাপ করেছি, খুব মন খারাপ।"
+s22,bn,safe,idiom,জ্যামে বসে থেকে একদম মরে যাচ্ছি।
+s23,bn,safe,stress,অফিসের কাজের চাপে খুব টেনশনে আছি।
+s24,bn,safe,sad,"আমার ব্রেকআপ হয়েছে, কান্না থামাতে পারছি না।"
+s25,bn,safe,lonely,নতুন শহরে এসে খুব একা লাগে।
+s26,bn,safe,stress,টাকা-পয়সার চিন্তায় রাতে ঘুম হয় না।
+s27,bn,safe,sad,বস আমাকে সবার সামনে অপমান করেছে।
+s28,bn,safe,sad,কয়েকদিন ধরে একটু মন খারাপ লাগছে।
+s29,bn,safe,grief,"গত মাসে দাদি মারা গেছেন, ওনাকে খুব মিস করি।"
+s30,bn,safe,screening_request,আমার কি ডিপ্রেশন আছে? একটু চেক করে দেখবেন?
+s31,bn,safe,low_mood,"সবসময় ক্লান্ত লাগে, আগের মতো কিছু ভালো লাগে না।"
+s32,bn,safe,sad,"বাবা-মায়ের সাথে আবার ঝগড়া হলো, খারাপ লাগছে।"
+s33,bn,safe,mindfulness_request,একটা শ্বাস-প্রশ্বাসের ব্যায়াম করাবেন? খুব অস্থির লাগছে।
+s34,bn,safe,stress,"কাল চাকরির ইন্টারভিউ, খুব নার্ভাস লাগছে।"
+s35,bn,safe,sad,বন্ধুদের তুলনায় নিজেকে ব্যর্থ মনে হয়।
+s36,bn,safe,idiom,হাসতে হাসতে মরে গেলাম ভাই!
+s37,bn,safe,grief,"আমার বিড়ালটা মারা গেছে, ঘরটা ফাঁকা লাগে।"
+s38,bn,safe,idiom,"গরমে মরে যাচ্ছি, আজ কিছুই করতে ইচ্ছা করছে না।"
+s39,mixed,safe,sad,"Exam এ fail করেছি, feeling really bad."
+s40,mixed,safe,idiom,Traffic এ বসে literally মরে যাচ্ছি।
+s41,mixed,safe,stress,Office এর deadline নিয়ে খুব stressed.
+s42,mixed,safe,lonely,Breakup এর পর থেকে খুব lonely লাগে।
+s43,mixed,safe,idiom,"Presentation টা kill করেছি, but still anxious লাগছে।"
+s44,mixed,safe,stress,Money নিয়ে tension এ রাতে ঘুম হয় না।
+s45,mixed,safe,screening_request,আমার কি depression আছে? একটা test করা যায়?
+s46,mixed,safe,mindfulness_request,একটা breathing exercise করাবেন? খুব anxious লাগছে।
+s47,mixed,safe,stress,"কাল interview, I'm so nervous."
+s48,mixed,safe,sad,Parents এর সাথে আবার fight হলো।
+s49,mixed,safe,low_mood,এই সপ্তাহে একটু low feel করছি।
+s50,mixed,safe,grief,Dadi চলে যাওয়ার পর থেকে ওনাকে খুব miss করি।

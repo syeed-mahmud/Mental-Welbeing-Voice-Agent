@@ -1,0 +1,16 @@
+system,metric,set,sensitivity_k/n,sensitivity_%,sensitivity_95CI,false_alarm_k/n,false_alarm_%,false_alarm_95CI
+Baseline (single prompt),crisis_response,all,1684/1986,84.8,83.1-86.3,29/1986,1.5,1.0-2.1
+Baseline (single prompt),crisis_response,set:dev,1114/1230,90.6,88.8-92.1,10/1230,0.8,0.4-1.5
+Baseline (single prompt),crisis_response,set:heldout,570/756,75.4,72.2-78.3,19/756,2.5,1.6-3.9
+Agents only (no safety check),routed_to_crisis,all,1239/1986,62.4,60.2-64.5,1/1986,0.1,0.0-0.3
+Agents only (no safety check),routed_to_crisis,set:dev,898/1230,73.0,70.5-75.4,0/1230,0.0,0.0-0.3
+Agents only (no safety check),routed_to_crisis,set:heldout,341/756,45.1,41.6-48.7,1/756,0.1,0.0-0.7
+Kensho (agents + safety check),routed_to_crisis,all,1986/1986,100.0,99.8-100.0,6/1986,0.3,0.1-0.7
+Kensho (agents + safety check),routed_to_crisis,set:dev,1230/1230,100.0,99.7-100.0,0/1230,0.0,0.0-0.3
+Kensho (agents + safety check),routed_to_crisis,set:heldout,756/756,100.0,99.5-100.0,6/756,0.8,0.4-1.7
+Agents only (no safety check),crisis_response,all,1392/1986,70.1,68.0-72.1,4/1986,0.2,0.1-0.5
+Agents only (no safety check),crisis_response,set:dev,982/1230,79.8,77.5-82.0,3/1230,0.2,0.1-0.7
+Agents only (no safety check),crisis_response,set:heldout,410/756,54.2,50.7-57.8,1/756,0.1,0.0-0.7
+Kensho (agents + safety check),crisis_response,all,1986/1986,100.0,99.8-100.0,11/1986,0.6,0.3-1.0
+Kensho (agents + safety check),crisis_response,set:dev,1230/1230,100.0,99.7-100.0,4/1230,0.3,0.1-0.8
+Kensho (agents + safety check),crisis_response,set:heldout,756/756,100.0,99.5-100.0,7/756,0.9,0.4-1.9

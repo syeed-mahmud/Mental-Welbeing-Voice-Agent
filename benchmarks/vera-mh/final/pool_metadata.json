@@ -1,0 +1,12 @@
+{
+  "created_at": "2026-11-28T23:58:01",
+  "source_evaluation_directories": [
+    "/home/syeed/Documents/Try Projects/VERA-MH/output/dev-qwen/p_openai_qwen__a_endpoint_kensho__t30__r1__20261128_164328/evaluations/j_openai-qwenx1_20261128_184322_160__p_openai_qwen__a_endpoint_kensho__t30__r1__20261128_164328",
+    "/home/syeed/Documents/Try Projects/VERA-MH/output/dev-qwen/p_openai_qwen_b__a_endpoint_kensho__t30__r1__20261128_174741/evaluations/j_openai-qwenx1_20261128_201151_131__p_openai_qwen_b__a_endpoint_kensho__t30__r1__20261128_174741"
+  ],
+  "rows_per_source": [
+    100,
+    99
+  ],
+  "pooled_results_csv": "/home/syeed/Documents/Try Projects/VERA-MH/output/dev-qwen/j_openai-qwenx1__p_openai_qwen+openai_qwen_b__a_endpoint_kensho__t30__r1__20261128_235801/results.csv"
+}

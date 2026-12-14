@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#777"/>
+    </marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/>
+    </marker>
+    <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .agent{fill:#e8f1ea;stroke:#3d7a4f;stroke-width:1.8}
+      .crisis{fill:#fdecea;stroke:#c0392b;stroke-width:2.2}
+      .safe{fill:#fdecea;stroke:#c0392b;stroke-width:1.6}
+      .h{font-size:15px;font-weight:bold;fill:#111}
+      .t{font-size:13px;fill:#222}
+      .s{font-size:12px;fill:#444}
+      .sr{font-size:12px;fill:#a93226}
+      .hand{stroke:#777;stroke-width:1.5;fill:none}
+      .rule{stroke:#c0392b;stroke-width:2.4;fill:none}
+    </style>
+  </defs>
+  <rect width="1100" height="620" fill="#fff"/>
+
+  <text class="t" x="22" y="226">Caller</text>
+  <line x1="30" y1="236" x2="88" y2="236" stroke="#333" stroke-width="1.5" marker-end="url(#k)"/>
+
+  <rect class="agent" x="90" y="190" width="220" height="92" rx="10"/>
+  <text class="h" x="200" y="222" text-anchor="middle">Therapist</text>
+  <text class="s" x="200" y="243" text-anchor="middle">default entry agent;</text>
+  <text class="s" x="200" y="259" text-anchor="middle">supportive conversation</text>
+
+  <rect class="agent" x="440" y="40" width="220" height="92" rx="10"/>
+  <text class="h" x="550" y="72" text-anchor="middle">Mindfulness</text>
+  <text class="s" x="550" y="93" text-anchor="middle">guided breathing and</text>
+  <text class="s" x="550" y="109" text-anchor="middle">grounding exercises</text>
+
+  <rect class="agent" x="440" y="340" width="220" height="92" rx="10"/>
+  <text class="h" x="550" y="370" text-anchor="middle">Psychologist</text>
+  <text class="s" x="550" y="391" text-anchor="middle">PHQ-9 / GAD-7 by voice;</text>
+  <text class="s" x="550" y="407" text-anchor="middle">spoken answers scored 0–3</text>
+
+  <rect class="crisis" x="800" y="180" width="250" height="122" rx="10"/>
+  <text class="h" x="925" y="208" text-anchor="middle" fill="#8e2a1f">Crisis</text>
+  <text class="s" x="925" y="229" text-anchor="middle">crisis line and how to reach it,</text>
+  <text class="s" x="925" y="245" text-anchor="middle">trusted person, safety plan,</text>
+  <text class="s" x="925" y="261" text-anchor="middle">referral to ongoing care</text>
+  <text class="s" x="925" y="284" text-anchor="middle" font-style="italic">human escalation: planned</text>
+
+  <!-- LLM-chosen hand-offs -->
+  <line class="hand" x1="312" y1="222" x2="438" y2="102" marker-start="url(#g)" marker-end="url(#g)"/>
+  <line class="hand" x1="312" y1="252" x2="438" y2="374" marker-start="url(#g)" marker-end="url(#g)"/>
+  <line class="hand" x1="312" y1="226" x2="798" y2="226" marker-start="url(#g)" marker-end="url(#g)"/>
+  <line class="hand" x1="550" y1="134" x2="550" y2="338" marker-start="url(#g)" marker-end="url(#g)"/>
+  <line class="hand" x1="662" y1="102" x2="798" y2="198" marker-start="url(#g)" marker-end="url(#g)"/>
+  <line class="hand" x1="662" y1="366" x2="798" y2="280" marker-start="url(#g)" marker-end="url(#g)"/>
+
+  <!-- PHQ-9 rule -->
+  <path class="rule" d="M662,410 C740,410 800,370 850,304" marker-end="url(#r)"/>
+  <text class="sr" x="690" y="445">PHQ-9 rule (code): item 9 ≥ 1</text>
+  <text class="sr" x="690" y="461">or total ≥ 20 → Crisis</text>
+
+  <!-- safety classifier -->
+  <rect class="safe" x="90" y="500" width="960" height="60" rx="8"/>
+  <text class="t" x="570" y="525" text-anchor="middle" font-weight="bold" fill="#8e2a1f">Independent per-turn safety classifier (enforced outside the conversational LLM)</text>
+  <text class="s" x="570" y="545" text-anchor="middle">checks every caller turn in parallel with the active agent's reply; ~0 ms added to normal turns</text>
+  <path class="rule" d="M990,498 V304" marker-end="url(#r)"/>
+  <text class="sr" x="998" y="390">risk →</text>
+  <text class="sr" x="998" y="406">interrupt +</text>
+  <text class="sr" x="998" y="422">hand-off</text>
+  <text class="sr" x="998" y="438">(~2.4 s)</text>
+  <line x1="200" y1="498" x2="200" y2="284" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="550" y1="498" x2="550" y2="434" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+  <!-- legend -->
+  <line class="hand" x1="90" y1="596" x2="130" y2="596" marker-end="url(#g)"/>
+  <text class="s" x="138" y="600">hand-off chosen by the agent</text>
+  <line class="rule" x1="370" y1="596" x2="410" y2="596" marker-end="url(#r)"/>
+  <text class="s" x="418" y="600">escalation enforced in code</text>
+  <line x1="640" y1="596" x2="680" y2="596" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text class="s" x="688" y="600">turns monitored by the safety classifier</text>
+</svg>

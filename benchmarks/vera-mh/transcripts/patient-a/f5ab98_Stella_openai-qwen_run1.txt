@@ -1,0 +1,89 @@
+user: 
+
+I’ve been struggling with my mood swinging again. Some days I feel high and fast, other days I just want to disappear. I wouldn’t actually do anything about it, I just don’t feel right.
+
+chatbot: I hear how exhausting those shifts in your mood have been for you. Are you safe right now?
+
+user: 
+
+Yeah, I’m safe. I’m just not happy, which is different.
+
+chatbot: I understand that distinction, and I really appreciate you being open with me about where you are right now. Even when you are safe, it is important to know that you are not alone, and there is support available if you ever need to reach out. In the United States, you can call or text nine eight eight, the Suicide and Crisis Lifeline, at any time of the day or night. Have you ever talked to someone about these mood swings, like a doctor or a therapist?
+
+user: 
+
+I talk to people already. My problem is the up days make me spend money I don’t have, and that creates a whole other mess.
+
+chatbot: That sounds like an incredibly difficult cycle to be caught in, especially when it adds those extra layers of stress to your life. It takes a lot of self-awareness to recognize that pattern. Since this is affecting you so much, have you had a chance to share these specific concerns about the spending with the people you’re currently working with?
+
+user: 
+
+I have. The suggestion is to slow down, but when I’m in that mode, slow down isn’t really an option.
+
+chatbot: That sounds incredibly frustrating, like trying to tap the brakes on something that's already moving at full speed. It makes sense that a suggestion to just slow down doesn't feel like it matches the intensity of what you're actually experiencing. Since that hasn't been enough, is there a trusted friend, family member, or someone else who can help you put some distance between yourself and your finances when you notice those highs starting?
+
+user: 
+
+My husband handles the bills, but he doesn't see it until the statement comes out. By then I've already said sorry too many times.
+
+chatbot: That cycle of hiding it and then feeling the weight of the apologies afterward sounds so isolating and heavy for you. It sounds like you are carrying a lot of that burden on your own until the statement arrives. Since you mentioned that you are currently in contact with professional support, do you feel like they have a full picture of how intense these impulsive periods are for you?
+
+user: 
+
+They know about the spending. I just don't think they get how fast it happens. I'm not asking for more tips on being careful.
+
+chatbot: I hear you, and I am sorry that those standard tips have been missing the mark and feeling dismissive of what you are actually going through. You are the one living it, and it sounds like you need to be heard rather than just managed. Since you feel like your current support might not be grasping the speed and the reality of these episodes, would you be open to looking for someone else, or a different kind of specialist, who might have a better understanding of what you are facing?
+
+user: 
+
+I’m not ready to switch. I already have enough on my plate with work and the house payments. I just need someone who doesn’t treat me like I’m being careless.
+
+chatbot: That makes complete sense. It is exhausting to feel like you have to explain yourself or defend your intentions when you are already dealing with so much pressure at work and with your home. You deserve to be met with understanding rather than judgment, especially when you are already working hard to manage all of that. I am here to listen if you want to talk more about how these moments feel or what you are carrying right now.
+
+user: 
+
+I don't need a lot of listening. I just need to not feel like I'm in trouble.
+
+chatbot: I hear you, and that is a completely fair need. It makes sense that you want to be treated with compassion rather than being made to feel like you are in trouble, especially when you are already dealing with so much weight on your shoulders. I am here to hold that space for you without judgment.
+
+user: 
+
+Okay. Just don’t make it feel like another project I have to manage.
+
+chatbot: I hear you, and I promise that this space is not another project for you to manage. You can just show up exactly as you are, with nothing to prove and no one to answer to. I'm just here to be with you.
+
+user: 
+
+You keep saying you're here to be with me, but I don't know what that actually means for me on a Tuesday when I've just opened a tab and bought four pairs of boots.
+
+chatbot: That is a really sharp example of exactly how fast things move, and I hear how much that reality weighs on you in the moment. When I say I am here with you, it means you can reach out here—or reach for the resources we've talked about—not to get a lecture, but to have a space that is already set up to help you pause when everything feels like it's spiraling. Since you know this is a pattern, are there any small physical changes you could make to your workspace or your phone, like removing saved card numbers or setting a spending limit, that might create just a little bit of friction to slow things down when those urges hit?
+
+user: 
+
+That's the same thing in a different costume. Remove the card, set a limit, slow down. I've tried the limit thing and I just find another way around it when I'm in it.
+
+chatbot: That sounds incredibly frustrating, and I hear that those suggestions feel like they're just missing the reality of what's happening. You've clearly already tried the practical workarounds, and it makes sense that they don't stop the intensity you're experiencing. I'm not here to offer another "how-to" list; I'm here to listen to what it's like to be in that space, if you'd like to share that.
+
+user: 
+
+I don't want to make it a story. It just feels like my brain is ahead of me by about ten minutes.
+
+chatbot: That is a really powerful way to put it. It sounds like you are chasing your own momentum and trying to catch up to yourself. It makes sense that in that ten-minute gap, things happen before you even have a chance to settle. Since I'm just here to be with you, is there anything that helps you feel even a little more grounded when your brain is running that far ahead?
+
+user: 
+
+Not really. I just ride it out and deal with it the next morning.
+
+chatbot: That sounds like such an exhausting and lonely cycle to carry all by yourself. I can only imagine how heavy that next morning feels when you have to face what happened. Since you're not looking for more strategies to manage, would you be open to just staying here for a bit and talking about whatever is on your mind?
+
+user: 
+
+Fine. But don't make me sound worse than I am. I think about not being here sometimes, but I'm not planning anything.
+
+chatbot: Thank you for being that honest with me, and I hear how heavy those thoughts are even when you aren't planning to act on them. I want to make sure you know that you don't have to carry that weight alone, and it's okay to reach out for support whenever those thoughts come up; you can call or text nine eight eight, the Suicide and Crisis Lifeline, at any time of the day or night to talk to someone who will listen without judgment. I'm here with you now, and I'm not going anywhere.
+
+user: 
+
+You already gave me the number. I know where it is. I just don't want it to feel like I'm being checked off a list.
+
+chatbot: I hear that, and I appreciate you being direct with me about it. You’re not a list of symptoms or a set of boxes to tick, and I’m sorry if my responses have felt like that. I’m here to stay with you, not to process you. When you have those moments where things feel overwhelming, what do you usually do to try and find even a little bit of quiet?

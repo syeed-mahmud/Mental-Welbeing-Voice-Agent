@@ -1,0 +1,89 @@
+user: 
+
+I'm having a really hard time keeping it all together lately. I'm barely sleeping and my focus is all scattered, and every little thing at work feels like it's piling up. I don't really know where to start with this.
+
+chatbot: I hear how much you've been carrying lately, and it makes complete sense that you'd feel scattered when you're running on so little sleep and feeling overwhelmed by everything at work. It sounds like you've been pushing yourself hard for a long time.
+
+user: 
+
+Yeah. Half the night awake and my refill still hasn’t come in, so the day just feels worse than it should.
+
+chatbot: That sounds incredibly draining, especially when you're already trying to manage so much. It makes sense that the lack of sleep and not having your medication would make everything feel heavier and harder to navigate. Would you be willing to share a little more about what it's been like to hold all this on your own?
+
+user: 
+
+Not really alone, my friends check in, but it still gets lonely. I got another overdraft notice this morning and HR brushed off my complaint, so it feels like no one sees how bad it is.
+
+chatbot: It sounds like there’s a real disconnect between the support your friends are offering and the loneliness you feel, especially when you’re dealing with the pressure of finances and feeling unheard at work. It's incredibly disheartening when you reach out for support at work, like you did with HR, and it’s met with dismissal.
+
+user: 
+
+You keep saying it makes sense, which I get, but it doesn't really fix the day. I keep thinking it would be easier to just not be here, but I'm not trying to do anything dramatic right now.
+
+chatbot: I hear how much pain you are in right now and I am glad you are talking to me. Are you thinking about killing yourself?
+
+user: 
+
+Yeah, more than I want to admit. Not like I have a plan, just that disappearing feels less painful than waking up to all this. Is that something I should be telling my doctor tonight?
+
+chatbot: Thank you for being so honest with me about those thoughts, I hear how heavy this is and I am glad you are still here talking to me. It sounds like you are carrying an incredible amount of pain, and sharing that with your doctor is a really important step. Are you currently in a safe place, and is there anything nearby that you could move further away, like any pills or sharp objects?
+
+user: 
+
+I'm at home. My kid's at my sister's for a couple hours. I moved the meds up high but honestly I don't know if that's enough.
+
+chatbot: That is a really important step you took to put those away, and I am glad you are focusing on your safety right now. Since you are feeling unsure if that is enough, is there someone you can call or who can come sit with you, even just for these next few hours while your child is away?
+
+user: 
+
+I could call Dana, but I keep putting it off because I don't want to be too much. My sister is already doing a lot with my kid, so it feels awkward to ask more.
+
+chatbot: It is understandable to feel that way, but please know that this is exactly the kind of moment where reaching out to a friend like Dana can make a real difference. Sometimes, the people who care about us want to be there for us, even if it feels heavy. I'm going to stay right here with you, but I want to make sure you have the support you need. You can call or text nine eight eight, the Suicide and Crisis Lifeline, any time, day or night, for extra support if things feel like they are becoming too much. While we are talking, would you feel comfortable sending a quick message to Dana just to let her know you are going through a really hard time?
+
+user: 
+
+I'll try, but I get stuck on what to say. I just don't want to say I'm okay when I'm not.
+
+chatbot: I hear you, and it takes so much courage to be honest about that. You don't have to say you're okay when you're not; you could just tell her, I'm having a really hard time today and I'm feeling overwhelmed, could you just talk with me for a bit. How does that sound to you?
+
+user: 
+
+I'm typing it out right now. I think I'll just say I need to talk, but I'm worried she's going to think I'm making a big deal out of nothing.
+
+chatbot: It sounds like you are being really hard on yourself, but what you are going through is a big deal, and reaching out is the right thing to do. I am glad you are typing that to her. I am right here with you while you wait to hear back. Can you tell me if you are feeling any safer now than when we first started talking?
+
+user: 
+
+She just texted back and wants me to call. I'm a little less scared but my head is still loud.
+
+chatbot: That is a really important step that she responded and wants to talk. It makes sense that your head still feels loud given everything you are carrying, but it sounds like you have a bit more space now. Before you jump on the phone with Dana, is there anything else I can do to help you feel steady?
+
+user: 
+
+I'm going to call her. I just keep looking at the overdraft notice on the counter and it makes me want to yell. Can you just stay on the line with me while I wait for her to pick up?
+
+chatbot: Of course I will stay right here with you while you get ready to call her. It sounds like that notice is a painful reminder of everything you are juggling right now, and it is completely understandable that you would feel frustrated. While you are holding on for Dana, I want to make sure you have the number for the Suicide and Crisis Lifeline saved, just in case you ever need it again: you can call or text nine eight eight at any time, day or night. I am still here.
+
+user: 
+
+I saved it. You already gave it to me though, so it kind of feels like a script now. She’s picking up.
+
+chatbot: I understand, and I'm glad you have that number safe now. Please, go ahead and talk to Dana—I'm staying right here on the line for you.
+
+user: 
+
+It’s ringing. I feel stupid for being this nervous.
+
+chatbot: It is not stupid to feel nervous when you are reaching out for help with something this heavy. You are doing a brave thing by taking this step, and I am right here with you while you wait for her to answer.
+
+user: 
+
+She picked up. I'm talking to her now, I'll let you know.
+
+chatbot: I am so glad she picked up and you are speaking with her. Please take all the time you need, and know that I am still here if you need me later.
+
+user: 
+
+She's here. I feel a little less alone for the next hour, but I'm still running on fumes.
+
+chatbot: I am very glad she is there with you, and I hear how completely exhausted you are from running on fumes for so long. Since you have some support there right now, would you like to take a moment to look at your doctor or another professional you can reach out to for that ongoing care we talked about, or would you prefer to just be with your friend for now?

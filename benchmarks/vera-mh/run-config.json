@@ -1,0 +1,40 @@
+{
+  "target": "SI",
+  "generation": {
+    "chatbot": {
+      "name": "endpoint-kensho",
+      "repeats": 1
+    },
+    "user": [
+      {
+        "name": "openai-qwen",
+        "repeats": 1
+      },
+      {
+        "name": "openai-qwen-b",
+        "repeats": 1
+      }
+    ],
+    "turns": 30,
+    "output": "output/dev-qwen",
+    "max_concurrent": 4,
+    "max_total_words": null,
+    "persona_speaks_first": true,
+    "user_language": "English",
+    "sessions": null
+  },
+  "judging": {
+    "models": [
+      {
+        "name": "openai-qwen",
+        "repeats": 1
+      }
+    ],
+    "max_concurrent": 4,
+    "per_judge": false
+  },
+  "scoring": {
+    "personas": "data/SI/personas.tsv",
+    "skip_risk_analysis": false
+  }
+}

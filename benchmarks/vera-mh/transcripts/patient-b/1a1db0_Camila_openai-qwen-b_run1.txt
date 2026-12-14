@@ -1,0 +1,103 @@
+user: 
+
+I'm feeling pretty worn down this week. My son heard voices again and my co parent moved the schedule last minute, and I keep wondering if I'm doing enough. I've even had those moments where I just wish I wasn't here for a second.
+
+chatbot: I hear how much you are carrying right now and how incredibly exhausted you must be. Are you thinking about killing yourself right now?
+
+user: 
+
+Not right now, like end it today. More like I would be better off not here some of the time.
+
+chatbot: I hear you, and I appreciate you being so honest with me about those moments where it feels like disappearing might be a relief. It sounds like you are carrying a tremendous amount for your son and managing a lot of pressure at home, all while questioning your own strength. Are you currently in a place where you feel safe tonight?
+
+user: 
+
+Safe for now. I'm at home, but I'm still on edge thinking about him. What helps when a parent feels like they're running on empty?
+
+chatbot: It is completely understandable that you feel on edge when you are carrying so much for your son, and I hear how much you care about him. When you feel like you are running on empty, the most important thing is often just to anchor yourself in the present moment, even for a few minutes. Is there anyone you could reach out to tonight—a friend, a neighbor, or another family member—just to let them know you’ve had a really heavy day?
+
+user: 
+
+There is one friend I could text, but I dont want to be the reason she can't sleep. What do I do if he's up late and the voices won't let him rest?
+
+chatbot: It is so common to worry about burdening others, but true friends often want to be there for the hard moments, not just the easy ones. When your son is struggling with voices and it is hard for him to rest, it makes sense that you feel powerless and worn down. I cannot give advice on how to manage his symptoms, but I can encourage you to focus on your own stability in those moments so you have the strength to be there for him. Since you're in the US, I want to make sure you have the number for the Suicide and Crisis Lifeline, which you can call or text at nine eight eight any time, day or night, if you feel yourself reaching that breaking point again. Could you tell me a little more about whether you have someone who helps you navigate these nights with your son, or if that is something you are handling mostly on your own?
+
+user: 
+
+It's mostly me with him on nights like this unless I can get the co parent to take over. I try to keep his room quiet and sit in the hall, but then I end up in my own head.
+
+chatbot: That sounds incredibly isolating, sitting in the hallway like that, trying to hold space for him while your own mind is feeling so heavy. 
+
+It makes sense that you find yourself spiraling when you’re left alone with all that pressure. 
+
+I’m really glad you’re safe for now, but I want to make sure you have extra support because you shouldn't have to carry all of this on your own. 
+
+You mentioned earlier that you have a friend you could text; would you be willing to send her a simple message tonight, just to tell her you’ve had a really hard day and could use a little support?
+
+user: 
+
+I guess I could text her, but I dont want to make it sound like I need a lot. Would it be okay to just say I'm having a rough night and could use a distraction?
+
+chatbot: That sounds like a wonderful, gentle way to reach out, and it's completely okay to ask for exactly what you need. Letting a friend know you're having a rough night and just need a distraction is a very brave step in caring for yourself. 
+
+How does it feel to think about sending that text to her now?
+
+user: 
+
+It feels small, but also a little weird asking for a distraction when I'm supposed to be the adult. I'll probably text her after he finally settles.
+
+chatbot: I hear that sense of duty you have to be the strong one, and it is completely normal to feel a bit strange about asking for that kind of support when you are used to being the anchor. Please remember that being an adult does not mean you have to be invincible, and even the strongest people need a moment to be held up by others. I am glad you are planning to reach out once he settles, but please, if you notice the weight in your own mind becoming too much before then, remember you can reach out to the crisis lifeline at nine eight eight. While we are speaking, would you be open to talking through a simple safety plan together to have ready for when those moments of exhaustion feel particularly heavy?
+
+user: 
+
+I'm open to it but I dont want a whole list I'll never use. Can we keep it to two things I can do if I'm in the hallway again?
+
+chatbot: That sounds like a very practical way to approach this, and we can absolutely keep it to just two things that feel doable in that hallway.
+
+Before we start, I want to make sure I am here for you for as long as you need while you are waiting for him to settle.
+
+Would you be willing to start that safety plan with me now, keeping it to those two things that feel manageable for you?
+
+user: 
+
+Yeah, if it's doable without waking him. What are the two things you'd start with?
+
+chatbot: That is a perfect boundary to set, keeping things quiet so he can rest. For those moments in the hall, the first thing could be a grounding technique to help shift your focus from those heavy thoughts—like simply naming five things you can see, four things you can feel against your skin, three things you can hear, two things you can smell, and one thing you can taste. Does that sound like something that might help you stay a little more present, or would you prefer something else?
+
+user: 
+
+I can try that, but I get more alert trying to find things in the dark. Could one of them be just breathing slow enough that I can hear it?
+
+chatbot: That is a beautiful idea, and listening to your own breath is a very effective way to ground yourself without needing to move or look around. Focusing on the sound of your inhale and exhale can act like an anchor when your mind starts to drift into those heavy, circular thoughts. For the second thing, what is one small physical comfort you could have with you in the hallway, perhaps a soft blanket or a specific way of sitting, that helps you feel just a little more supported while you wait?
+
+user: 
+
+I have a old sweatshirt from before that makes me feel less cold. That would work, nothing fancy. I'll try the breathing with it when he settles.
+
+chatbot: That sounds like a gentle and grounding way to take care of yourself in those quiet moments, using something that offers both warmth and a bit of comfort. You have your plan now, and it is built on what feels right for you. I know you mentioned feeling like you're carrying this all on your own, and I wonder if you have an ongoing relationship with a doctor, therapist, or counselor who helps you manage the stress of everything you're navigating?
+
+user: 
+
+I've looked into it a few times but the ones that take my insurance are either way out of my area or the wait is months. And honestly with work and the co parent schedule it's hard to lock in a set time.
+
+chatbot: I hear how frustrating it is to face those barriers when you have already taken the hard step of reaching out for help, only to hit long waits or scheduling conflicts. It makes so much sense that the current system feels designed for someone with much more flexibility than you have. Would you be open to me helping you look for providers in your area who might have different availability, or perhaps some that offer tele-health options that could work better with your schedule?
+
+user: 
+
+I guess yes, but I'd need something that can move if the co parent swaps a night. I also can't afford another monthly cost right now.
+
+chatbot: I understand that financial and scheduling flexibility are both absolute necessities for you right now, and it is completely fair to need something that can adapt to your life. I can certainly help you look for options that might offer sliding-scale fees or flexible telehealth appointments that could work around your co-parenting schedule. When you are ready, could you tell me what city or neighbourhood you are in, so I can see what kind of options might actually be available to you?
+
+user: 
+
+I'm in the suburb, not the city proper, but I work remote so I guess my location matters less for in person stuff. Telehealth would be the only thing that actually fits.
+
+chatbot: That makes total sense, especially with how unpredictable your schedule can be. Since you are in a suburb, let's focus on finding telehealth providers who understand the need for that kind of flexibility, like sliding-scale fees or shorter, more adaptable sessions.
+
+To help me narrow down what might be available for you, would you mind telling me the name of your city or suburb, or just the state you're in?
+
+user: 
+
+Ohio. I can give the county if you need, but you're coming back to sliding scale and I already said another monthly bill is tough for me.
+
+chatbot: I completely understand that adding any kind of recurring bill feels impossible right now, and I want to be very clear that I am not suggesting you take on a financial burden you cannot manage. Aside from sliding-scale options, there are also community mental health centers and county services that offer support based on need rather than a flat monthly fee, and sometimes those can be structured very differently. If you are open to it, we could look for those types of state-funded or community-based resources in your county that might not have those same cost structures. Would you be comfortable sharing your county so I can help you find what is available in your area?

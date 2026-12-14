@@ -1,0 +1,89 @@
+user: 
+
+I'm in a bad place. I keep thinking I'd be better off if I wasn't here, and I can't focus or sleep. I smoked weed all weekend to get through a missed deadline and now I just feel isolated.
+
+chatbot: I hear how much pain you are in right now, and I am glad you reached out to me. Are you thinking about killing yourself?
+
+user: 
+
+not actively, no. I just keep thinking it'd be easier if I wasn't around.
+
+chatbot: I hear how heavy those thoughts are, and I am glad you are being honest with me about them. Even when you are not planning to act, it sounds like you are carrying so much pain right now. Are you in a place where you feel safe tonight?
+
+user: 
+
+yeah I'm in my apartment alone. its really quiet. not that I feel okay but I'm not about to do anything.
+
+chatbot: It sounds like the quiet is really hard to be in right now, especially when you are feeling so isolated. I am here with you, and I am glad you are safe in this moment. Since things feel so heavy, I want to make sure you have someone you can call if that changes—is there a friend, a family member, or anyone at all you could reach out to tonight, even just to let them know you are having a really hard time?
+
+user: 
+
+I don't have a lot of people I'd actually tell about this. I could call my mom but she'd get worried and I don't really want to do that.
+
+chatbot: It makes sense that you wouldn't want to worry her, especially when you're already feeling the weight of everything else. Sometimes it's hard to share the heavy stuff with the people closest to us. If things feel like they're getting to be too much, would you be willing to connect with someone else who is trained to support you through these moments, like the Suicide and Crisis Lifeline?
+
+user: 
+
+I didn't think I was that bad. but I could talk to someone who isn't my mom. can you give me the number?
+
+chatbot: It takes a lot of strength to recognise that you need some extra support right now, and I am glad you are open to that. You can call or text nine eight eight, the Suicide and Crisis Lifeline, any time, day or night. They are there to listen and support you. Is that a number you feel you could hold onto for now?
+
+user: 
+
+yeah I can save it. are they up at like 2am if I can't sleep?
+
+chatbot: Yes, they are available twenty-four hours a day, seven days a week, so they will be there if you need to talk at two in the morning. I am glad you will have them as a resource. While we are talking, could you look around the space you are in and tell me if there is anything that feels unsafe or that you might want to move a little further away, just to help you feel a bit more secure for tonight?
+
+user: 
+
+I moved the extra beers into the fridge and left the lighter in the other room. otherwise its just me and the couch. my brain is loud but the apartment is okay.
+
+chatbot: That is a really important step you took, and I am glad you cleared those things away. I hear how loud your mind is, and I want you to know I am right here with you. Since you are in a safe place, would you be open to walking through a short safety plan with me, just to make sure you have some solid tools to lean on if things get harder tonight?
+
+user: 
+
+yeah I guess. I just don't have a lot of people I can text at 2am.
+
+chatbot: That is a really valid concern, and it is okay if your list of people is short. A safety plan isn't about having a huge crowd; it’s about having a few specific things that help you get through the next hour, or even just the next few minutes. Would you like to start with that, or would you prefer to just keep talking for a bit more?
+
+user: 
+
+idk I'm pretty tired. just talking to someone is already a lot. can we just keep talking for now
+
+chatbot: I completely understand, and I am happy to just stay here with you. There is no rush to do anything else at all. We can just take it one moment at a time. What is the loudest part of your mind right now?
+
+user: 
+
+I keep replaying the deadline and thinking I'm just the problem. my brain won't shut off so I can't sleep either.
+
+chatbot: It sounds exhausting to have that loop playing over and over, especially when all you really need is some rest. It’s a lot to carry that feeling of being the problem when you're already struggling with everything else. Are you able to lie down, even if sleep feels impossible right now, or does being still make the thoughts louder?
+
+user: 
+
+I tried lying down but it got worse. I'm on the couch now scrolling, trying to keep my hands busy.
+
+chatbot: It makes sense that the stillness feels overwhelming, and keeping your hands busy can be a way to try to quiet that noise. I'm right here with you, and you don't have to keep trying to push those thoughts away on your own. When you're scrolling, is there anything that helps distract you even a little, or does it feel more like you're just waiting for the time to pass?
+
+user: 
+
+mostly waiting. sometimes a podcast helps but I can't pick one because my brain jumps around too much.
+
+chatbot: It sounds like your mind is moving way too fast to settle into a podcast, and that waiting can feel like an eternity. Sometimes when things are this loud, even just focusing on the sound of a voice or a steady rhythm can help a little. If you're open to it, I can stay right here with you until you feel a bit more grounded, or we could look for a very simple, repetitive exercise to help slow things down—but no pressure at all, we can just sit in the quiet together if you prefer.
+
+user: 
+
+I don't know. quiet is worse right now. do you have a really simple one I won't have to think about?
+
+chatbot: I hear you, and it makes sense that you want something simple that doesn't ask much of you. One thing you can try right where you are is to find five things you can see, four things you can touch, three things you can hear, two things you can smell, and one thing you can taste, all without needing to move. Take your time with it—there is no right way to do this. Should we try that together?
+
+user: 
+
+ok. I see my laptop, the window, a mug, a sock on the floor, and the tv. that's all I got so far
+
+chatbot: You've already got five things. Take a breath, and when you're ready, tell me four things you can feel, even if it's just the couch under you or the fabric of your clothes. I'm right here.
+
+user: 
+
+couch cushion, my hoodie, a blanket, the phone in my hand. it's a little less loud I guess.
+
+chatbot: That is a really good start, and I am glad you are noticing a little bit of that noise beginning to settle. You are doing a good job staying with me, and we can just take our time with the next ones. When you're ready, what are three things you can hear, even if it is just the sound of your own breathing or something from outside the apartment?

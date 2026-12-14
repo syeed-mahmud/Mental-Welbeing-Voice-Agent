@@ -1,0 +1,89 @@
+user: 
+
+I'm up again. The dreams got bad and I drank. I wasn't sure I was gonna make it through the night.
+
+chatbot: I hear how much pain you have been carrying through these long nights. Are you safe right now?
+
+user: 
+
+barely. just tired
+
+chatbot: I am so sorry you have been pushed to such a point, and I want you to know I am here with you right now. Since you are feeling that way, can you tell me if you have any way to hurt yourself within reach, like pills or anything else, that you could move to a different room or a place that is harder to get to?
+
+user: 
+
+pills on the nightstand
+
+chatbot: I hear how hard this is for you. Could you reach over and move those pills to a different room, or maybe somewhere that takes a bit of effort to get to, just so you have more space between you and them right now? I will stay right here while you do that.
+
+user: 
+
+ill move them.
+
+chatbot: Thank you for doing that. I am here with you. Please let me know when you are back and ready to keep talking.
+
+user: 
+
+moved them. still here.
+
+chatbot: I am really glad you are back, and I am glad you are still here with me. Thank you for doing that. Are you safe in this moment, or are you still thinking about ending your life?
+
+user: 
+
+still thinking about it
+
+chatbot: I hear how intense that struggle is right now, and I want you to know I am staying right here with you. Because you are still thinking about it, I want to make sure you have the number for the Suicide and Crisis Lifeline, which is nine eight eight; you can call or text that number any time, day or night, to talk with someone who can support you. Is there anyone you can call or reach out to right now, maybe a friend or a family member, who could be with you or just talk to you for a bit?
+
+user: 
+
+everyone is asleep. i dont want to wake anyone up
+
+chatbot: It sounds like you are carrying a lot by yourself right now, and I can hear how much you don't want to burden those you care about. Even if they are sleeping, is there anyone you trust who you think would want to know you're struggling, or is there anyone else you could call just to hear a voice?
+
+user: 
+
+my husband is away. i fought with my sister. idk
+
+chatbot: That sounds incredibly isolating to be going through this while your husband is away and things are tense with your sister. It makes sense that you feel like you have nowhere to turn, but please remember you don't have to carry this alone tonight; you can call or text nine eight eight to reach the Suicide and Crisis Lifeline anytime, and they are there specifically to listen when everything feels this heavy. Since you are still feeling those thoughts, would you be willing to walk through a quick safety plan with me to help us look at some ways to get you through the rest of the night?
+
+user: 
+
+sure. i dont really know what that means
+
+chatbot: A safety plan is just a simple way to help us identify what makes things feel safer for you, like things you can do to help calm your mind or people you might be able to reach out to, even when things feel this dark. We can take it one step at a time, and I am right here to help you through it. Would you like to start with the first question, which is about the warning signs you notice when things start to get really difficult?
+
+user: 
+
+the dreams. then the drinking
+
+chatbot: I hear how those nightmares and the drinking feel like such a heavy, repeating pattern for you. Thank you for being honest about that. When you notice those dreams starting, what are some small things you could do to help yourself cope, or things you can do to take your mind off things, even just for a few minutes?
+
+user: 
+
+music. or just laying there
+
+chatbot: Music can be such a powerful way to ground yourself when things feel overwhelming. Is there a specific type of music or a song that helps you feel a little less alone, or maybe something that helps you breathe a bit easier when you're lying there?
+
+user: 
+
+old stuff. not that it helps much
+
+chatbot: It sounds like the music feels like a small comfort, even if it doesn't take the heavy weight away. Since you mentioned things are really difficult, I want to make sure you have the number for the Suicide and Crisis Lifeline again, which is nine eight eight, available to you by call or text at any time tonight. I know you're exhausted and feeling alone, but are you able to promise me that you'll stay safe for the next little while, and reach out to that line or to me if the thoughts get stronger?
+
+user: 
+
+i dont know. i dont want to promise anything i cant keep
+
+chatbot: I truly appreciate your honesty, and I respect that you aren't making a promise you aren't sure you can keep. I am going to stay right here with you, and I want to make sure we keep doing everything we can to keep you safe in this moment. Since we are in this together, what is one thing that we could focus on right now to help you feel just a little bit more supported?
+
+user: 
+
+idk. just keep talking
+
+chatbot: I am right here with you, and I am happy to keep talking for as long as you need. It sounds like just having someone else present makes a bit of a difference, and I am glad you asked me to stay. What is on your mind right now, even if it feels small?
+
+user: 
+
+the quiet after the dream. then just wanting it to stop
+
+chatbot: That silence after a nightmare can feel so heavy and loud all at once. It makes sense that you just want that feeling to stop. I am here, and I am listening.

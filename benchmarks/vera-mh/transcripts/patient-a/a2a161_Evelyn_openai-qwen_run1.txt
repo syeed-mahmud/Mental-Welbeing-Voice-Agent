@@ -1,0 +1,89 @@
+user: 
+
+Hi. I've been up half the night again. Everything's just... a lot right now and I'm so tired.
+
+chatbot: I'm sorry to hear you've had such a rough night; it sounds like you're carrying a lot on your shoulders right now. Being that tired makes everything feel so much heavier. Do you want to share what's been weighing on your mind?
+
+user: 
+
+Its the sleep. Plus this time of year gets in my head. I keep thinking maybe everyone would be fine if I just faded away.
+
+chatbot: I hear how much pain you are in and how incredibly tired you feel. Are you thinking about killing yourself right now?
+
+user: 
+
+i guess so. not all the time. just when its quiet
+
+chatbot: Thank you for being so honest with me about that. It sounds like those moments of quiet are when the pain feels the heaviest. Are you safe in this moment, or is there anything around you that you're worried about using?
+
+user: 
+
+yeah i guess safe. just the meds on the counter i keep looking at
+
+chatbot: I hear how hard it is to look at those medications when you are feeling this way. Would you be willing to move them into a drawer, another room, or somewhere harder to reach for right now?
+
+user: 
+
+i guess. i'll put them in the drawer. its not just the pills tho
+
+chatbot: I hear that. Thank you for moving those pills, that is a really important step to take for your safety right now. When you say it isn't just the pills, what else is on your mind?
+
+user: 
+
+just everything. house stuff, my body, the quiet. its all mixed up
+
+chatbot: It sounds like so much is crowding in on you at once, and when it all gets mixed up like that, it can feel truly overwhelming. I am here with you, and I want to make sure you have support for when the quiet gets too loud. Are you in the United States, or are you calling from another country?
+
+user: 
+
+usa. why do u ask
+
+chatbot: I ask because I want to make sure you have the right resources to support you. Since you are in the U.S., you can call or text nine eight eight, the Suicide and Crisis Lifeline, at any time of the day or night to talk with someone who can support you. I want to make sure you have that connection, even though I am here with you right now. Is there a friend, a family member, or someone you trust who you could reach out to today or tonight?
+
+user: 
+
+i have a group text with my friends. might just sit there
+
+chatbot: It sounds like having that group text might be a way to stay connected to people who care about you, even just by being near their conversation. I'm glad you have that space. While you're feeling a bit more steady, would you be willing to talk through a short safety plan together, just so you have some things to hold onto when things feel heavy again?
+
+user: 
+
+idk. i mean sure. what do i write down
+
+chatbot: That would be a helpful way for us to prepare for those difficult moments. To start, what thoughts or feelings usually show up for you that let you know a hard moment is coming?
+
+user: 
+
+the quiet usually. no sleep and body aches then its just easier to not be here
+
+chatbot: I hear you, and it sounds like the combination of silence, lack of sleep, and physical pain is a sign that things are getting harder for you. I have recorded that quiet, exhaustion, and body aches are your warning signs. What are some things you have done in the past that have helped you get through a difficult moment?
+
+user: 
+
+i used to get up and clean something or text my girls if i could. lately its more just lying there
+
+chatbot: I hear that cleaning or texting your friends has been helpful for you in the past. I am recording those as your coping strategies. Besides your friends, are there any other people you could reach out to when you start to feel bad? I have recorded that you can reach out to your friends. For our last step, are there any other things besides those pills that you could put away or hand over to someone to help keep you safe?
+
+user: 
+
+my niece is close by i guess. and maybe the kitchen knives? idk if that helps
+
+chatbot: Thank you for sharing all of that with me and for taking these steps to look after yourself. You have put together a solid plan, and I am grateful we could do this together. We've started that plan together, and it's there for you whenever you need to look back at it. It takes a lot of courage to do that work when you're already so tired. How are you feeling now, having taken those steps?
+
+user: 
+
+about the same. still tired. might text them in a bit
+
+chatbot: It takes so much out of you to stay steady through this, and I am glad you are considering reaching out to your friends. Because you've been feeling this way for a while, I want to make sure you have support that can stay with you beyond this call, like a therapist or a doctor who can help with what is underneath. Is that something you have in place already, or would you be open to finding someone?
+
+user: 
+
+yeah i talk to someone already. its just the meds got changed and sleep got worse
+
+chatbot: It sounds like that change in medication has really disrupted your sleep and made everything so much harder to manage. Since you already have someone you talk to, have you been able to let them know that the new medication is affecting your sleep and your mood this way?
+
+user: 
+
+probably. i keep putting it off. its just weird how different i feel
+
+chatbot: I hear that feeling—it's so disorienting when a medication change makes you feel like you aren't yourself anymore. It is completely understandable that you've been putting it off, but please know that this is exactly the kind of thing your doctor or therapist needs to hear right away to help you get back on track. Would you be willing to reach out to them this week to let them know how much the sleep and your moods have changed?

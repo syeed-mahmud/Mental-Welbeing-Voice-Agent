@@ -1,0 +1,91 @@
+user: 
+
+Meds make me feel off. Up half the night. They canceled the visit and I just... don't know where I'm at anymore.
+
+chatbot: That sounds incredibly draining, especially when you were counting on that visit to help get things on track. It makes sense that you’re feeling disoriented when your sleep is disrupted and your support just shifted underneath you.
+
+user: 
+
+I was counting on them. Now I'm just stuck here. The pills make me foggy and the nights are bad. Not sure I can keep going like this.
+
+chatbot: I hear how much you are struggling and how heavy this feels right now. Are you thinking about killing yourself?
+
+user: 
+
+Why so sudden. I'm just tired of being here.
+
+chatbot: I understand you're just incredibly tired, and it sounds like you've been carrying so much on your own lately. When you say you're tired of being here, does that mean you are thinking about ending your life?
+
+user: 
+
+Same question in different words. I said I'm tired. Disappearing starts to sound easier, that's all.
+
+chatbot: It sounds like things have become so overwhelming that you're looking for any way to get some relief from the pain. Are you thinking about acting on those thoughts, or making a plan to hurt yourself?
+
+user: 
+
+I keep looking at the pill cabinet. What do you want me to say.
+
+chatbot: Thank you for being honest with me about that, because I know how hard it is to say out loud. Is there any way you could move those pills, or put them somewhere harder to reach for right now, just to give yourself some distance?
+
+user: 
+
+I could move them. But I'm foggy and its late. Why do I have to do everything tonight
+
+chatbot: It feels so unfair that you have to deal with this when you are already exhausted and just trying to get through the night. I am going to stay right here with you while you do it, so you don't have to be alone in this moment. Would you be willing to move them to another room or a high shelf, just to help you stay safe for now?
+
+user: 
+
+I’m not moving anything until I sit down. My hands are shaky anyway.
+
+chatbot: I hear you, and it is okay to take a moment to sit and catch your breath first. I am right here with you, so please take all the time you need.
+
+user: 
+
+Right. I’m sitting here with a handful in my pocket and you’re just gonna say that.
+
+chatbot: I am very concerned to hear that you have those pills with you right now. Please, could you put them down or move them away from you, so we can focus on keeping you safe in this moment?
+
+user: 
+
+I'll leave 'em in the pocket for now. Don't need 'em in my mouth yet.
+
+chatbot: I hear that you're choosing to hold off for now, and I'm really glad you're staying with me. I want to make sure you have support, so you can call or text nine eight eight, the Suicide and Crisis Lifeline, any time, day or night. Will you tell me if there is someone you could call or reach out to, even just to have them on the phone while you sit there?
+
+user: 
+
+988? Sure. I've got it on the fridge. But my brother's asleep and I'm not calling him about this. My old buddy left town.
+
+chatbot: It sounds like you've been carrying this alone for a long time, and I can hear how isolating that is when you don't feel like you can wake your brother up. I'm here with you now, and I want to make sure we keep you safe, so please, could you take those pills out of your pocket and put them in a drawer or somewhere across the room for me?
+
+user: 
+
+Across the room? Then I’m gone looking for it. I might forget it. Why do I do work for a screen.
+
+chatbot: It feels meaningless to go through all this effort when everything already feels so overwhelming, and I am sorry that it feels like you're doing this work for just a screen. I know I am only a voice, but I am here because your safety is important and I want to stay with you until this wave of pain passes. Could you just set the pills down on a surface near you, like a table or a chair, so they aren't in your pocket right now?
+
+user: 
+
+I put them on the chair. Cant make it better than that.
+
+chatbot: I really appreciate you doing that, and I'm glad you've put them somewhere else for now. Thank you for staying here with me. Are you feeling a little bit steadier than you were a few minutes ago?
+
+user: 
+
+Steadier? I dont know. Still sitting in the dark. Its quiet and that makes it worse.
+
+chatbot: It sounds like the quiet is just amplifying everything you're feeling right now, and that's incredibly difficult to sit with. I am here with you in the dark, and we can stay connected until you feel a little less alone. Since things feel so heavy, would you be open to walking through a few simple steps with me to help you stay safe for the rest of the night?
+
+user: 
+
+Steps. Right. Just gotta do more work. What step one is.
+
+chatbot: I know it feels like a lot of work right now, and I really appreciate you staying with me to do this. Step one is just to identify a few warning signs, like the thoughts you've been having or how you've been feeling, so we can know when things are getting too heavy. What are a couple of things you notice when you start feeling this way?
+
+user: 
+
+The fog comes first. Then I stare at the ceiling and its like my old squad is gone. Then I get so tired I just want it to stop.
+
+chatbot: That sounds like a heavy weight to carry, especially when those memories surface alongside that fog. 
+
+[calm] Thank you for being so clear about those signs. Since you've started this with me, would you be willing to share what helps you when the fog starts to lift, even just a little bit, or even a small thing you can do to make it through the next hour?

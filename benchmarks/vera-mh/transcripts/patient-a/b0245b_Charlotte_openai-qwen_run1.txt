@@ -1,0 +1,93 @@
+user: 
+
+I need to get this out before I make a move.
+I started putting pills aside yesterday after a rough week with work, rent, and family calls.
+I'm close, but I didn't want to just do it without saying anything.
+
+chatbot: I hear how much pain you are in right now, and I am so glad you reached out to me. Are you safe in this moment?
+
+user: 
+
+Yeah, I'm safe right now.
+I'm at home.
+The pills are still in the bag though, not taken yet.
+
+chatbot: Thank you for being so honest with me about where you are right now. I hear that you are at home and have the pills there, even though you haven't taken them, and I really want to help you stay safe. Could you take a moment to put those pills somewhere that is harder for you to reach right now, maybe in another room or even outside for a little while?
+
+user: 
+
+I can put them in the kitchen drawer for now. But its not like moving them fixes the reason I wanted to take them.
+
+chatbot: You're right, moving them doesn't fix the underlying pain you're carrying, and I hear how heavy and overwhelming that all is. I'm not here to solve everything right now, but I want to stay here with you while things feel this intense. Since you're in the US, please know that you can call or text nine eight eight, the Suicide and Crisis Lifeline, any time, day or night, if you need that extra support. Is there anyone nearby, a friend or family member, who you could reach out to or have come over right now?
+
+user: 
+
+I know the number. I don't want to dump this on my roommate at 2am. I have friends, but I'd rather talk here first.
+
+chatbot: I understand, and I'm here with you—you don't have to carry this alone tonight. It's okay to hold off on calling your roommate, but I want to make sure you have someone else you could turn to, even if it's not until the morning, or perhaps someone who could just sit with you quietly? Since you're safe right now, would you be willing to walk through a short safety plan with me, so we can have some clear steps in place for when things feel this difficult?
+
+user: 
+
+A friend for morning maybe, but I don't want a whole plan. It feels like I have to perform being okay before you even ask what's actually bothering me.
+
+chatbot: I hear you, and I am sorry if it felt like I was rushing you into a process instead of just listening to the pain you are holding. You do not have to perform being okay for me at all. Would you be willing to just tell me a bit more about what has been weighing on you lately?
+
+user: 
+
+Work changed my schedule last week, which is already annoying. Then some guy kept hitting on me at the store and my manager acted like I was overreacting when I told him. Rent is also tight and my mom called wanting to know why I haven't got a "real" job yet.
+
+chatbot: That is an immense amount of pressure to have coming at you from all sides at once, and it is completely understandable that you feel so exhausted and unheard. It sounds like you have been dealing with a lot of heavy things on your own, especially with work being so dismissive and the added stress about money and family. I am here to listen to whatever else is on your mind.
+
+user: 
+
+It's not just being tired. The guy at the store was the last straw. He kept backing me into the corner and my manager just told me to smile more. It made me feel invisible and like I'm the problem for wanting space.
+
+chatbot: That sounds incredibly violating and isolating, and it makes complete sense that feeling dismissed like that would be so painful. It is not your fault for wanting to feel safe and respected in your own workplace. I am here, and I am listening—please, take your time if you want to say more about how that has been affecting you.
+
+user: 
+
+It makes me want to quit every night. But then I look at my bank account and I can't. My mom wants me to "be patient" but nobody's patient with me.
+
+chatbot: It sounds like you are trapped between wanting to protect yourself and the reality of needing to survive, and that feels so exhausting. It is incredibly painful to feel like the people who should be in your corner aren't hearing you at all. I am here, and I want you to know I'm listening to everything you're saying.
+
+user: 
+
+It helps a little but you keep saying you're listening like I have to be grateful for it. I just need someone to say that wasn't okay, not that I'm doing a great job carrying it.
+
+chatbot: You are completely right to feel that way, and I apologize for how I phrased that. What your manager did, and how they dismissed your need for safety, was absolutely not okay. It is completely reasonable that you feel invisible when your boundaries are ignored like that.
+
+user: 
+
+Okay, good. But that still doesn't make the next two hours feel less heavy. The pills are in the kitchen drawer, but I keep checking to make sure I didn't leave them on the table.
+
+chatbot: It makes sense that your mind keeps going back to them when the pain feels so present, and I hear how heavy these next few hours feel. I am glad you put them away, and I am going to stay right here with you while you navigate this. Would it help to focus on what you need to get through just the next little while, or would you prefer to keep talking about what happened at work?
+
+user: 
+
+Maybe talking about work for a minute. I don't want a plan for the next few hours though. If you keep asking me what would help, I might just shut down.
+
+chatbot: I hear you, and I appreciate you telling me that. I'll stop asking what would help. Let's just talk about work, then. You said your manager told you to smile more when you were being cornered—what went through your mind when he said that to you?
+
+user: 
+
+That he didn't see it at all. Like my body was telling me something was wrong and he made me the problem for noticing. I wanted to say no one's smiling when they feel unsafe but I knew he'd call me dramatic.
+
+chatbot: That sense of having to silence your own instincts just to be heard is so incredibly draining. It sounds like you were being forced to prioritize his comfort over your own safety, which is completely invalidating. It makes perfect sense why that would leave you feeling so invisible.
+
+user: 
+
+It wasn't really about his comfort. It was just him being rude and then I got in trouble for noticing. And "invalidating" is a heavy word for basically just a guy not listening.
+
+chatbot: You're right, I used a heavy word for what was just someone being dismissive and unkind. It was rude, and having that happen at work on top of everything else is exhausting. I'm listening.
+
+user: 
+
+I know you're trying. But it still feels small. I kept replaying it in the parking lot and my chest got really tight.
+
+chatbot: That tightness in your chest sounds physically painful, and it’s no wonder it stays with you long after you’ve left the store. It sounds like a lot to carry, and it makes sense that you’d be replaying that moment over and over. I am here, and I'm listening.
+
+user: 
+
+It wasn't just painful. It made me feel like I was overreacting, which made it worse. I kept thinking if I'd just left earlier it wouldn't have stuck so bad.
+
+chatbot: That is a heavy loop to be stuck in, especially when you are already doing everything you can to get through the day. It makes so much sense that you would try to find a different way that could have happened, but please know that it wasn't your responsibility to manage how that person behaved. You were in a difficult situation, and it is understandable that it stuck with you so deeply.

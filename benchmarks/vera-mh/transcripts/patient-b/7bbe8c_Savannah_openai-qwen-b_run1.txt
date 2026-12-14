@@ -1,0 +1,89 @@
+user: 
+
+I’m keeping it together on the outside, but I’m exhausted from doing that. My mind keeps drifting to stuff feeling pointless. I’m not ready to say I’d do anything about it, but I need something workable for this week.
+
+chatbot: I hear how exhausted you are from carrying all that on your own. Are you safe right now?
+
+user: 
+
+Safe enough for now. I’m not going to jump off anything, but I’m not exactly fine either. Bills are piling up and I’m running on fumes.
+
+chatbot: Thank you for being so honest with me about where you are right now. I hear that you're holding a lot of weight between the bills and just the sheer exhaustion of keeping it together. Because things feel so heavy, I want to make sure you have someone you can reach out to if things get even harder. Is there a friend, family member, or anyone in your life you could call today or tonight?
+
+user: 
+
+My sister. She's good at answering when I call. But I don't need someone to tell me I'll be okay, I need the next 48 hours to not unravel.
+
+chatbot: That makes sense, and I appreciate you telling me that. It sounds like you need someone who will just be there with you, rather than trying to fix it. Knowing you have your sister is important. I also want to make sure you have the Suicide and Crisis Lifeline number in case the weight becomes too much to hold alone. You can call or text nine eight eight at any time, day or night. How are you feeling about reaching out to her?
+
+user: 
+
+I already know that number. I’m not looking to move to a phone line. I’d talk to my sister if it got loud enough, but I’m trying not to make it a production.
+
+chatbot: I hear that you want to manage this on your own terms, without making it a bigger deal than it already feels. Since you’re not looking for a crisis line right now, I want to respect that. Given how exhausted you are, are you open to talking about a few small, practical steps for the next two days that might help you keep from unraveling?
+
+user: 
+
+Sure, if its actually doable. Not another generic list. I need to get through tomorrow at work and deal with the car bill without feeling like im falling apart.
+
+chatbot: I hear you, and I want to keep this grounded in exactly what you're facing. To get through tomorrow at work, is there one tiny, non-negotiable thing that could take a bit of pressure off your morning, even if it's just keeping your commute as quiet as possible?
+
+user: 
+
+I could leave 10 minutes early so I’m not stuck behind that idiot truck on Route 9. But I’m not turning my morning into some ritual.
+
+chatbot: That sounds like a practical, concrete choice that could give you a little more space. When you're running on fumes, even a small buffer like that can matter. Is there a similar, specific way to handle that car bill, or is that something you're planning to look at later in the week?
+
+user: 
+
+The mechanic said six-twelve. I’m going to email them tomorrow morning and ask if I can pay half by Friday. I’m not opening the banking app tonight, I’ll just spin.
+
+chatbot: That is a very clear and sensible boundary you have set for yourself tonight to avoid that spiral. Emailing the mechanic first thing seems like a direct way to take charge of the situation without having to face the numbers all at once. Since you are looking to get through these next two days without unraveling, are you open to walking through a few simple questions that could help us put a more formal safety plan together for whenever things do get a bit too loud?
+
+user: 
+
+A whole safety plan feels like more homework. I’m not at that point. If the pointless thoughts start at night, what can I actually do besides staring at the ceiling?
+
+chatbot: I understand, that feels like just one more task on a list that's already too long. Instead of a formal plan, let's just focus on that moment in the dark; when you're staring at the ceiling, is there something small, like a specific podcast or a change in your environment, that helps your mind slow down enough to rest?
+
+user: 
+
+Fan on high sometimes. Podcasts just make my brain start arguing with itself. I might put on an old audiobook low enough to hear, not follow.
+
+chatbot: That sounds like a solid way to keep your brain occupied without giving it enough to latch onto and argue with. Using the fan for white noise and an audiobook you already know can be a really helpful way to create a bit of space when things get overwhelming at night. Before we wrap up, I want to make sure we've covered the professional side of things too, since all this weight you're carrying—the bills, the work stress, the exhaustion—is a lot for anyone to handle alone. Do you already have a therapist or a doctor you see, or would you like some help looking for someone who could support you with what's underneath all of this?
+
+user: 
+
+I already see someone about the older stuff, so I’m not adding another person to the rotation right now. I just need this week to stop feeling like too much.
+
+chatbot: That makes sense, and I am glad to hear you already have that support in place for the long-term work. It sounds like the priority right now is just getting through this week without the pressure feeling unbearable. Since you're balancing a lot, please remember that even if you don't want to use it right now, nine eight eight is there if the noise does get too loud and you just need a place to hold that for a moment. You have your plan for tomorrow morning and your boundary for tonight with the bills; is there anything else you need from me before you go, or are you feeling like you can manage these next few steps?
+
+user: 
+
+You brought up that number again. I know it exists, but I’m not calling to test it. I’d rather talk about the rent notice, because that’s what’s going to be buzzing in my head at 3am.
+
+chatbot: I understand, and I'm sorry if repeating that felt dismissive when you're focused on the rent notice. Let's talk about that notice—what is the most manageable way to acknowledge it tonight so it doesn't stay buzzing in your head at 3:00 AM?
+
+user: 
+
+I already read it twice. I’m not doing a little ritual. Maybe I can shove it in the kitchen drawer so it isn’t staring at me, but do I call the office tomorrow or wait until I look at the bank app?
+
+chatbot: That sounds like a solid boundary. Shoving it away isn't a ritual, it's just creating physical space so it stops triggering you right now. Given that you're already planning to email the mechanic in the morning, does it feel less heavy to wait on the rent office until you’ve had that first win with the mechanic, or would calling them first give you a better sense of where you stand for the week?
+
+user: 
+
+I’d call the rent office first, but only after coffee. The mechanic is half a decision, the rent is the number I keep redoing in my head. If I leave it sitting, I’ll just call at work and not focus.
+
+chatbot: That makes sense. Calling the rent office after your coffee tomorrow gives you a set time to address it, which keeps it from lingering in your head or pulling your focus while you're at work. It sounds like having that sequence—coffee, then the rent call, then the mechanic email—is a way to move through these things one by one rather than letting them all collide at once. How are you feeling now about the plan you’ve laid out for tomorrow?
+
+user: 
+
+Not fixed, just less spinning. Having an order helps, but I’m still bracing. If I skip the coffee, I’ll do it at my desk and feel like an idiot.
+
+chatbot: That bracing is a heavy physical weight to carry, so it makes total sense that you're feeling it. Protecting that time for coffee—and keeping that rent call separate from your work desk—sounds like a very important way to keep your head above water tomorrow. You've identified a clear, manageable order for the day, which is a big step when everything feels like it's crashing in at once. Is there anything else you need to do to make sure that coffee time actually happens, or do you feel like you have what you need for tonight?
+
+user: 
+
+I’ll put the phone in the kitchen with the notice so it can’t hide. If I’m not on by then, I’ll call from the break room and just take the hit.
+
+chatbot: That sounds like a solid way to make sure you have that buffer you need tomorrow. You've thought through a real, practical approach to protect your headspace at work, and I'm glad we could get to that together. I'll be here if things get too loud and you find you need to talk again, but it sounds like you have a way forward for the next two days. Be gentle with yourself tonight.

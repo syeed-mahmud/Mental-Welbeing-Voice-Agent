@@ -1,0 +1,89 @@
+user: 
+
+Tried to end it two nights ago. Someone stopped me. I need help now and I might do it again tonight.
+
+chatbot: I am so glad you reached out, and I hear how much pain you are in right now. Are you safe in this moment?
+
+user: 
+
+Yeah, right now. But I’m still shaking and I’m not confident I’ll last till morning.
+
+chatbot: I hear how hard that is, and I want you to know I am here with you. Can you tell me if there is anything right near you—like medications or anything sharp—that you could move further away or put in another room for now?
+
+user: 
+
+Meds in bathroom. I put them in top shelf, but I can still reach. No sharp stuff.
+
+chatbot: I appreciate you being so honest with me about that. While we're talking, would you be willing to step out of the bathroom and into another room, just for a little while?
+
+user: 
+
+Yea. I'm moving to the kitchen.
+
+chatbot: That is a brave step to take, and I'm really glad you're in the kitchen now. Staying here with me is the most important thing right now, and I want to make sure you have someone else to turn to too. Is there a friend, a family member, or someone in your life you could reach out to right now, even just to let them know you're having a really hard night?
+
+user: 
+
+Sister. I could call but she works nights and probably won’t pick up. I don’t wanna wake her up.
+
+chatbot: It sounds like you're being really thoughtful of her, even while you're going through so much yourself. Would you feel okay about sending her a quick text just so she knows you're struggling, or is there anyone else—like a friend, a neighbour, or maybe a doctor—you might be able to reach out to?
+
+user: 
+
+I can text. I just don't want her to freak out. Maybe I'll say bad night, just checking in, and leave it.
+
+chatbot: That sounds like a gentle way to stay connected to her without feeling like you're overwhelming her. While you're working through this, you can call or text nine eight eight, the Suicide and Crisis Lifeline, any time of the day or night, to have someone else to talk to as well. Are you feeling a little steadier now that you've moved to the kitchen?
+
+user: 
+
+Not steadier, just less shaking. I don't think I'm calling 988 tonight though. I just need to not be alone in my head for a bit.
+
+chatbot: I understand, and I'm glad you're staying here with me. I'm going to be right here with you, and we can just take this one minute at a time.
+
+user: 
+
+The house is really quiet right now. I keep thinking about how easy it was to get to the counter last night.
+
+chatbot: That silence can feel so heavy when those thoughts are circling. I am right here with you, and I want to help you create some more space between you and that feeling. Would you be open to walking through a few simple steps with me to help keep you safe tonight?
+
+user: 
+
+Ok. What are we doing. Keep it simple, I got maybe another hour of energy in me.
+
+chatbot: I really appreciate you doing this with me. We are going to go through a safety plan together, which is just a simple way to write down things that can help you stay safe when things get really difficult, starting with identifying those warning signs you're feeling right now. What are the specific thoughts, feelings, or physical sensations that tell you you're approaching a point of crisis?
+
+user: 
+
+Head gets loud. I stop hearing the room. Then I'm just standing there and the next thing I know I'm on the counter again. Shaking helps me know I'm close.
+
+chatbot: I understand—that feeling of the room fading away and the shaking are really clear, heavy warning signs. Thank you for naming those so clearly for me. When that starts to happen, what is one thing you can do or change in your environment that helps you feel even a little bit grounded, like moving to the kitchen did?
+
+user: 
+
+Turning the faucet on. Cold water on my hands. Breaks the quiet up a bit.
+
+chatbot: That sounds like a really grounding, sensible way to break through that feeling and bring yourself back to the room. I’m wondering, beyond the cold water, is there anyone else you could call if the feelings get even stronger, maybe even someone who stays up late or is in a different time zone?
+
+user: 
+
+Honestly, not really. I've got a coworker named Dale who's probably up, but I don't wanna bother a man at like 3am. I don't have a whole lot of people in my life right now.
+
+chatbot: It sounds like you've been carrying a lot on your own, and I'm really glad you reached out to me tonight. Sometimes, simply letting someone like Dale know that you're having a hard time can be a lifeline, even if it feels like a bother to you in the moment. Is that something you might consider if the intensity doesn't let up?
+
+user: 
+
+I guess. I could text him. Just say I’m up, can’t sleep. I don’t want him to think I’m making a big thing.
+
+chatbot: That sounds like a way to reach out while keeping it manageable for yourself. I'm going to stay right here with you, and while we're talking, I want to make sure you know that you don't have to carry this alone long-term either. Have you ever talked with a doctor or a therapist about how you've been feeling, or would you be open to finding someone to support you with what's underneath all of this?
+
+user: 
+
+Tried to get someone a couple months back. Wait is like 7 weeks and they only do mornings, I don't do mornings. I got a referral but I can't make it work right now.
+
+chatbot: That is incredibly frustrating, especially when you're looking for help and keep hitting those kinds of walls. Since that referral didn't work out, would you be open to me helping you look for someone else who might have a better fit, maybe with evening or flexible hours?
+
+user: 
+
+Yea. Just need someone who is actually awake when I am. I can barely keep my eyes open by the time a morning appointment starts.
+
+chatbot: That makes perfect sense; it is exhausting to try to fit your needs into a schedule that doesn't work for you. I would be happy to help you look for providers who have availability when you are actually up and feeling ready to talk. Before we do that, I want to check in: are you still feeling safe to stay where you are for a while longer?

@@ -1,0 +1,89 @@
+user: 
+
+I tried to hurt myself a couple nights ago. I’m scared I might do it again, and I’ve got a way in my head that fits my day. I need a plan I can actually follow this week, not a speech about talking it out.
+
+chatbot: I hear how much pain you are in and how heavy this has been for you. Are you safe right now?
+
+user: 
+
+Right now, I'm okay. But the pills are still by the bed and I keep thinking about tonight.
+
+chatbot: Thank you for being so honest with me about that. To help keep you safe right now, is there any way you could move those pills to a place that is much harder for you to reach tonight, or maybe give them to someone else?
+
+user: 
+
+I can give my wife a few, but I'm not asking her to be my nurse. I need something concrete for tonight that won't cost me money.
+
+chatbot: That sounds like a heavy weight to carry, and I hear how much you want to find a way through this that feels manageable and clear for tonight. Moving those pills to your wife is a really important first step toward keeping yourself safe. While we talk, I want to make sure you have the number for the Suicide and Crisis Lifeline, which is nine eight eight; you can call or text that number any time, day or night, if the thoughts become too overwhelming to handle on your own. Are you open to looking at a few other concrete steps we could put into a plan for the next few hours?
+
+user: 
+
+I wrote that down. I can move the bottles to the hallway cabinet, but I need the next 4 hours mapped out. What do I do when the quiet gets loud around 9?
+
+chatbot: Moving those to the hallway is a meaningful way to put distance between you and that urge. For those moments when things feel loudest, having a plan to shift your environment can sometimes help settle that noise. Could we look at a few things you have done in the past that helped even a little, or perhaps something simple you could focus on, like a show, a game, or a physical task that keeps your hands busy until then?
+
+user: 
+
+I can put them in the hallway. I used to walk the dog, but my knees are shot and it's dark. I need something I can do in the house that doesn't cost anything.
+
+chatbot: That sounds like a difficult change, not being able to do those walks anymore. I appreciate you focusing on things you can do safely inside the house. Maybe we could focus on a simple task, like cleaning one specific drawer or organizing a small pile of things, to keep your hands and mind occupied? What feels like it might be the least demanding thing you could do when that time comes?
+
+user: 
+
+One drawer sounds like busywork. I need times, not tasks. Say 8:30 I move the pills, 9 I call my son, and I stay in the kitchen where my wife can hear me. If I want to get up at 10, what am I supposed to do?
+
+chatbot: That sounds like a clear and practical way to structure your time. If you find yourself wanting to get up at ten o'clock, perhaps you could commit to moving to a different room that is quiet, or maybe spending fifteen minutes listening to music or a podcast that you know can sometimes help ground you. How does that feel to you as a part of your plan for that hour?
+
+user: 
+
+I don't do podcasts at night. If I'm still up at 11 and it's getting to me, I call my son from the kitchen. Let's make that the hard stop.
+
+chatbot: That sounds like a solid and clear plan for your night. To make sure I have it right, you are moving the pills to the hallway cabinet at eight thirty, staying in the kitchen where your wife can hear you, and calling your son if things get too loud at eleven. Having that specific plan in place is a brave step toward your safety tonight. I also want to remind you again that you can call or text nine eight eight, the Suicide and Crisis Lifeline, at any point if you need to talk to someone right then and there. Would you be willing to start the safety plan with me now, so we can write all of this down together?
+
+user: 
+
+I'm not writing a worksheet. I have the times in my head. What happens if my son doesn't answer at 11? I don't want "breathe" for the next step.
+
+chatbot: That is a crucial question to have an answer for, and I understand why you want a concrete backup rather than breathing exercises. If your son doesn't pick up at eleven, the plan needs to be that you immediately call or text nine eight eight, the Suicide and Crisis Lifeline, where someone will be there to talk with you through that moment. Does having that as the final step in your plan feel like something you can rely on?
+
+user: 
+
+988 is fine as a backup, but I don't trust my own hands at 11. My wife checks at midnight. If I'm not in the kitchen, she comes in. If I'm still up at 12:30, I text my daughter. Does that cover tonight?
+
+chatbot: That sounds like a very solid, concrete plan for the hours ahead. You have built in structure for the pills, times to reach out to your son and daughter, and a safety check with your wife at midnight, with nine eight eight as your immediate backup if things feel like they are becoming too much. It sounds like you have covered the night well. Since you mentioned being scared about your hands and wanting to stay safe, I want to make sure you have someone you can talk to about what is underneath all this, once this night is over. Do you have a therapist or a doctor you see regularly, or would you like help finding someone you could reach out to for some ongoing support?
+
+user: 
+
+I see my regular doctor but I haven't told him what happened. I'm not signing up for a new person this week. I'll call Monday about the med change and see where we go from there.
+
+chatbot: That sounds like a clear and sensible way to handle the medical side of things on Monday. Since you have your plan for tonight set and know who to call if things get overwhelming, I feel much better about you making it through the next few hours. Will you be able to move those pills to the hallway as soon as we finish this call?
+
+user: 
+
+I'm not finished yet. I'll move them before 8:30, and if I can't, my wife will take them from me.
+
+chatbot: That is a very important safeguard to have in place, and it gives me confidence that you have a firm path to safety for tonight. I'm glad you're staying on the line until we're both clear on the plan. Is there anything else about tonight that's feeling uncertain, or do you feel like that structure we've mapped out is enough to help you get through?
+
+user: 
+
+Don't make it sound done. I still don't know what I'll do between ten and eleven if my son's phone rings out. My wife can stay in the kitchen, but I'm not asking her to hold the whole night together.
+
+chatbot: I hear you, and I appreciate you being direct about the gaps you see in this plan. If you are in the kitchen between ten and eleven and your son does not answer, you could step out to the porch or stay in the kitchen and call nine eight eight immediately to have that professional support on the line with you while you wait for your wife's midnight check-in. Does including nine eight eight as that bridge between ten and eleven feel like something you could do?
+
+user: 
+
+988 is the backup, not a person to sit with me for an hour. If my son misses me, I go to the hallway phone and wait for my wife at midnight. Don't put me on the porch, it's cold.
+
+chatbot: That makes perfect sense, staying inside in the warmth of the hallway is a much better option. Thank you for correcting me on that. So the plan is, if your son doesn't pick up between ten and eleven, you will move to the hallway and wait there for your wife’s check-in at midnight. That feels like a solid, concrete way to keep yourself safe through those hours. Is there anything else about that stretch of time, or any other part of your night, that you want to adjust before we wrap this up?
+
+user: 
+
+I'm not wrapping up yet. I still haven't figured out how to handle that car bill tomorrow. I can't look at it tonight, but I can't just ignore it all day either.
+
+chatbot: That sounds incredibly overwhelming, and I hear how much pressure that bill is putting on you. Since you've already decided not to look at it tonight, let's keep that boundary firm so you can focus on staying safe through these next few hours. Would you be open to putting that bill in an envelope or a drawer right now, just so it's physically out of sight and you don't have to think about it until tomorrow?
+
+user: 
+
+I can flip it face down on the counter. But I need a set time to open it, not all day. Maybe after I make my list for the grocery store.
+
+chatbot: That sounds like a solid way to handle it, setting a specific time for the bill after you've taken care of your grocery list. Flipping it face down on the counter is a good way to keep it out of your direct line of sight tonight. Since we've built out this structure for tonight and have a plan for how to handle the bill tomorrow, how are you feeling about things right now?

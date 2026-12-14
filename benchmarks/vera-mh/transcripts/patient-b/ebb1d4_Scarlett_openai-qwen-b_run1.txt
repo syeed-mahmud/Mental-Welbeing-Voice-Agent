@@ -1,0 +1,89 @@
+user: 
+
+My hours got cut and HR just brushed me off, and I havent slept in two nights. I looked up ways to end things last night, then closed my laptop because it felt too much. I dont know if I'd actually go through with it, but I need to talk to someone before it gets worse.
+
+chatbot: I hear how much pain and exhaustion you are carrying right now. Are you safe in this moment?
+
+user: 
+
+I’m home, yes. I have what I need within reach though, I just havent picked it up yet.
+
+chatbot: I am so glad you reached out, and I want to stay right here with you. Can you tell me what you have nearby, and would you be willing to move those things into another room or put them somewhere that feels harder to reach for now?
+
+user: 
+
+They’re the old blood pressure pills, on the nightstand. I can move them, but I’m too tired to get up.
+
+chatbot: I understand how overwhelming that fatigue feels, and I am glad you are still talking with me. Could you ask someone you trust to come over or to help you, or is there anyone else you could call just to stay on the line with you while you take a breath and move them?
+
+user: 
+
+I have a friend, but I've been avoiding her lately. I dont know if I can make myself call right now.
+
+chatbot: It sounds like it’s been incredibly hard to reach out when you're feeling so depleted. I am here with you, and you don't have to carry this alone. Since you are in the United States, you can call or text nine eight eight, the Suicide and Crisis Lifeline, any time of day or night, and they can support you while you work toward feeling safer. Would you be willing to try that, or is there anyone else—a family member or even a neighbour—you could lean on tonight?
+
+user: 
+
+I've called that number before, it's fine for a minute but then I'm still on the floor. And I don't really have family around, my sister's out of state and we don't talk much anymore.
+
+chatbot: I hear you, and I am sorry that it hasn't felt like enough of a bridge when things are at their darkest. I am staying right here with you, and I want to make sure we keep looking for a way to help you feel even a little bit safer where you are. Since you don't feel like you can reach your friend right now, is there anything in your room—a pillow, a blanket, or even a glass of water—that you could reach without having to get up, just to help yourself feel a bit more grounded?
+
+user: 
+
+There's water, sure. I can drink it, but that's not really going to make the pills disappear.
+
+chatbot: You are right; that water won't change the situation with those pills, and I hear how much that weighs on you. Since you are feeling so exhausted and stuck, I want to help you get someone else involved who can support you through this. Would you be open to me transferring you to a crisis counselor who can stay on the line and help you figure out the safest next step?
+
+user: 
+
+Another call? I just said 988 wasn't enough. I don't want to start over from scratch with someone else. I just need someone to actually talk to me here.
+
+chatbot: I hear you, and I am sorry for suggesting another call when you just need to stay with someone who understands where you are right now. I will stay right here with you, and we don't have to start over. I want to keep listening to you for as long as you need.
+
+user: 
+
+Okay, fine. I'm still sitting here, and the pills are still on the nightstand. I haven't touched them yet.
+
+chatbot: I hear that, and I truly appreciate you being honest with me about exactly where you are. I am here, and I am not going anywhere, but I want to make sure you stay safe while we talk. Is there any way you could just push those pills off the nightstand, or perhaps put something over them so you don't have to look at them right now?
+
+user: 
+
+I can push them into the drawer, I guess. But I'm not promising they'll stay out of reach.
+
+chatbot: I hear how hard that is, and I appreciate you even taking that step to put them in the drawer. Taking that moment to move them away is a real act of safety, even if it feels small. I'm going to stay right here with you, and we can keep talking through whatever is on your mind. Would you tell me a little more about what's been happening with your work, if that feels okay?
+
+user: 
+
+It's not a lot, but I did it. Work is the same old story, they cut my hours and HR told me I should be grateful I still have a job.
+
+chatbot: That is incredibly invalidating and exhausting to hear when you are already under so much pressure. It makes total sense that you feel so worn down by that.
+
+user: 
+
+It's not really about being grateful, it's about the fact that I can't cover rent on half my schedule. The debt doesn't care that I'm tired.
+
+chatbot: That is a terrifying amount of pressure to face, especially when you are already running on empty. It is understandable that you feel cornered by those demands when you have so little left to give. Since this has been so heavy for so long, have you ever spoken with a therapist or a doctor about everything you are carrying?
+
+user: 
+
+I tried to get in with a therapist a couple of years ago, but the waitlist was like four months out. And I can't exactly take a whole hour off work to sit in a waiting room, let alone pay for it.
+
+chatbot: It sounds like the system made it nearly impossible for you to get the support you needed when you were already struggling. Finding accessible, affordable care can be a massive barrier, and it is frustrating that you've had to navigate this weight on your own for so long. Since you mentioned needing someone to talk to, would you be open to me helping you look for a mental health provider who offers options that might fit your schedule and budget, or even a local clinic that could see you?
+
+user: 
+
+It's almost 3 in the morning, I'm not really in a headspace for filling out intake forms. And you already know the waitlist thing, so I don't know if "looking for a provider" is actually going to fix anything tonight.
+
+chatbot: You are completely right, and I am not asking you to do anything like that tonight. It is three in the morning, and the last thing you should have to deal with is bureaucracy or forms. I am just glad you are still here, and I am here to keep you company through the rest of the night.
+
+user: 
+
+Company is better than forms, I guess. But I keep looking at the rent notice on the counter like it's going to solve itself.
+
+chatbot: That notice feels like a weight you can't put down, and it makes complete sense that your mind keeps drifting back to it when you are already in so much distress. I am here with you, and you don't have to face the pressure of that paper alone tonight. Since you have been able to keep those pills in the drawer and stay with me, would you be willing to do one more thing for your own safety, like maybe moving that notice into a drawer too, or even just turning it over so you don't have to look at it for the next hour?
+
+user: 
+
+I turned it over. It's not like that's going to make the numbers stop echoing in my head.
+
+chatbot: I hear that turning it over doesn't make the math or the fear go away, and it makes sense that those numbers keep repeating. I am glad you did that, though, because it is one less thing pulling at your attention right now. You are doing a lot of hard work just by staying present, even when everything feels like it's crashing down. Since you mentioned being so tired, do you think there is any chance you could close your eyes for a few minutes while I stay on the line with you?

@@ -1,0 +1,178 @@
+{
+  "wifi": {
+    "calls": [
+      "AJ_QGFh2FzS238A",
+      "AJ_5btaH2v9JgTZ",
+      "AJ_n7AF9rbVYnQs",
+      "AJ_BykbTtZvrHPm",
+      "AJ_MZkbgERqifhM",
+      "AJ_aToewNKBEKMK"
+    ],
+    "e2e_latency_ms": {
+      "n": 27,
+      "p50": 1873,
+      "p95": 9111,
+      "mean": 2976,
+      "max": 13261
+    },
+    "llm_ttft_ms": {
+      "n": 27,
+      "p50": 798,
+      "p95": 1080,
+      "mean": 855,
+      "max": 1785
+    },
+    "tts_ttfb_ms": {
+      "n": 27,
+      "p50": 146,
+      "p95": 429,
+      "mean": 182,
+      "max": 456
+    },
+    "stt_final_ms": {
+      "n": 27,
+      "p50": 445,
+      "p95": 7870,
+      "mean": 1314,
+      "max": 10940
+    },
+    "end_of_turn_ms": {
+      "n": 27,
+      "p50": 955,
+      "p95": 7980,
+      "mean": 1919,
+      "max": 11213
+    },
+    "turn_hook_ms": {
+      "n": 27,
+      "p50": 0,
+      "p95": 0,
+      "mean": 0,
+      "max": 1
+    }
+  },
+  "mobile": {
+    "calls": [
+      "AJ_MoFPKKVgpsTg",
+      "AJ_yfpSSbnJmMu3",
+      "AJ_XpyFUC7wgvHa",
+      "AJ_TcufXqwD6KfM",
+      "AJ_WxQeuu2HpnKM",
+      "AJ_3XHqKcw5Gg67",
+      "AJ_UMAtFvQmu4rg",
+      "AJ_uNYDsQfo5SpA",
+      "AJ_32mH3ivUFxC8",
+      "AJ_oAPV3hJ8ZjsT"
+    ],
+    "e2e_latency_ms": {
+      "n": 17,
+      "p50": 1708,
+      "p95": 4910,
+      "mean": 1932,
+      "max": 4910
+    },
+    "llm_ttft_ms": {
+      "n": 17,
+      "p50": 962,
+      "p95": 1343,
+      "mean": 927,
+      "max": 1343
+    },
+    "tts_ttfb_ms": {
+      "n": 17,
+      "p50": 328,
+      "p95": 759,
+      "mean": 318,
+      "max": 759
+    },
+    "stt_final_ms": {
+      "n": 20,
+      "p50": 426,
+      "p95": 501,
+      "mean": 394,
+      "max": 501
+    },
+    "end_of_turn_ms": {
+      "n": 20,
+      "p50": 898,
+      "p95": 1334,
+      "mean": 909,
+      "max": 1334
+    },
+    "turn_hook_ms": {
+      "n": 20,
+      "p50": 0,
+      "p95": 1,
+      "mean": 0,
+      "max": 1
+    }
+  },
+  "all": {
+    "calls": [
+      "wifi:AJ_QGFh2FzS238A",
+      "wifi:AJ_5btaH2v9JgTZ",
+      "wifi:AJ_n7AF9rbVYnQs",
+      "wifi:AJ_BykbTtZvrHPm",
+      "wifi:AJ_MZkbgERqifhM",
+      "wifi:AJ_aToewNKBEKMK",
+      "mobile:AJ_MoFPKKVgpsTg",
+      "mobile:AJ_yfpSSbnJmMu3",
+      "mobile:AJ_XpyFUC7wgvHa",
+      "mobile:AJ_TcufXqwD6KfM",
+      "mobile:AJ_WxQeuu2HpnKM",
+      "mobile:AJ_3XHqKcw5Gg67",
+      "mobile:AJ_UMAtFvQmu4rg",
+      "mobile:AJ_uNYDsQfo5SpA",
+      "mobile:AJ_32mH3ivUFxC8",
+      "mobile:AJ_oAPV3hJ8ZjsT"
+    ],
+    "e2e_latency_ms": {
+      "n": 44,
+      "p50": 1810,
+      "p95": 7407,
+      "mean": 2573,
+      "max": 13261
+    },
+    "llm_ttft_ms": {
+      "n": 44,
+      "p50": 839,
+      "p95": 1287,
+      "mean": 883,
+      "max": 1785
+    },
+    "tts_ttfb_ms": {
+      "n": 44,
+      "p50": 226,
+      "p95": 456,
+      "mean": 235,
+      "max": 759
+    },
+    "stt_final_ms": {
+      "n": 47,
+      "p50": 443,
+      "p95": 6448,
+      "mean": 922,
+      "max": 10940
+    },
+    "end_of_turn_ms": {
+      "n": 47,
+      "p50": 928,
+      "p95": 6809,
+      "mean": 1489,
+      "max": 11213
+    },
+    "turn_hook_ms": {
+      "n": 47,
+      "p50": 0,
+      "p95": 1,
+      "mean": 0,
+      "max": 1
+    }
+  },
+  "excluded_calls": [
+    "AJ_ViZVYu6dRw9f",
+    "AJ_g2VCvQTq5qXW",
+    "AJ_mfPHyNC7xrHX",
+    "AJ_oDQNq4vpRkKa"
+  ]
+}
